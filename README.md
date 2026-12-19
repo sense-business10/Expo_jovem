@@ -8,6 +8,28 @@ A plataforma é também o **catálogo digital da Feira Expo Jovem 2027** — 26 
 
 Foi pensada primeiro para o **telemóvel** (dados móveis, ecrãs pequenos, luz exterior), em português de Angola, e funciona como uma rede social: um feed de publicações, perfis, seguidores, comentários e conversas.
 
+<p align="center">
+  <a href="https://expojovem.vercel.app"><strong>Ver a demonstração online →</strong></a><br>
+  <sub>expojovem.vercel.app</sub>
+</p>
+
+---
+
+## Demonstração online
+
+A plataforma pode ser experimentada em **[expojovem.vercel.app](https://expojovem.vercel.app)**, no computador ou no telemóvel, sem instalar nada.
+
+| Para experimentar como | Email | Palavra-passe |
+| --- | --- | --- |
+| Jovem | `jovem@expojovem.ao` | `ExpoJovem2027!` |
+| Investidor / Empresa | `investidor@expojovem.ao` | `ExpoJovem2027!` |
+| Organização parceira | `uni@expojovem.ao` | `ExpoJovem2027!` |
+| Administração | `admin@expojovem.ao` | `ExpoJovem2027!` |
+
+Também é possível criar uma conta nova: o código de confirmação aparece no ecrã.
+
+> **Nota:** esta é uma versão de demonstração, publicada na Vercel a partir do ramo `main`. Os dados são de exemplo e são repostos periodicamente, por isso tudo o que for criado (contas, publicações, mensagens, fotos) pode desaparecer. Não uses dados pessoais reais. Ficheiros acima de 4,5 MB (por exemplo, vídeos maiores) não são aceites nesta versão.
+
 ---
 
 ## Para que serve
