@@ -31,6 +31,8 @@ def create_app(config_class=Config):
     i18n.init_app(app)
     with app.app_context():
         db.init_db()
+        if app.config.get("DEMO_MODE"):
+            db.seed_demo()  # versão de demonstração (Vercel): há sempre contas e publicações para ver
 
     from routes.admin import bp as admin_bp
     from routes.auth import bp as auth_bp

@@ -139,10 +139,18 @@ def create_admin_command(email, name, password):
 def seed_demo_command():
     """Cria contas e projetos de demonstração (só para desenvolvimento)."""
     init_db()
-    db = get_db()
-    if db.execute("SELECT 1 FROM users WHERE email = 'admin@expojovem.ao'").fetchone():
+    if not seed_demo():
         click.echo("Os dados de demonstração já existem.")
         return
+    click.echo("Dados de demonstração criados. Palavra-passe de todas as contas: ExpoJovem2027!")
+    click.echo("Contas: admin@expojovem.ao, jovem@expojovem.ao, investidor@expojovem.ao, uni@expojovem.ao")
+
+
+def seed_demo():
+    """Contas e publicações de exemplo. Devolve False se já existirem (não cria nada duas vezes)."""
+    db = get_db()
+    if db.execute("SELECT 1 FROM users WHERE email = 'admin@expojovem.ao'").fetchone():
+        return False
 
     pw = "ExpoJovem2027!"
     h = generate_password_hash(pw)
@@ -229,8 +237,7 @@ def seed_demo_command():
         ).lastrowid
         db.execute("INSERT INTO project_members (project_id, user_id) VALUES (?, ?)", (pid, author))
     db.commit()
-    click.echo("Dados de demonstração criados. Palavra-passe de todas as contas: " + pw)
-    click.echo("Contas: admin@expojovem.ao, jovem@expojovem.ao, investidor@expojovem.ao, uni@expojovem.ao")
+    return True
 
 
 def _backup_and_reset():

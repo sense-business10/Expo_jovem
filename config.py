@@ -14,6 +14,11 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 
+# Na Vercel só a pasta /tmp aceita escrita (e é apagada de vez em quando): serve para a versão de demonstração.
+ON_VERCEL = bool(os.getenv("VERCEL"))
+DATA_DIR = Path("/tmp/expo_jovem") if ON_VERCEL else BASE_DIR / "instance"
+
+
 def _bool(name, default=False):
     return os.getenv(name, str(default)).strip().lower() in {"1", "true", "yes", "sim"}
 
@@ -27,8 +32,10 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=int(os.getenv("SESSION_MINUTES", "30")))
 
     # --- Base de dados e ficheiros ---
-    DATABASE = os.getenv("DATABASE", str(BASE_DIR / "instance" / "expo_jovem.sqlite"))
-    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(BASE_DIR / "instance" / "uploads"))
+    DATABASE = os.getenv("DATABASE", str(DATA_DIR / "expo_jovem.sqlite"))
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(DATA_DIR / "uploads"))
+    # Demonstração: com a base de dados vazia, cria contas e publicações de exemplo (ligado por omissão na Vercel)
+    DEMO_MODE = _bool("DEMO_MODE", ON_VERCEL)
     MAX_CONTENT_LENGTH = 150 * 1024 * 1024  # pedido inteiro: fotos + 2 vídeos + PDF
     MAX_VIDEO_BYTES = 50 * 1024 * 1024
     MAX_IMAGE_BYTES = 4 * 1024 * 1024  # o telemóvel reduz as fotos antes de enviar; isto é o limite de segurança
