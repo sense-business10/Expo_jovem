@@ -1,0 +1,147 @@
+"""Consultas reutilizadas por várias rotas (todas parametrizadas — S1)."""
+from db import get_db
+
+CARD_SELECT = """
+    SELECT p.*, u.full_name AS author_name, u.avatar AS author_avatar, u.status AS author_status,
+           (SELECT stored_name FROM project_images i WHERE i.project_id = p.id ORDER BY position, id LIMIT 1) AS cover,
+           (SELECT group_concat(stored_name, ',') FROM (SELECT stored_name FROM project_images i2
+             WHERE i2.project_id = p.id ORDER BY position, id)) AS gallery,
+           (SELECT COUNT(*) FROM likes l WHERE l.project_id = p.id) AS like_count,
+           (SELECT COUNT(*) FROM comments c WHERE c.project_id = p.id) AS comment_count,
+           (SELECT u2.full_name FROM likes l2 JOIN users u2 ON u2.id = l2.user_id
+             WHERE l2.project_id = p.id ORDER BY l2.created_at DESC LIMIT 1) AS last_liker
+    FROM projects p JOIN users u ON u.id = p.author_id
+"""
+
+
+def project_cards(where="p.status = 'aprovado'", params=(), order="p.approved_at DESC, p.id DESC", limit=None, offset=0,
+                  public=True):
+    # contas suspensas pela equipa deixam de aparecer nas listas públicas
+    sql = f"{CARD_SELECT} WHERE ({where}){' AND u.status != ' + chr(39) + 'suspensa' + chr(39) if public else ''} ORDER BY {order}"
+    if limit:
+        sql += " LIMIT ? OFFSET ?"
+        params = (*params, limit, offset)
+    return get_db().execute(sql, params).fetchall()
+
+
+def get_project(project_id):
+    return get_db().execute(
+        f"{CARD_SELECT} WHERE p.id = ?", (project_id,)
+    ).fetchone()
+
+
+def project_images(project_id):
+    return get_db().execute(
+        "SELECT * FROM project_images WHERE project_id = ? ORDER BY position, id", (project_id,)
+    ).fetchall()
+
+
+def project_members(project_id):
+    return get_db().execute(
+        """SELECT u.id, u.full_name, u.email, u.province, u.occupation, u.avatar
+           FROM project_members m JOIN users u ON u.id = m.user_id
+           WHERE m.project_id = ? ORDER BY u.full_name""",
+        (project_id,),
+    ).fetchall()
+
+
+def approved_institutions():
+    return get_db().execute(
+        "SELECT id, name FROM institutions WHERE status = 'aprovada' ORDER BY name"
+    ).fetchall()
+
+
+def platform_stats():
+    db = get_db()
+    return {
+        "projects": db.execute("SELECT COUNT(*) FROM projects WHERE status = 'aprovado'").fetchone()[0],
+        "youth": db.execute("SELECT COUNT(*) FROM users WHERE role = 'jovem' AND status = 'ativa'").fetchone()[0],
+        "investors": db.execute("SELECT COUNT(*) FROM users WHERE role = 'investidor' AND status = 'ativa'").fetchone()[0],
+        "provinces": db.execute(
+            "SELECT COUNT(DISTINCT province) FROM projects WHERE status = 'aprovado' AND province IS NOT NULL"
+        ).fetchone()[0],
+    }
+
+
+def notifications(user, limit=40):
+    """Atividade recente à volta do utilizador, sem tabela própria: lida das tabelas que já existem."""
+    db = get_db()
+    uid = user["id"]
+    items = []
+    for r in db.execute(
+            """SELECT c.created_at AS at, u.full_name AS actor, u.avatar AS actor_avatar, p.title, p.id, p.category FROM contact_requests c
+               JOIN projects p ON p.id = c.project_id JOIN users u ON u.id = c.sender_id
+               WHERE p.author_id = ? ORDER BY c.created_at DESC LIMIT ?""", (uid, limit)):
+        opp = r["category"] == "oportunidades"
+        items.append({"at": r["at"], "kind": "contact", "actor": r["actor"], "avatar": r["actor_avatar"], "title": r["title"],
+                      "text": "candidatou-se a" if opp else "pediu contacto sobre", "url": "/painel/?tab=recebidos"})
+    for r in db.execute(
+            """SELECT c.answered_at AS at, c.status, a.full_name AS actor, a.avatar AS actor_avatar, p.title, p.id FROM contact_requests c
+               JOIN projects p ON p.id = c.project_id JOIN users a ON a.id = p.author_id
+               WHERE c.sender_id = ? AND c.answered_at IS NOT NULL ORDER BY c.answered_at DESC LIMIT ?""", (uid, limit)):
+        items.append({"at": r["at"], "kind": "answer" if r["status"] == "aceite" else "declined", "actor": r["actor"], "avatar": r["actor_avatar"],
+                      "title": r["title"],
+                      "text": "aceitou o teu pedido sobre" if r["status"] == "aceite" else "recusou o teu pedido sobre",
+                      "url": f"/projetos/{r['id']}"})
+    for r in db.execute(
+            """SELECT cm.created_at AS at, u.full_name AS actor, u.avatar AS actor_avatar, p.title, p.id FROM comments cm
+               JOIN projects p ON p.id = cm.project_id JOIN users u ON u.id = cm.user_id
+               WHERE p.author_id = ? AND cm.user_id != ? AND cm.parent_id IS NULL ORDER BY cm.created_at DESC LIMIT ?""", (uid, uid, limit)):
+        items.append({"at": r["at"], "kind": "comment", "actor": r["actor"], "avatar": r["actor_avatar"], "title": r["title"],
+                      "text": "comentou em", "url": f"/projetos/{r['id']}#comentarios"})
+    for r in db.execute(
+            """SELECT l.created_at AS at, u.full_name AS actor, u.avatar AS actor_avatar, p.title, p.id FROM likes l
+               JOIN projects p ON p.id = l.project_id JOIN users u ON u.id = l.user_id
+               WHERE p.author_id = ? AND l.user_id != ? ORDER BY l.created_at DESC LIMIT ?""", (uid, uid, limit)):
+        items.append({"at": r["at"], "kind": "like", "actor": r["actor"], "avatar": r["actor_avatar"], "title": r["title"],
+                      "text": "gostou de", "url": f"/projetos/{r['id']}"})
+    for r in db.execute(
+            """SELECT f.created_at AS at, u.id AS uid, u.full_name AS actor, u.avatar AS actor_avatar FROM follows f
+               JOIN users u ON u.id = f.follower_id WHERE f.followed_id = ? ORDER BY f.created_at DESC LIMIT ?""", (uid, limit)):
+        items.append({"at": r["at"], "kind": "follow", "actor": r["actor"], "avatar": r["actor_avatar"], "title": None,
+                      "text": "começou a seguir-te", "url": f"/pessoa/{r['uid']}"})
+    for r in db.execute(
+            """SELECT s.created_at AS at, s.note, u.full_name AS actor, u.avatar AS actor_avatar, p.title, p.id FROM shares s
+               JOIN users u ON u.id = s.sender_id JOIN projects p ON p.id = s.project_id
+               WHERE s.recipient_id = ? AND p.status = 'aprovado' ORDER BY s.created_at DESC LIMIT ?""", (uid, limit)):
+        items.append({"at": r["at"], "kind": "share", "actor": r["actor"], "avatar": r["actor_avatar"], "title": r["title"],
+                      "text": "partilhou contigo", "note": r["note"], "url": f"/projetos/{r['id']}"})
+    for r in db.execute(
+            """SELECT cl.created_at AS at, u.full_name AS actor, u.avatar AS actor_avatar, p.title, p.id, c.id AS cid
+               FROM comment_likes cl JOIN comments c ON c.id = cl.comment_id JOIN users u ON u.id = cl.user_id
+               JOIN projects p ON p.id = c.project_id
+               WHERE c.user_id = ? AND cl.user_id != ? ORDER BY cl.created_at DESC LIMIT ?""", (uid, uid, limit)):
+        items.append({"at": r["at"], "kind": "clike", "actor": r["actor"], "avatar": r["actor_avatar"], "title": r["title"],
+                      "text": "adorou o teu comentário em", "url": f"/projetos/{r['id']}#c{r['cid']}"})
+    for r in db.execute(
+            """SELECT c.created_at AS at, u.full_name AS actor, u.avatar AS actor_avatar, p.title, p.id, c.id AS cid
+               FROM comments c JOIN comments pc ON pc.id = c.parent_id JOIN users u ON u.id = c.user_id
+               JOIN projects p ON p.id = c.project_id
+               WHERE pc.user_id = ? AND c.user_id != ? ORDER BY c.created_at DESC LIMIT ?""", (uid, uid, limit)):
+        items.append({"at": r["at"], "kind": "reply", "actor": r["actor"], "avatar": r["actor_avatar"], "title": r["title"],
+                      "text": "respondeu ao teu comentário em", "url": f"/projetos/{r['id']}#c{r['cid']}"})
+    for r in db.execute(
+            """SELECT updated_at AS at, title, id FROM projects WHERE author_id = ? AND status = 'rejeitado'
+               ORDER BY updated_at DESC LIMIT ?""", (uid, limit)):
+        items.append({"at": r["at"], "kind": "rejected", "actor": None, "title": r["title"],
+                      "text": "precisa de alterações antes de ser publicado", "url": f"/projetos/{r['id']}/editar"})
+    items.sort(key=lambda i: i["at"] or "", reverse=True)
+    items = items[:limit]
+    seen = user["notif_seen_at"] or ""
+    for i in items:
+        i["new"] = (i["at"] or "") > seen
+    return items
+
+
+# ------------------------------------------------------------------ Rede (seguir)
+
+def follow_counts(user_id):
+    db = get_db()
+    return {
+        "followers": db.execute("SELECT COUNT(*) FROM follows WHERE followed_id = ?", (user_id,)).fetchone()[0],
+        "following": db.execute("SELECT COUNT(*) FROM follows WHERE follower_id = ?", (user_id,)).fetchone()[0],
+    }
+
+
+def following_ids(user_id):
+    return {r[0] for r in get_db().execute("SELECT followed_id FROM follows WHERE follower_id = ?", (user_id,))}

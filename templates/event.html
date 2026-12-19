@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Feira Expo Jovem 2027 — Dundo, Lunda-Norte{% endblock %}
+{% block app_title %}Feira 2027{% endblock %}
+{% block app_back %}{{ url_for('main.home') }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="eyebrow">Feira de Academia · Ciência · Inovação · Empreendedorismo</span>
+      <h1 class="mt-2">Expo Jovem 2027</h1>
+      <p class="lead">Três dias para dar visibilidade a projetos de jovens, ligá-los ao ecossistema empresarial e criar oportunidades reais de investimento.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#expor">Quero expor</a>
+        <a class="btn btn-light btn-lg" href="#programa">Ver programa</a>
+      </div>
+    </div>
+    <aside class="hero-card">
+      <span class="event-label">26, 27 e 28 de março de 2027</span>
+      <h3>Dundo · Lunda-Norte</h3>
+      <div class="countdown" data-countdown="{{ EVENT_START }}">
+        <div><strong data-d>--</strong><span>dias</span></div>
+        <div><strong data-h>--</strong><span>horas</span></div>
+        <div><strong data-m>--</strong><span>min</span></div>
+        <div><strong data-s>--</strong><span>seg</span></div>
+      </div>
+      <p class="where mb-0">Parceiro: Governo Provincial da Lunda Norte<br>Produção executiva: Império Muambumba</p>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">O que acontece</span><h2 class="mt-1">Quatro momentos</h2></div></div>
+    <div class="feature-grid">
+      <div class="card feature"><div class="icon cat-empreendedorismo cat-bg">▦</div><h3>Exposição</h3><p>Stands de universidades, organizações e startups, com mostra de projetos, soluções e oportunidades.</p></div>
+      <div class="card feature"><div class="icon cat-tecnologia cat-bg">◎</div><h3>Mesas redondas</h3><p>Debates para transformar conhecimento em oportunidades de negócio, com oradores e professores.</p></div>
+      <div class="card feature"><div class="icon cat-cultura cat-bg">♪</div><h3>Festival</h3><p>Música e dança com artistas nacionais e locais no palco principal.</p></div>
+      <div class="card feature" id="premiacao"><div class="icon cat-conteudos cat-bg">★</div><h3>Gala de premiação</h3><p>Distinção dos melhores projetos, com avaliação do júri e voto do público na plataforma.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="programa">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Programa provisório</span><h2 class="mt-1">Três dias de feira</h2></div><p>O programa final será publicado aqui. Os horários podem mudar.</p></div>
+    <div class="timeline">
+      <div class="card day-card"><div class="day-head cat-empreendedorismo cat-bg"><b>26</b>Sexta · março</div>
+        <ul><li><span>Manhã</span>Abertura oficial e inauguração dos stands</li><li><span>Tarde</span>Exposição e primeira mesa redonda</li><li><span>Todo o dia</span>Votação do público aberta</li></ul></div>
+      <div class="card day-card"><div class="day-head cat-tecnologia cat-bg"><b>27</b>Sábado · março</div>
+        <ul><li><span>Manhã</span>Exposição e encontros com investidores</li><li><span>Tarde</span>Mesas redondas temáticas</li><li><span>Noite</span>Festival no palco principal</li></ul></div>
+      <div class="card day-card"><div class="day-head cat-conteudos cat-bg"><b>28</b>Domingo · março</div>
+        <ul><li><span>Manhã</span>Último dia de exposição; votação fecha ao meio-dia</li><li><span>Tarde</span>Apresentação dos finalistas ao júri</li><li><span>Noite</span>Gala de premiação</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="expor">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Expositores</span><h2 class="mt-1">Quem pode expor</h2></div></div>
+    <div class="cat-grid">
+      {% for label in ["Jovens empreendedores", "Startups", "Universidades e centros de formação", "Investigadores científicos", "Criadores de conteúdos", "Ambientalistas e ações sociais", "Livrarias e bibliotecas", "Restauração e vestuário"] %}
+      <div class="cat-tile"><b>{{ label }}</b></div>
+      {% endfor %}
+    </div>
+    <div class="cta-band mt-4">
+      <div><h2>Stand a partir de 9 m²</h2><p>Publica o teu projeto na plataforma e, quando for aprovado, candidata-te a um stand. Os expositores recebem um QR code que abre a página do projeto.</p></div>
+      <a class="btn btn-light btn-lg" href="{{ url_for('auth.register') }}">Criar conta e candidatar</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

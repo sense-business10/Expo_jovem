@@ -1,0 +1,14 @@
+{# Botão Seguir / A seguir (o mesmo em todo o lado) #}
+{% macro follow_btn(uid, size='') -%}
+{%- set me = current_user -%}
+{%- if not me -%}
+<a class="fl-btn {{ size }}" href="{{ url_for('auth.login', next=request.path) }}">Seguir</a>
+{%- elif me.id != uid and me.status == 'ativa' and me.role in ('jovem', 'instituicao', 'investidor') -%}
+{%- set on = uid in user_following() -%}
+<form method="post" action="{{ url_for('social.follow', user_id=uid) }}" class="fl-form" data-follow="{{ uid }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+  <button type="submit" class="fl-btn {{ size }}{{ ' is-on' if on }}" aria-pressed="{{ 'true' if on else 'false' }}">{{ 'A seguir' if on else 'Seguir' }}</button>
+</form>
+{%- endif -%}
+{%- endmacro %}

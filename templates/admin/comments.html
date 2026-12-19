@@ -1,0 +1,62 @@
+{% extends "admin/_layout.html" %}
+{% from "partials/macros.html" import csrf %}
+{% from "admin/_ui.html" import i, empty %}
+{% block title %}Denúncias — Administração Expo Jovem{% endblock %}
+{% block heading %}Denúncias{% endblock %}
+{% block lead %}Publicações e comentários que alguém assinalou. Decide se ficam, saem ou se a conta é suspensa.{% endblock %}
+{% block admin %}
+{% if posts %}
+<p class="adm-count">{{ posts|length }} publicaç{{ 'ões' if posts|length != 1 else 'ão' }} denunciada{{ 's' if posts|length != 1 }}</p>
+<div class="adm-list">
+  {% for p in posts %}
+  <article class="adm-item adm-report" id="r{{ p.id }}">
+    <span class="adm-user-av">{{ avatar_html(p.full_name, p.avatar, 'avatar-md') }}</span>
+    <div class="adm-item-body">
+      <h2 class="adm-item-t"><a href="{{ url_for('projects.detail', project_id=p.id) }}">{{ p.title }}</a></h2>
+      <p class="adm-meta"><span translate="no">{{ p.full_name }}</span><span title="{{ p.last_at }}">{{ p.last_at|ago }}</span>
+        <span class="adm-tag adm-tag-warn">{{ p.n }} denúncia{{ 's' if p.n != 1 }}</span>
+        {% if p.author_reported > 1 %}<span class="adm-tag adm-tag-warn">{{ p.author_reported }} publicações denunciadas desta pessoa</span>{% endif %}
+        {% if p.author_status == 'suspensa' %}<span class="adm-tag">Conta suspensa</span>{% endif %}</p>
+      <p class="adm-reasons">{% for r in (p.reasons or '').split(',') if r in reasons %}<span>{{ reasons[r] }}</span>{% endfor %}</p>
+      {% if p.note %}<blockquote class="adm-quote">{{ p.note }}</blockquote>{% endif %}
+    </div>
+    <div class="adm-item-act">
+      <form method="post" action="{{ url_for('admin.resolve_post_report', project_id=p.id) }}">{{ csrf() }}
+        <button class="adm-btn adm-btn-ghost" type="submit" name="action" value="keep">{{ i('check', 16) }}Manter</button></form>
+      <form method="post" action="{{ url_for('admin.resolve_post_report', project_id=p.id) }}" data-confirm="Arquivar «{{ p.title }}»? Deixa de estar visível na plataforma.">{{ csrf() }}
+        <button class="adm-btn adm-btn-quiet" type="submit" name="action" value="archive">{{ i('box', 16) }}Arquivar</button></form>
+      {% if p.author_status != 'suspensa' %}
+      <form method="post" action="{{ url_for('admin.resolve_post_report', project_id=p.id) }}" data-confirm="Suspender a conta de {{ p.full_name }}? A pessoa deixa de conseguir entrar e as publicações dela deixam de aparecer.">{{ csrf() }}
+        <button class="adm-btn adm-btn-quiet adm-btn-danger" type="submit" name="action" value="suspend">{{ i('ban', 16) }}Suspender conta</button></form>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% if comments %}
+<p class="adm-count{{ ' mt-3' if posts }}">{{ comments|length }} comentário{{ 's' if comments|length != 1 }} por decidir</p>
+<div class="adm-list">
+  {% for c in comments %}
+  <article class="adm-item adm-report">
+    <span class="adm-user-av">{{ avatar_html(c.full_name, c.avatar, 'avatar-md') }}</span>
+    <div class="adm-item-body">
+      <h2 class="adm-item-t">{{ c.full_name }}</h2>
+      <p class="adm-meta"><span>Comentou em <a href="{{ url_for('projects.detail', project_id=c.project_id) }}#comentarios">{{ c.title }}</a></span><span title="{{ c.created_at }}">{{ c.created_at|ago }}</span>
+        {% if c.user_reports > 1 %}<span class="adm-tag adm-tag-warn">{{ c.user_reports }} comentários denunciados desta pessoa</span>{% endif %}</p>
+      <blockquote class="adm-quote">{{ c.body }}</blockquote>
+    </div>
+    <div class="adm-item-act">
+      <form method="post" action="{{ url_for('admin.keep_comment', comment_id=c.id) }}">{{ csrf() }}
+        <button class="adm-btn adm-btn-ghost" type="submit">{{ i('check', 16) }}Manter</button></form>
+      <form method="post" action="{{ url_for('projects.delete_comment', comment_id=c.id) }}" data-confirm="Apagar este comentário? Não é possível recuperar.">{{ csrf() }}
+        <input type="hidden" name="back" value="{{ url_for('admin.comments') }}">
+        <button class="adm-btn adm-btn-quiet adm-btn-danger" type="submit">{{ i('trash', 16) }}Apagar</button></form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% elif not posts %}
+{{ empty('check', 'Sem denúncias', 'Quando alguém denunciar uma publicação ou um comentário, aparece aqui para decidires.') }}
+{% endif %}
+{% endblock %}

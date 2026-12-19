@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import expo_icon, pcard, opp_row with context %}
+{% block title %}Expo Jovem Online — Mercado Digital de Ideias, Iniciativas e Oportunidades{% endblock %}
+{% block description %}Sete expos num só lugar: empreendedorismo, academia, ciência, tecnologia, talentos, oportunidades e comunidades.{% endblock %}
+{% block content %}
+{% set u = current_user %}
+<section class="mkt-hero">
+  <div class="container mkt-hero-in">
+    <div class="mkt-copy">
+      {% if u %}<p class="mkt-hello">Olá, {{ u.full_name.split()[0] }}</p>{% endif %}
+      <h1>O mercado digital de ideias, iniciativas e oportunidades.</h1>
+      <p class="mkt-lead">Sete expos abertas o ano inteiro. Mostra o que estás a construir, encontra talento e candidata-te a estágios, bolsas e financiamento.</p>
+      <form class="mkt-search" action="{{ url_for('projects.explore') }}" method="get" role="search">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <label class="sr-only" for="hq">Pesquisar</label>
+        <input id="hq" type="search" name="q" placeholder="Pesquisar ideias, pessoas, oportunidades" autocomplete="off">
+        <label class="sr-only" for="hexpo">Expo</label>
+        <select id="hexpo" name="categoria">
+          <option value="">Todas as expos</option>
+          {% for k, e in EXPOS.items() %}<option value="{{ k }}">{{ e.short }}</option>{% endfor %}
+        </select>
+        <button type="submit">Pesquisar</button>
+      </form>
+      <ul class="mkt-facts">
+        <li><b>{{ stats.projects }}</b> publicações</li>
+        <li><b>{{ opportunities|length }}</b> oportunidades abertas</li>
+        <li><b>{{ stats.provinces }}</b> províncias</li>
+      </ul>
+    </div>
+    {% if recent %}
+    <aside class="mkt-live" aria-label="Acabados de chegar">
+      <p class="mkt-live-h"><span class="dot" aria-hidden="true"></span>Acabados de chegar</p>
+      {% for p in recent %}
+      <a class="mkt-live-row x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}">
+        <span class="pav-mark">{{ expo_icon(p.category, 18, 2) }}</span>
+        <span><b>{{ p.title }}</b><small>{{ EXPO_NAMES.get(p.category, '') }} · {{ p.author_name }}</small></span>
+      </a>
+      {% endfor %}
+    </aside>
+    {% endif %}
+  </div>
+</section>
+
+<section class="container fair" aria-labelledby="fair-title">
+  <div class="fair-head">
+    <h2 id="fair-title">As sete expos</h2>
+    <a href="{{ url_for('projects.explore') }}">Ver tudo</a>
+  </div>
+  <div class="fair-grid">
+    {% for k, e in EXPOS.items() %}
+    {% set n = expo_counts.get(k, 0) %}
+    <a class="pav x-{{ k }} pav-{{ k }}" href="{{ url_for('projects.expo', slug=k) }}">
+      <span class="pav-mark">{{ expo_icon(k, 26) }}</span>
+      <span class="pav-water" aria-hidden="true">{{ expo_icon(k, 220, 1) }}</span>
+      <span class="pav-body">
+        <b class="pav-name">{{ e.name }}</b>
+        <span class="pav-desc">{{ e.desc }}</span>
+        {% if k == 'oportunidades' and opportunities %}
+          <span class="pav-next">
+            {% for o in opportunities[:2] %}<span><i>{{ SUBTYPES.get(o.subtype, '') }}</i>{{ o.title }}<em>{{ o.deadline|deadline_label }}</em></span>{% endfor %}
+          </span>
+        {% elif k == 'empreendedorismo' %}
+          <span class="pav-tags">{% for s, l in e.subtypes.items() %}<span>{{ l }}</span>{% endfor %}</span>
+        {% endif %}
+      </span>
+      <span class="pav-foot"><span>{{ n }} {{ 'publicação' if n == 1 else 'publicações' }}</span><span class="pav-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if opportunities %}
+<section class="container band" aria-labelledby="opp-title">
+  <div class="band-head">
+    <div>
+      <h2 id="opp-title">Oportunidades a fechar</h2>
+      <p>Estágios, bolsas, concursos e financiamento publicados por empresas e organizações verificadas.</p>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('projects.expo', slug='oportunidades') }}">Todas as oportunidades</a>
+  </div>
+  <div class="opp-list">
+    {% for o in opportunities[:6] %}{{ opp_row(o) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="container band" aria-labelledby="feat-title">
+  <div class="band-head">
+    <div>
+      <h2 id="feat-title">Em destaque</h2>
+      <p>Os projetos mais vistos nas expos esta semana.</p>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('projects.explore', ordem='vistos') }}">Mais vistos</a>
+  </div>
+  <div class="pgrid">{% for p in featured %}{{ pcard(p) }}{% endfor %}</div>
+</section>
+
+<section class="container">
+  <div class="fair-band">
+    <div class="fair-band-copy">
+      <p class="fb-date">26 — 28 Março 2027 · Dundo, Lunda-Norte</p>
+      <h2>A feira presencial acontece em Março.</h2>
+      <p>Os projetos publicados aqui podem ganhar stand, QR code e lugar na Gala de premiação.</p>
+      <div class="fb-actions">
+        <a class="btn btn-light" href="{{ url_for('main.event') }}">Ver programa</a>
+        {% if not u %}<a class="btn btn-ghost-light" href="{{ url_for('auth.register') }}">Criar conta</a>{% endif %}
+      </div>
+    </div>
+    <div class="countdown fb-count" data-countdown="{{ EVENT_START }}" aria-label="Tempo até à feira">
+      <div><strong data-d>--</strong><span>dias</span></div>
+      <div><strong data-h>--</strong><span>horas</span></div>
+      <div><strong data-m>--</strong><span>min</span></div>
+      <div><strong data-s>--</strong><span>seg</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="container band how" aria-labelledby="how-title">
+  <h2 id="how-title">Como funciona</h2>
+  <ol class="how-steps">
+    <li><b>Escolhe a tua expo</b><span>Empreendedorismo, Academia, Ciência, Tecnologia, Talentos ou Comunidades.</span></li>
+    <li><b>Publica num instante</b><span>A tua publicação aparece logo no Início para toda a gente ver e comentar.</span></li>
+    <li><b>Responde a quem te procura</b><span>Investidores pedem contacto e tu decides se aceitas. Candidaturas a oportunidades chegam ao painel da entidade.</span></li>
+  </ol>
+</section>
+{% endblock %}

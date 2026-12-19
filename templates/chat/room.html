@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Conversas{% endblock %}
+{% block app_title %}{{ title }}{% endblock %}
+{% block app_back %}{{ url_for('chat.index') }}{% endblock %}
+{% block body_class %}page-chat{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+{% set u = current_user %}
+<div class="ch" id="chat" data-poll="{{ url_for('chat.poll', conv_id=conv.id) }}" data-send="{{ url_for('chat.send', conv_id=conv.id) }}"
+     data-last="{{ last_id }}" data-first="{{ first_id }}" data-older="{{ 1 if has_older else 0 }}" data-me="{{ u.id }}"
+     data-react="{{ url_for('chat.react', msg_id=0) }}" data-vote="{{ url_for('chat.vote', msg_id=0) }}" data-del="{{ url_for('chat.delete_message', msg_id=0) }}">
+  <header class="ch-head">
+    <a class="ch-back" href="{{ url_for('chat.index') }}" aria-label="Voltar às conversas"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <a class="ch-who" href="{{ url_for('chat.info', conv_id=conv.id) }}">
+      <span class="cl-av">
+        {% if conv.kind == 'group' %}{{ group_avatar(conv.photo, '', 20) }}
+        {% else %}{{ avatar_html(title, peer.avatar if peer else None) }}{% endif %}
+        <i class="cl-on" data-online{% if not online %} hidden{% endif %}></i>
+      </span>
+      <span class="ch-name"><b>{{ title }}</b>
+        <small data-status>{% if conv.kind == 'group' %}{{ (others|map(attribute='full_name')|map('first_word')|list)[:6]|join(', ') }}{% if others|length > 6 %}…{% endif %}{% elif peer and peer.role == 'admin' %}Equipa Expo Jovem{% elif online %}online{% endif %}</small></span>
+    </a>
+  </header>
+
+  <div class="ch-scroll" id="ch-scroll">
+    {% if has_older %}<button type="button" class="ch-older" data-older>Ver mensagens anteriores</button>{% endif %}
+    {% if conv.kind == 'direct' and not me.accepted %}
+    <div class="ch-req">
+      <b>{{ title }} quer falar contigo</b>
+      <p>Ainda não segues esta pessoa. Só vês o que te escreveu; ela não sabe se já leste.</p>
+      <div class="ch-req-act">
+        <form method="post" action="{{ url_for('chat.decline', conv_id=conv.id) }}" data-confirm="Recusar e apagar esta conversa?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-light" type="submit">Recusar</button></form>
+        <form method="post" action="{{ url_for('chat.accept', conv_id=conv.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">Aceitar</button></form>
+      </div>
+    </div>
+    {% endif %}
+    <div class="ch-list" id="ch-list">
+      {% if not html %}
+      <div class="ch-hello" data-hello>
+        <span class="ch-hello-ico" aria-hidden="true">👋</span>
+        <b>Diz olá a {{ title.split()[0] if conv.kind == 'direct' else 'todos' }}</b>
+        <p>As conversas são privadas: só quem está nesta conversa as vê.</p>
+      </div>
+      {% endif %}
+      {{ html|safe }}
+    </div>
+  </div>
+
+  {% if blocked %}
+  <p class="ch-blocked">{% if conv.kind == 'group' and conv.send_admins %}<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>{% endif %}{{ blocked }}</p>
+  {% else %}
+  <form class="ch-compose" id="ch-form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="ch-reply" hidden>
+      <span class="ch-reply-in"><b class="ch-reply-n"></b><span class="ch-reply-t"></span></span>
+      <button type="button" data-ch-unreply aria-label="Cancelar resposta"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    </div>
+    <div class="ch-attach" hidden><span class="ch-attach-n"></span><button type="button" data-ch-unattach aria-label="Tirar ficheiro">×</button></div>
+    <div class="ch-row">
+      <div class="ch-plus">
+        <button type="button" class="ch-clip" data-ch-menu aria-expanded="false" aria-controls="ch-menu" aria-label="Anexar">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <div class="ch-menu" id="ch-menu" hidden>
+          <label class="ch-mi">
+            <input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="sr-only" data-ch-file>
+            <span class="ch-mi-ico is-photo" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-4.5-4.5-8.5 8.5"/></svg></span>
+            <span>Foto ou documento</span></label>
+          <button type="button" class="ch-mi" data-ch-poll>
+            <span class="ch-mi-ico is-poll" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span>
+            <span>Sondagem</span></button>
+        </div>
+      </div>
+      <label class="sr-only" for="ch-input">Mensagem</label>
+      <textarea id="ch-input" name="body" rows="1" maxlength="4000" placeholder="Mensagem" enterkeyhint="send"></textarea>
+      <button class="ch-send" type="submit" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a.9.9 0 0 0-1.3 1l1.8 6.2 8.1 1.2-8.1 1.2-1.8 6.2a.9.9 0 0 0 1.3 1z"/></svg></button>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if not blocked %}
+  {# Nova sondagem #}
+  <div class="pl-scrim" id="pl-scrim" hidden></div>
+  <form class="pl-sheet" id="pl-sheet" hidden autocomplete="off" aria-labelledby="pl-h" data-url="{{ url_for('chat.new_poll', conv_id=conv.id) }}">
+    <span class="pl-grab" aria-hidden="true"></span>
+    <header class="pl-head">
+      <button type="button" class="pl-x" data-pl-close aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="pl-h">Nova sondagem</h2>
+      <button type="submit" class="pl-send" disabled>Enviar</button>
+    </header>
+    <div class="pl-body">
+      <label class="pl-lbl" for="pl-q">Pergunta</label>
+      <textarea id="pl-q" name="question" rows="1" maxlength="200" placeholder="Faz uma pergunta"></textarea>
+      <p class="pl-lbl">Opções</p>
+      <div class="pl-opts" id="pl-opts">
+        {% for i in range(2) %}<div class="pl-o"><input type="text" name="option" maxlength="80" placeholder="Opção {{ i + 1 }}" aria-label="Opção {{ i + 1 }}"><button type="button" class="pl-o-x" data-pl-rm aria-label="Tirar opção" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>{% endfor %}
+      </div>
+      <p class="pl-more">Até 12 opções. Aparece uma nova sempre que escreves na última.</p>
+      <label class="pl-switch"><span><b>Permitir várias respostas</b><small>Cada pessoa pode escolher mais do que uma opção.</small></span>
+        <input type="checkbox" name="multi" value="1"><i aria-hidden="true"></i></label>
+    </div>
+  </form>
+  {% endif %}
+
+  {# Barra de reações (aparece ao carregar e manter numa mensagem) #}
+  <div class="rx-bar" id="rx-bar" hidden role="menu" aria-label="Reagir">
+    <div class="rx-emojis">{% for e in reactions %}<button type="button" role="menuitem" data-pick="{{ e }}">{{ e }}</button>{% endfor %}</div>
+    <div class="rx-more">
+      <button type="button" data-reply>Responder</button>
+      <button type="button" data-copy>Copiar</button>
+      <button type="button" data-delete class="is-danger">Apagar para todos</button>
+    </div>
+  </div>
+  <div class="rx-scrim" id="rx-scrim" hidden></div>
+</div>
+{% endblock %}
+{% block mobilenav %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>{% endblock %}

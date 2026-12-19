@@ -1,0 +1,45 @@
+{% extends "auth/_layout.html" %}
+{% from "partials/macros.html" import csrf %}
+{% block title %}Confirma o teu email — Expo Jovem{% endblock %}
+{% block shell_class %}reg sent{% endblock %}
+{% block art %}{% endblock %}
+{% block auth %}
+<div class="sent-body vf">
+  <img class="sent-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Jovem" width="36" height="36">
+  <span class="sent-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M7 9.5l5 3.5 5-3.5"/></svg></span>
+  <h1>Confirma o teu email</h1>
+  <p class="reg-lead">
+    {%- if notice == 'confirmar' -%}Ainda falta confirmar o teu email. Enviámos um código novo para
+    {%- elif notice == 'reenviado' -%}Enviámos um código novo para
+    {%- elif notice == 'email' -%}Email corrigido. Enviámos o código para
+    {%- else -%}Enviámos um código de 6 dígitos para{%- endif %} <b>{{ email }}</b>.</p>
+
+  <form method="post" class="vf-form" id="vf-form" novalidate>
+    {{ csrf() }}
+    <input type="hidden" name="action" value="confirm">
+    <label class="lx" for="code">Código de confirmação</label>
+    <input class="otp" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required autofocus title="Escreve os 6 dígitos do código." data-otp{{ finv('code', errors) }}>
+    {{ ferr('code', errors) }}
+    <button class="reg-btn" type="submit">Confirmar e entrar</button>
+  </form>
+
+  <div class="vf-more">
+    <form method="post" class="vf-resend">
+      {{ csrf() }}<input type="hidden" name="action" value="resend">
+      <span>Não recebeste?</span>
+      <button type="submit" class="vf-link" data-wait="{{ wait }}"{{ ' disabled' if wait }}>{% if wait %}Reenviar em <span data-wait-left>{{ wait }}</span> s{% else %}Reenviar código{% endif %}</button>
+    </form>
+    <details class="vf-change"{{ ' open' if errors.new_email }}>
+      <summary>O email está errado?</summary>
+      <form method="post" novalidate>
+        {{ csrf() }}<input type="hidden" name="action" value="change">
+        <label class="lx" for="new_email">Email correto</label>
+        <input type="email" id="new_email" name="email" placeholder="nome@exemplo.ao" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required{{ finv('new_email', errors) }}>
+        {{ ferr('new_email', errors) }}
+        <button class="reg-btn reg-btn-ghost" type="submit">Enviar código para este email</button>
+      </form>
+    </details>
+  </div>
+  <p class="reg-note">Vê também a pasta de spam ou promoções. O código é válido durante 30 minutos.</p>
+</div>
+{% endblock %}

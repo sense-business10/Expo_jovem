@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Jovem com uma ideia a caminho da Expo Jovem">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e4ed"/>
+      <stop offset="1" stop-color="#fbf3f7"/>
+    </linearGradient>
+    <linearGradient id="mBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9b2ef"/>
+      <stop offset="1" stop-color="#cdc6f6"/>
+    </linearGradient>
+    <linearGradient id="mFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f67d1"/>
+      <stop offset="1" stop-color="#c98bb0"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a52bd"/>
+      <stop offset="1" stop-color="#4a43a6"/>
+    </linearGradient>
+    <linearGradient id="sign" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a8427b"/>
+      <stop offset="1" stop-color="#f07a2e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd166" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- céu -->
+  <rect width="480" height="300" fill="url(#sky)"/>
+  <circle cx="92" cy="70" r="34" fill="#fff" opacity=".55"/>
+
+  <!-- avião de papel e rasto -->
+  <path d="M250 58 C 300 30, 340 40, 382 34" fill="none" stroke="#c98bb0" stroke-width="1.6" stroke-dasharray="4 6" stroke-linecap="round"/>
+  <path d="M384 26 L410 33 L388 42 L390 35 Z" fill="#6b2a57"/>
+  <path d="M384 26 L390 35 L388 42 Z" fill="#23408e"/>
+
+  <!-- nuvens -->
+  <g fill="#fff">
+    <ellipse cx="60" cy="150" rx="34" ry="13"/><ellipse cx="86" cy="142" rx="22" ry="14"/>
+    <ellipse cx="420" cy="120" rx="30" ry="11"/><ellipse cx="442" cy="112" rx="18" ry="12"/>
+  </g>
+
+  <!-- montanhas de trás -->
+  <path d="M-10 230 L70 140 L120 185 L190 105 L270 200 L330 150 L400 205 L490 130 L490 300 L-10 300 Z" fill="url(#mBack)"/>
+  <!-- montanhas da frente -->
+  <path d="M-10 250 L60 185 L110 215 L175 150 L235 210 L300 175 L360 225 L420 185 L490 230 L490 300 L-10 300 Z" fill="url(#mFront)"/>
+  <path d="M175 150 L192 168 L182 166 L175 176 L167 165 L160 168 Z" fill="#fff" opacity=".85"/>
+  <path d="M60 185 L72 196 L64 195 L59 202 L54 195 L48 197 Z" fill="#fff" opacity=".75"/>
+  <path d="M420 185 L433 196 L425 195 L420 202 L415 195 L408 197 Z" fill="#fff" opacity=".75"/>
+
+  <!-- chão -->
+  <path d="M-10 268 Q 240 240 490 266 L490 300 L-10 300 Z" fill="url(#ground)"/>
+
+  <!-- árvore à direita -->
+  <rect x="448" y="198" width="6" height="64" rx="3" fill="#6b2a57"/>
+  <circle cx="451" cy="192" r="22" fill="#3fa38f"/>
+  <circle cx="438" cy="206" r="15" fill="#2f8d7b"/>
+  <circle cx="465" cy="208" r="14" fill="#36997f"/>
+
+  <!-- placa da Expo -->
+  <rect x="384" y="104" width="6" height="160" rx="3" fill="#4b4a6b"/>
+  <rect x="356" y="62" width="62" height="56" rx="14" fill="url(#sign)"/>
+  <rect x="361" y="67" width="52" height="46" rx="10" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+  <g fill="#fff">
+    <circle cx="387" cy="78" r="5.5"/>
+    <circle cx="374" cy="84" r="4"/>
+    <circle cx="400" cy="84" r="4"/>
+    <path d="M387 85c-3.4 0-5.4 2.6-5.9 6.4l-2.4 15c-.2 1.3 1.6 1.9 2.3.8l6-9.7 6 9.7c.7 1.1 2.5.5 2.3-.8l-2.4-15c-.5-3.8-2.5-6.4-5.9-6.4z"/>
+  </g>
+
+  <!-- jovem -->
+  <g>
+    <!-- sombra -->
+    <ellipse cx="212" cy="268" rx="46" ry="6" fill="#6b2a57" opacity=".35"/>
+    <!-- pernas -->
+    <rect x="196" y="200" width="14" height="64" rx="7" fill="#22213f"/>
+    <rect x="214" y="200" width="14" height="64" rx="7" fill="#2b2a4e"/>
+    <path d="M190 261 h18 a5 5 0 0 1 0 9 h-18 a4 4 0 0 1 0 -9z" fill="#fbf3f7"/>
+    <path d="M216 261 h18 a5 5 0 0 1 0 9 h-18 a4 4 0 0 1 0 -9z" fill="#f3e4ed"/>
+    <!-- mochila -->
+    <rect x="168" y="140" width="30" height="56" rx="10" fill="#f6a33b"/>
+    <rect x="173" y="164" width="20" height="18" rx="5" fill="#e08a20"/>
+    <!-- corpo -->
+    <path d="M186 140 q26 -12 50 0 l4 66 q-29 8 -58 0 z" fill="#1f9e8d"/>
+    <path d="M200 136 q12 8 24 0" fill="none" stroke="#178273" stroke-width="3" stroke-linecap="round"/>
+    <!-- alça da mochila -->
+    <path d="M196 142 l8 54" stroke="#c96f12" stroke-width="5" stroke-linecap="round"/>
+    <!-- braço baixo -->
+    <path d="M194 150 q-8 30 2 52" fill="none" stroke="#7a4a2e" stroke-width="10" stroke-linecap="round"/>
+    <!-- braço levantado -->
+    <path d="M232 146 q18 -18 30 -44" fill="none" stroke="#1f9e8d" stroke-width="13" stroke-linecap="round"/>
+    <path d="M256 112 q4 -8 8 -18" fill="none" stroke="#8d5a3b" stroke-width="10" stroke-linecap="round"/>
+    <!-- pescoço e cabeça -->
+    <rect x="205" y="118" width="12" height="16" rx="5" fill="#7a4a2e"/>
+    <circle cx="212" cy="106" r="17" fill="#8d5a3b"/>
+    <!-- cabelo -->
+    <path d="M195 104 q-2 -24 20 -24 q20 0 19 18 q-8 -6 -18 -6 q-8 0 -12 8 q-2 6 -9 4z" fill="#24121f"/>
+    <circle cx="198" cy="84" r="10" fill="#24121f"/>
+    <circle cx="223" cy="107" r="1.8" fill="#24121f"/>
+    <path d="M222 115 q4 2 7 -1" fill="none" stroke="#5b3320" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- lâmpada (a ideia) -->
+  <circle cx="268" cy="72" r="36" fill="url(#glow)"/>
+  <circle cx="268" cy="70" r="15" fill="#ffd166"/>
+  <path d="M260 82 h16 v6 a4 4 0 0 1 -4 4 h-8 a4 4 0 0 1 -4 -4z" fill="#6c6a82"/>
+  <path d="M263 70 q5 -7 10 0" fill="none" stroke="#f6a33b" stroke-width="2" stroke-linecap="round"/>
+  <g stroke="#f6a33b" stroke-width="2.2" stroke-linecap="round">
+    <path d="M268 44 v-8"/><path d="M290 52 l6 -6"/><path d="M246 52 l-6 -6"/><path d="M298 72 h8"/><path d="M238 72 h-8"/>
+  </g>
+</svg>

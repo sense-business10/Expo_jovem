@@ -1,0 +1,29 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Email confirmado — Expo Jovem{% endblock %}
+{% block shell_class %}reg sent{% endblock %}
+{% block art %}{% endblock %}
+{% block auth %}
+<div class="sent-body">
+  <img class="sent-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Jovem" width="36" height="36">
+  <span class="sent-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></span>
+  <h1>Email confirmado, {{ name }}</h1>
+  {% if state == 'pendente_encarregado' %}
+  <p class="reg-lead">Como tens menos de 18 anos, enviámos um pedido de autorização ao teu encarregado de educação.</p>
+  <ol class="sent-steps">
+    <li>O teu encarregado abre o email da Expo Jovem.</li>
+    <li>Toca em «Ver e autorizar» e confirma.</li>
+    <li>A tua conta fica ativa e podes entrar.</li>
+  </ol>
+  <p class="reg-note">Pede-lhe para ver também a pasta de spam.</p>
+  {% else %}
+  <p class="reg-lead">A equipa Expo Jovem vai verificar os dados da tua organização. Normalmente demora até 48 horas.</p>
+  <ol class="sent-steps">
+    <li>Confirmamos o nome e o NIF.</li>
+    <li>Recebes um email quando a conta for aprovada.</li>
+    <li>Entras e começas a publicar oportunidades.</li>
+  </ol>
+  <p class="reg-note">Entretanto podes entrar e preparar o teu perfil.</p>
+  {% endif %}
+  <a class="reg-btn" href="{{ url_for('auth.login') }}">Ir para Entrar</a>
+</div>
+{% endblock %}

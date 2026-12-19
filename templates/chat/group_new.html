@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Novo grupo — Expo Jovem{% endblock %}
+{% block app_title %}Novo grupo{% endblock %}
+{% block app_back %}{{ url_for('chat.index') }}{% endblock %}
+{% block content %}
+{% set chosen = values.getlist('members') if values else [] %}
+<div class="container cl-wrap">
+  <form method="post" class="gn-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="fx"><label for="title">Nome do grupo</label>
+      <input type="text" id="title" name="title" maxlength="60" value="{{ values.title or '' }}" placeholder="Ex.: Candidatos — Estágio de Programação" required{{ finv('title', errors) }}>{{ ferr('title', errors) }}</div>
+    <p class="cn-sec">Escolhe quem entra <span class="muted">· podes adicionar mais depois</span></p>
+    {{ ferr('members', errors) }}
+    {% if people %}
+    <div class="s-list gn-list">
+      {% for p in people %}
+      <label class="s-person">
+        <input type="checkbox" name="members" value="{{ p.id }}" class="sr-only" {{ 'checked' if p.id|string in chosen }}>
+        {{ avatar_html(p.full_name, p.avatar, 'avatar-md') }}
+        <span class="s-who"><b>{{ p.full_name }}</b><small>{{ ROLE_LABELS[p.role] }}{% if p.province %} · {{ p.province }}{% endif %}</small></span>
+        <span class="s-tick" aria-hidden="true"></span>
+      </label>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-soft"><b>Ainda não tens ligações</b><p>Podes adicionar ao grupo quem segues ou quem te segue.</p></div>
+    {% endif %}
+    <div class="cmp-bar"><button class="btn btn-primary btn-block" type="submit">Criar grupo</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Denunciar publicação — Expo Jovem{% endblock %}
+{% block app_title %}Denunciar{% endblock %}
+{% block app_back %}{{ url_for('projects.detail', project_id=project.id) }}{% endblock %}
+{% block content %}
+<div class="container rp-wrap">
+  <div class="rp-post">
+    {{ avatar_html(project.author_name, project.author_avatar, 'avatar-md') }}
+    <div><b>{{ project.title }}</b><small>{{ project.author_name }}</small></div>
+  </div>
+  {% if already %}
+  <div class="empty-soft"><b>Já denunciaste esta publicação</b><p>A equipa Expo Jovem está a analisar. Obrigado por ajudares a manter a plataforma segura.</p>
+    <a class="btn btn-light" href="{{ url_for('projects.detail', project_id=project.id) }}">Voltar à publicação</a></div>
+  {% else %}
+  <form method="post" class="rp-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h1 class="rp-h">Porque estás a denunciar?</h1>
+    <p class="rp-lead">A denúncia é anónima. A equipa Expo Jovem analisa e decide se a publicação fica, sai ou se a conta é suspensa.</p>
+    <div class="rp-opts" role="radiogroup" aria-label="Motivo">
+      {% for k, v in reasons.items() %}
+      <label class="rp-opt"><input type="radio" name="reason" value="{{ k }}" {{ 'checked' if values.reason == k }} required><span>{{ v }}</span><i aria-hidden="true"></i></label>
+      {% endfor %}
+    </div>
+    {{ ferr('reason', errors) }}
+    <label class="label mt-2" for="note">Mais detalhes <span class="muted">(opcional)</span></label>
+    <textarea id="note" name="note" rows="3" maxlength="300" placeholder="Conta o que viste, se ajudar a equipa."{{ finv('note', errors) }}>{{ values.note or '' }}</textarea>
+    {{ ferr('note', errors) }}
+    <button class="btn btn-primary btn-block mt-2" type="submit">Enviar denúncia</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, select_options, expo_icon with context %}
+{% block title %}{{ 'Editar publicação' if project else 'Nova publicação' }} — Expo Jovem{% endblock %}
+{% block app_title %}{{ 'Editar publicação' if project else 'Nova publicação' }}{% endblock %}
+{% block app_back %}{{ url_for('projects.detail', project_id=project.id) if project else url_for('main.home') }}{% endblock %}
+{% block content %}
+{% set looking = (values.looking_for or '').split(',') %}
+{% set more_keys = ['phase', 'province', 'video_url', 'apply_url', 'description'] %}
+{% set more_open = errors is defined and errors and (errors.keys()|list|select('in', more_keys)|list) %}
+<div class="cmp-wrap">
+<form method="post" enctype="multipart/form-data" class="cmp" id="pub-form" novalidate>
+  {{ csrf() }}
+
+  {% if project and project.status == 'rejeitado' and project.reject_reason %}
+    <div class="notice reject"><b>A equipa pediu ajustes:</b>&nbsp;{{ project.reject_reason }}</div>
+  {% elif project and project.status == 'arquivado' %}
+    <div class="notice">A equipa arquivou esta publicação e ela não está visível. Se achas que foi engano, fala com a equipa Expo Jovem.</div>
+  {% endif %}
+
+  <div class="cmp-who">
+    {{ avatar_html(current_user.full_name, current_user.avatar, "avatar-md") }}
+    <div><b>{{ current_user.full_name }}</b><small>{{ 'Visível para todos no Início' if current_user.role != 'admin' else 'Equipa Expo Jovem' }}</small></div>
+  </div>
+
+  {# ---- Fotos ---- #}
+  <div class="cmp-photos">
+    <div class="ph-strip" id="ph-strip" data-limit="10" data-existing="{{ images|length }}">
+      {% for img in images %}
+      <div class="ph-tile{{ ' is-video' if img.stored_name|is_video }}">
+        {% if img.stored_name|is_video %}<video src="{{ url_for('projects.media', name=img.stored_name) }}#t=0.1" muted playsinline preload="metadata"></video>
+        {% else %}<img src="{{ url_for('projects.media', name=img.stored_name) }}" alt="{{ img.original_name }}">{% endif %}
+        {% if loop.first %}<span class="ph-cover">Capa</span>{% endif %}
+        <button class="ph-x" type="submit" formaction="{{ url_for('projects.remove_image', project_id=project.id, image_id=img.id) }}" formnovalidate data-confirm-click="Remover?" aria-label="Remover">×</button>
+      </div>
+      {% endfor %}
+      {% if images|length < 10 %}
+      <label class="ph-add" for="images">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5l1.5-2h4l1.5 2"/></svg>
+        <span>Fotos ou vídeos</span>
+        <small>até 10 · no máximo 2 vídeos</small>
+      </label>
+      {% endif %}
+    </div>
+    {% if images|length < 10 %}
+    <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple class="sr-only" data-photos>
+    {% endif %}
+  </div>
+
+  {# ---- Texto ---- #}
+  <div class="cmp-text">
+    <label class="sr-only" for="title">Título</label>
+    <input type="text" id="title" name="title" class="cmp-title" value="{{ values.title or '' }}" maxlength="80" required
+           placeholder="{{ 'Nome da oportunidade' if current_user.role in ('investidor', 'instituicao') else 'Dá um nome à tua ideia' }}"{{ finv('title', errors) }}>
+    {{ ferr('title', errors) }}
+    <label class="sr-only" for="summary">Texto da publicação</label>
+    <textarea id="summary" name="summary" class="cmp-body" rows="4" maxlength="2200" required data-autogrow
+              placeholder="{{ 'O que oferecem, para quem é e como se candidatar…' if current_user.role in ('investidor', 'instituicao') else 'Conta o que estás a construir, para quem é e que ajuda procuras…' }}"{{ finv('summary', errors) }}>{{ values.summary or '' }}</textarea>
+    {{ ferr('summary', errors) }}
+  </div>
+
+  {# ---- Onde publicar ---- #}
+  <div class="cmp-field">
+    <span class="cmp-label">Onde publicar</span>
+    <div class="cmp-chips" role="radiogroup" aria-label="Expo">
+      {% for k in expos %}{% set e = EXPOS[k] %}
+      <label class="cmp-chip x-{{ k }}"><input type="radio" name="category" value="{{ k }}" {{ 'checked' if values.category == k or expos|length == 1 }} required>
+        <span>{{ expo_icon(k, 16, 2) }}{{ e.short }}</span></label>
+      {% endfor %}
+    </div>
+    {{ ferr('category', errors) }}
+    {% for k in expos %}
+    <div class="cmp-chips cmp-sub" data-expo="{{ k }}" role="radiogroup" aria-label="Tipo em {{ EXPOS[k].short }}">
+      {% for sk, sl in EXPOS[k].subtypes.items() %}
+      <label class="cmp-chip is-sm"><input type="radio" name="subtype" value="{{ sk }}" {{ 'checked' if values.subtype == sk }}><span>{{ sl }}</span></label>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="cmp-field for-opp">
+    <label class="cmp-label" for="deadline">Candidaturas até</label>
+    <input type="date" id="deadline" name="deadline" value="{{ values.deadline or '' }}" required{{ finv('deadline', errors) }}>{{ ferr('deadline', errors) }}
+  </div>
+
+  {# ---- Opcional ---- #}
+  <details class="cmp-more" {{ 'open' if more_open }}>
+    <summary><span>Mais opções</span><small>opcional</small><i aria-hidden="true"></i></summary>
+    <div class="cmp-more-in">
+      <div class="field for-nonopp"><span class="label">Fase</span>
+        <div class="cmp-chips">
+          {% for k, v in PHASES.items() %}<label class="cmp-chip is-sm"><input type="radio" name="phase" value="{{ k }}" {{ 'checked' if values.phase == k or (not values.phase and loop.first) }}><span>{{ v }}</span></label>{% endfor %}
+        </div>{{ ferr('phase', errors) }}</div>
+      <div class="field for-nonopp"><span class="label">O que procuras</span>
+        <div class="cmp-chips">
+          {% for k, v in LOOKING_FOR.items() %}<label class="cmp-chip is-sm"><input type="checkbox" name="looking_for" value="{{ k }}" {{ 'checked' if k in looking }}><span>{{ v }}</span></label>{% endfor %}
+        </div></div>
+      <div class="field for-opp"><label for="apply_url">Link de candidatura externo</label>
+        <input type="url" id="apply_url" name="apply_url" value="{{ values.apply_url or '' }}" placeholder="https://…"{{ finv('apply_url', errors) }}>{{ ferr('apply_url', errors) }}
+        <span class="hint">Sem link, os jovens candidatam-se aqui e as candidaturas chegam ao teu painel.</span></div>
+      <div class="field"><label for="province">Província</label>
+        <select id="province" name="province"{{ finv('province', errors) }}>{{ select_options(PROVINCES, values.province, 'Escolher…') }}</select>{{ ferr('province', errors) }}</div>
+      {% if institutions %}
+      <div class="field"><label for="institution_id">Organização associada</label>
+        <select id="institution_id" name="institution_id">
+          <option value="">Nenhuma</option>
+          {% for i in institutions %}<option value="{{ i.id }}" {{ 'selected' if values.institution_id == i.id|string }}>{{ i.name }}</option>{% endfor %}
+        </select></div>
+      {% endif %}
+      <div class="field"><label for="video_url">Vídeo do YouTube</label>
+        <input type="url" id="video_url" name="video_url" value="{{ values.video_url or '' }}" placeholder="https://www.youtube.com/watch?v=…"{{ finv('video_url', errors) }}>{{ ferr('video_url', errors) }}</div>
+      <div class="field for-nonopp"><label for="description">Detalhes só para investidores</label>
+        <textarea id="description" name="description" rows="5" maxlength="8000" data-autogrow placeholder="Números, plano, o que já fizeste… Só investidores verificados e quem aceitares veem isto."{{ finv('description', errors) }}>{{ values.description or '' }}</textarea>{{ ferr('description', errors) }}</div>
+      <div class="field for-nonopp"><label for="pdf">Plano de negócio (PDF, máx. 5 MB)</label>
+        {% if project and project.pdf_original %}<span class="hint">Atual: {{ project.pdf_original }}. Envia outro para substituir.</span>{% endif %}
+        <input type="file" id="pdf" name="pdf" accept=".pdf">
+        <label class="check mt-1"><input type="checkbox" name="pdf_visibility" value="investidores" {{ 'checked' if values.pdf_visibility == 'investidores' }}><span>Qualquer investidor verificado pode descarregar (senão, só quem aceitares)</span></label>
+      </div>
+    </div>
+  </details>
+
+  <div class="cmp-bar">
+    <button class="btn btn-primary btn-block" type="submit" name="action" value="submit">{{ 'Guardar' if project else 'Publicar' }}</button>
+  </div>
+</form>
+
+{% if project %}
+<details class="cmp-more cmp-extra" id="equipa">
+  <summary><span>Equipa</span><small>{{ members|length }}</small><i aria-hidden="true"></i></summary>
+  <div class="cmp-more-in">
+    {% for m in members %}
+    <div class="member">{{ avatar_html(m.full_name, m.avatar, "avatar-md") }}
+      <div><b>{{ m.full_name }}</b><small>{{ m.email }}</small></div>
+      {% if m.id != project.author_id and (current_user.id == project.author_id or current_user.role == 'admin') %}
+      <form method="post" action="{{ url_for('projects.remove_member', project_id=project.id, user_id=m.id) }}" class="inline-form mt-0" data-confirm="Remover {{ m.full_name }} da equipa?">{{ csrf() }}
+        <button class="link-btn" type="submit">Remover</button></form>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <form method="post" action="{{ url_for('projects.add_member', project_id=project.id) }}" class="reject-form mt-2">{{ csrf() }}
+      <input type="email" name="email" placeholder="Email de outro jovem com conta" required>
+      <button class="btn btn-dark btn-sm" type="submit">Adicionar</button>
+    </form>
+    <p class="hint small muted mt-1 mb-0">Os membros podem editar a publicação, mas só o autor a pode apagar.</p>
+  </div>
+</details>
+{% if current_user.id == project.author_id or current_user.role == 'admin' %}
+<form method="post" action="{{ url_for('projects.delete', project_id=project.id) }}" class="cmp-delete" data-confirm="Apagar definitivamente esta publicação? Não pode ser desfeito.">{{ csrf() }}
+  <button class="link-btn danger" type="submit">Apagar publicação</button></form>
+{% endif %}
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, select_options with context %}
+{% block title %}Dados pessoais — Expo Jovem{% endblock %}
+{% block app_title %}Dados pessoais{% endblock %}
+{% block app_back %}{{ url_for('dashboard.settings') }}{% endblock %}
+{% block body_class %}page-settings{% endblock %}
+{% block content %}
+{% set u = current_user %}
+{% set f = form if form else u %}
+<div class="st">
+  <div class="container st-wrap">
+    <header class="st-head">
+      <a class="st-back" href="{{ url_for('dashboard.settings') }}">Definições</a>
+      <h1>Dados pessoais</h1>
+      <p>Aparecem no teu perfil e nas páginas das tuas publicações.</p>
+    </header>
+    <form method="post" class="st-form" id="perfil-form" enctype="multipart/form-data">
+      {{ csrf() }}
+      <section class="set-card">
+        <div class="av-edit">
+          <label class="av-pick" for="avatar" aria-label="Escolher foto de perfil">
+            <span class="av-circle" id="av-preview" data-initials="{{ u.full_name|initials }}">{% if u.avatar %}<img src="{{ url_for('projects.avatar', name=u.avatar) }}" alt="">{% else %}{{ u.full_name|initials }}{% endif %}</span>
+            <span class="av-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg></span>
+          </label>
+          <div class="av-txt">
+            <b>Foto de perfil</b>
+            <small>Aparece nas tuas publicações, comentários e notificações.</small>
+            <div class="av-actions">
+              <label class="btn btn-outline btn-sm" for="avatar">{{ 'Alterar foto' if u.avatar else 'Escolher foto' }}</label>
+              {% if u.avatar %}<button class="av-remove" type="button" data-remove-avatar>Remover</button>{% endif %}
+            </div>
+          </div>
+          <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" class="sr-only" data-avatar>
+          <input type="hidden" name="remove_avatar" value="0">
+        </div>
+        {{ ferr('avatar', errors) }}
+        <div class="cv-edit" id="capa">
+          <span class="cv-label"><b>Foto de capa</b><small>Fica por trás da tua foto, no topo do teu perfil.</small></span>
+          <label class="cv-pick{{ ' has-photo' if u.cover }}" for="cover" id="cv-preview" aria-label="Escolher foto de capa">
+            {% if u.cover %}<img src="{{ url_for('projects.avatar', name=u.cover) }}" alt="">{% endif %}
+            <span class="cv-cam"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg>{{ 'Alterar capa' if u.cover else 'Escolher capa' }}</span>
+          </label>
+          {% if u.cover %}<button class="av-remove" type="button" data-remove-cover>Remover capa</button>{% endif %}
+          <input type="file" id="cover" name="cover" accept="image/jpeg,image/png,image/webp" class="sr-only" data-cover>
+          <input type="hidden" name="remove_cover" value="0">
+          {{ ferr('cover', errors) }}
+        </div>
+        <div class="fx"><label for="full_name">Nome completo</label>
+          <input type="text" id="full_name" name="full_name" value="{{ f.full_name }}" maxlength="120" autocomplete="name" required{{ finv('full_name', errors) }}>{{ ferr('full_name', errors) }}</div>
+        <div class="fx"><label for="phone">Telefone <span class="opt">opcional</span></label>
+          <input type="tel" id="phone" name="phone" value="{{ f.phone or '' }}" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="Ex.: +244 912 000 000"{{ finv('phone', errors) }}>{{ ferr('phone', errors) }}
+          <small class="fx-help">Só é mostrado a quem aceitares contacto.</small></div>
+        <div class="fx"><label for="province">Província</label>
+          <select id="province" name="province"{{ finv('province', errors) }}>{{ select_options(PROVINCES, f.province) }}</select>{{ ferr('province', errors) }}</div>
+      </section>
+
+      <section class="set-card">
+        <h2 class="set-title">Sobre ti</h2>
+        {% if u.role == 'jovem' %}
+        <fieldset class="fx chips-field">
+          <legend>O que fazes? <span class="opt">opcional</span></legend>
+          <div class="chips-pick">
+            {% for k, v in OCCUPATIONS.items() %}
+            <label class="chip-opt"><input type="radio" name="occupation" value="{{ k }}" {{ 'checked' if f.occupation == k }}><span>{{ v }}</span></label>
+            {% endfor %}
+          </div>
+          {{ ferr('occupation', errors) }}
+        </fieldset>
+        {% endif %}
+        <div class="fx"><label for="interest_area">Área de interesse <span class="opt">opcional</span></label>
+          <input type="text" id="interest_area" name="interest_area" value="{{ f.interest_area or '' }}" maxlength="120" placeholder="Ex.: agricultura, tecnologia, moda"></div>
+        {% if u.role == 'investidor' and investor %}
+        <div class="fx"><label for="position">Cargo</label>
+          <input type="text" id="position" name="position" value="{{ investor.position or '' }}" maxlength="100"></div>
+        <div class="fx"><label for="sectors">Setores de interesse</label>
+          <input type="text" id="sectors" name="sectors" value="{{ investor.sectors or '' }}" maxlength="200"></div>
+        {% endif %}
+        <div class="fx"><label for="bio">Apresentação <span class="opt">opcional</span></label>
+          <textarea id="bio" name="bio" rows="4" maxlength="600" data-max="600" placeholder="Duas ou três frases sobre ti e o que estás a construir.">{{ f.bio or '' }}</textarea></div>
+      </section>
+
+      <div class="st-save">
+        <button class="reg-btn" type="submit">Guardar alterações</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

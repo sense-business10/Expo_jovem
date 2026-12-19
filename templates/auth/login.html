@@ -1,0 +1,50 @@
+{% extends "auth/_layout.html" %}
+{% from "partials/macros.html" import csrf, icon, social_logo %}
+{% block title %}Entrar — Expo Jovem{% endblock %}
+{% block shell_class %}login{% endblock %}
+{% block art %}
+<div class="auth-art auth-photo">
+  <picture>
+    <source type="image/webp" srcset="{{ url_for('static', filename='img/capa-jovens.webp') }}">
+    <img src="{{ url_for('static', filename='img/capa-jovens.jpg') }}" width="638" height="480" alt="Grupo de jovens de mãos dadas e braços erguidos ao pôr do sol" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="photo-brand"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="30" height="30"><span>Expo Jovem</span></div>
+</div>
+{% endblock %}
+{% block auth %}
+<div class="sheet-head">
+  <h1>Bem-vindo de volta</h1>
+  <p>Entra para publicar, comentar e acompanhar as tuas candidaturas.</p>
+</div>
+<form method="post" class="login-form" id="login-form" novalidate>
+  {{ csrf() }}
+  {% if errors and errors._form %}<p class="form-error" role="alert">{{ errors._form }}</p>{% endif %}
+  <label class="lx" for="email">Email</label>
+  <div class="field-x">
+    <svg class="lead" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M7 9.5l5 3.5 5-3.5"/></svg>
+    <input type="email" id="email" name="email" value="{{ email }}" placeholder="nome@exemplo.ao" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required{{ finv('email', errors) }}>
+  </div>{{ ferr('email', errors) }}
+  <label class="lx" for="password">Palavra-passe</label>
+  <div class="field-x">
+    <svg class="lead" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg>
+    <input type="password" id="password" name="password" placeholder="A tua palavra-passe" autocomplete="current-password" required{{ finv('password', errors) }}>
+    <button type="button" class="eye" data-toggle-password="password" aria-label="Mostrar palavra-passe" aria-pressed="false">
+      <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+      <svg class="eye-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>{{ ferr('password', errors) }}
+  <div class="login-row">
+    <label class="remember"><input type="checkbox" id="remember" name="remember"><span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Lembrar-me</label>
+    <a href="{{ url_for('auth.forgot_password') }}">Esqueceste a palavra-passe?</a>
+  </div>
+  <button class="login-btn" type="submit"><span>Entrar</span></button>
+</form>
+<div class="login-divider">ou continua com</div>
+<div class="login-social">
+  <a href="{{ url_for('oauth.start', provider='google') }}" aria-label="Continuar com Google" data-social>{{ social_logo('google') }}<span>Google</span></a>
+  <a href="{{ url_for('oauth.start', provider='apple') }}" aria-label="Continuar com Apple" data-social>{{ social_logo('apple') }}<span>Apple</span></a>
+</div>
+{{ ferr('_social', errors) }}
+<p class="login-foot">Ainda não tens conta? <a href="{{ url_for('auth.register') }}">Criar conta</a></p>
+<p class="login-skip"><a href="{{ url_for('main.home', explorar=1) }}">Ver a plataforma sem conta</a></p>
+{% endblock %}

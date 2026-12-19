@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ conv.title }} — Expo Jovem{% endblock %}
+{% block app_title %}Grupo{% endblock %}
+{% block app_back %}{{ url_for('chat.room', conv_id=conv.id) }}{% endblock %}
+{% block content %}
+{% set u = current_user %}
+<div class="container cl-wrap gi">
+  <div class="gi-head">
+    {% if can_edit %}
+    <form method="post" action="{{ url_for('chat.group_photo_set', conv_id=conv.id) }}" enctype="multipart/form-data" class="gi-photo" data-autosubmit>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="gi-av-btn">
+        {{ group_avatar(conv.photo, 'gi-av', 34) }}
+        <span class="gi-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg></span>
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only" data-gi-photo>
+        <span class="sr-only">{{ 'Trocar a foto do grupo' if conv.photo else 'Pôr uma foto no grupo' }}</span>
+      </label>
+    </form>
+    {% elif conv.photo %}
+    <button type="button" class="gi-av-btn" data-lightbox="{{ url_for('chat.group_photo', name=conv.photo) }}" aria-label="Ver a foto do grupo">{{ group_avatar(conv.photo, 'gi-av', 34) }}</button>
+    {% else %}{{ group_avatar(None, 'gi-av', 34) }}{% endif %}
+    <h1>{{ conv.title }}</h1>
+    <p>Grupo · {{ others|length + 1 }} membros</p>
+    {% if can_edit %}
+    <div class="gi-photo-act">
+      <button type="button" class="link-btn" data-gi-pick>{{ 'Trocar foto' if conv.photo else 'Pôr foto' }}</button>
+      {% if conv.photo %}
+      <form method="post" action="{{ url_for('chat.group_photo_set', conv_id=conv.id) }}" data-confirm="Tirar a foto do grupo?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="remove" value="1">
+        <button class="link-btn danger" type="submit">Remover foto</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% if can_edit %}
+  <form method="post" action="{{ url_for('chat.members', conv_id=conv.id) }}" class="gi-rename">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="rename">
+    <label class="sr-only" for="gt">Nome do grupo</label>
+    <input id="gt" type="text" name="title" value="{{ conv.title }}" maxlength="60">
+    <button class="btn btn-light btn-sm" type="submit">Mudar nome</button>
+  </form>
+  {% endif %}
+
+  {% if me.role == 'admin' %}
+  <p class="cn-sec">Definições do grupo</p>
+  <form method="post" action="{{ url_for('chat.members', conv_id=conv.id) }}" class="gi-set" data-autosubmit>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="settings">
+    <fieldset class="gi-opt">
+      <legend><span class="gi-opt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/></svg></span>
+        <span><b>Enviar mensagens</b><small>Quem pode escrever e criar sondagens. Todos podem sempre reagir e votar.</small></span></legend>
+      <div class="gi-seg">
+        <label><input type="radio" name="send" value="all"{{ ' checked' if not conv.send_admins }}><span>Todos</span></label>
+        <label><input type="radio" name="send" value="admins"{{ ' checked' if conv.send_admins }}><span>Só administradores</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="gi-opt">
+      <legend><span class="gi-opt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
+        <span><b>Mudar nome e foto</b><small>Quem pode editar o nome e a foto do grupo.</small></span></legend>
+      <div class="gi-seg">
+        <label><input type="radio" name="edit" value="all"{{ ' checked' if not conv.edit_admins }}><span>Todos</span></label>
+        <label><input type="radio" name="edit" value="admins"{{ ' checked' if conv.edit_admins }}><span>Só administradores</span></label>
+      </div>
+    </fieldset>
+    <noscript><button class="btn btn-light btn-sm" type="submit">Guardar</button></noscript>
+  </form>
+  {% elif conv.send_admins %}
+  <p class="gi-note"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>Só os administradores podem enviar mensagens neste grupo. Podes reagir e votar nas sondagens.</p>
+  {% endif %}
+
+  <p class="cn-sec">Membros</p>
+  <ul class="pl">
+    <li><span class="pl-who">{{ avatar_html(u.full_name, u.avatar, 'avatar-md') }}<span><b>{{ u.full_name }} (tu)</b><small>{{ 'Administrador do grupo' if me.role == 'admin' else 'Membro' }}</small></span></span></li>
+    {% for o in others %}
+    <li>
+      <a class="pl-who" href="{{ url_for('social.person', user_id=o.id) if o.role != 'admin' else '#' }}">
+        <span class="cl-av">{{ avatar_html(o.full_name, o.avatar, 'avatar-md') }}{% if is_online(o.last_seen_at) %}<i class="cl-on"></i>{% endif %}</span>
+        <span><b>{{ o.full_name }}</b><small>{{ 'Administrador do grupo' if o.conv_role == 'admin' else ('Equipa Expo Jovem' if o.role == 'admin' else ROLE_LABELS[o.role]) }}</small></span></a>
+      {% if me.role == 'admin' %}
+      <details class="post-menu">
+        <summary aria-label="Opções para {{ o.full_name }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></summary>
+        <div class="pm-pop" role="menu">
+          {% if o.conv_role != 'admin' %}
+          <form method="post" action="{{ url_for('chat.members', conv_id=conv.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="user_id" value="{{ o.id }}"><button role="menuitem" type="submit" name="action" value="admin">Tornar administrador</button></form>
+          {% endif %}
+          <form method="post" action="{{ url_for('chat.members', conv_id=conv.id) }}" data-confirm="Tirar {{ o.full_name }} do grupo?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="user_id" value="{{ o.id }}"><button role="menuitem" class="is-danger" type="submit" name="action" value="remove">Tirar do grupo</button></form>
+        </div>
+      </details>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if me.role == 'admin' %}
+  <details class="pd-more gi-add">
+    <summary><span>Adicionar pessoas</span><i aria-hidden="true"></i></summary>
+    <form method="post" action="{{ url_for('chat.members', conv_id=conv.id) }}" class="pd-more-in">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="add">
+      {% if candidates %}
+      <div class="s-list gn-list">
+        {% for p in candidates %}
+        <label class="s-person"><input type="checkbox" name="members" value="{{ p.id }}" class="sr-only">
+          {{ avatar_html(p.full_name, p.avatar, 'avatar-md') }}
+          <span class="s-who"><b>{{ p.full_name }}</b><small>{{ ROLE_LABELS[p.role] }}</small></span><span class="s-tick" aria-hidden="true"></span></label>
+        {% endfor %}
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Adicionar</button>
+      {% else %}<p class="pd-lock">Já estão todas as tuas ligações no grupo. Segue mais pessoas para as poderes adicionar.</p>{% endif %}
+    </form>
+  </details>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('chat.members', conv_id=conv.id) }}" class="gi-leave" data-confirm="Sair do grupo «{{ conv.title }}»?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="leave">
+    <button class="link-btn danger" type="submit">Sair do grupo</button>
+  </form>
+</div>
+{% endblock %}

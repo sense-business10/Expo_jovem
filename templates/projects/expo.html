@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import post, expo_icon with context %}
+{% set opp = slug == 'oportunidades' %}
+{% block title %}{{ expo.name }} — Expo Jovem{% endblock %}
+{% block app_title %}{{ expo.short }}{% endblock %}
+{% block app_back %}{{ url_for('main.expos') }}{% endblock %}
+{% block description %}{{ expo.desc }}{% endblock %}
+{% block body_class %}page-expo{% endblock %}
+{% block content %}
+{% set u = current_user %}
+<div class="xe">
+  <header class="xe-head x-{{ slug }}">
+    <span class="xg-ico">{{ expo_icon(slug, 24, 1.9) }}</span>
+    <div>
+      <h1>{{ expo.short }}</h1>
+      <p>{{ total }} {{ 'publicação' if total == 1 else 'publicações' }} · {{ expo.desc }}</p>
+    </div>
+  </header>
+  {% if projects %}
+  <div class="post-feed">{% for p in projects %}{{ post(p) }}{% endfor %}</div>
+  {% if page < pages %}<a class="hm-more" data-more href="{{ url_for('projects.expo', slug=slug, pagina=page + 1) }}">Ver mais publicações</a>{% endif %}
+  {% else %}
+  <div class="empty-soft">
+    <b>{{ 'Sem oportunidades abertas neste momento' if opp else 'Ainda não há publicações aqui' }}</b>
+    <p>{{ 'Volta em breve: as entidades publicam novas oportunidades todas as semanas.' if opp else 'Sê a primeira pessoa a mostrar o que está a construir nesta área.' }}</p>
+    {% if u and u.status == 'ativa' and ((opp and u.role in ('instituicao', 'investidor')) or (not opp and u.role == 'jovem') or (slug == 'academia' and u.role == 'instituicao')) %}
+    <a class="btn btn-primary" href="{{ url_for('projects.create', expo=slug) }}">Publicar</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "admin/_layout.html" %}
+{% from "partials/macros.html" import csrf, status_badge with context %}
+{% from "admin/_ui.html" import i, empty, seg %}
+{% block title %}Contas — Administração Expo Jovem{% endblock %}
+{% block heading %}Contas{% endblock %}
+{% block lead %}Investidores e organizações precisam de aprovação. Jovens ficam ativos ao confirmar o email.{% endblock %}
+{% block actions %}
+{% set ex = {'estado': estado} %}{% if tipo %}{% set _ = ex.update({'tipo': tipo}) %}{% endif %}{% if q %}{% set _ = ex.update({'q': q}) %}{% endif %}
+<a class="adm-btn adm-btn-ghost" href="{{ url_for('admin.users_csv', **ex) }}">{{ i('download', 16) }}Exportar lista</a>
+{% endblock %}
+{% block admin %}
+{% set args = {} %}{% if tipo %}{% set _ = args.update({'tipo': tipo}) %}{% endif %}{% if q %}{% set _ = args.update({'q': q}) %}{% endif %}
+{{ seg(tabs, tab_counts, estado, 'admin.users', args) }}
+
+<form method="get" class="adm-tools" data-autosubmit role="search">
+  <input type="hidden" name="estado" value="{{ estado }}">
+  <label class="adm-search">{{ i('search', 18) }}<span class="sr-only">Pesquisar</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="Nome, email, telefone ou entidade" autocomplete="off"></label>
+  <label class="sr-only" for="f-tipo">Tipo de conta</label>
+  <select id="f-tipo" name="tipo">
+    <option value="">Todos os tipos</option>
+    {% for k, v in ROLE_LABELS.items() %}<option value="{{ k }}"{{ ' selected' if tipo == k }}>{{ v }}</option>{% endfor %}
+  </select>
+  <button class="adm-btn adm-btn-ghost" type="submit">Filtrar</button>
+  {% if q or tipo %}<a class="adm-clear" href="{{ url_for('admin.users', estado=estado) }}">Limpar</a>{% endif %}
+</form>
+
+{% set back = request.full_path.rstrip('?') %}
+{% if users %}
+<p class="adm-count">{{ users|length }} conta{{ 's' if users|length != 1 }}{% if users|length == 200 %} · mostra as 200 mais recentes; usa a pesquisa para encontrar outras{% endif %}</p>
+<div class="adm-list">
+  {% for x in users %}
+  <article class="adm-item adm-user">
+    <span class="adm-user-av">{{ avatar_html(x.full_name, x.avatar, 'avatar-md') }}</span>
+    <div class="adm-item-body">
+      <h2 class="adm-item-t">{{ x.full_name }}{% if x.id == current_user.id %} <span class="adm-tag">Tu</span>{% endif %}</h2>
+      <p class="adm-meta">
+        <span class="adm-role r-{{ x.role }}">{{ ROLE_LABELS[x.role] }}</span>
+        {{ status_badge(x.status) }}
+        <span><a href="mailto:{{ x.email }}">{{ x.email }}</a></span>
+        {% if x.phone %}<span><a href="tel:{{ x.phone|replace(' ', '') }}">{{ x.phone }}</a></span>{% endif %}
+      </p>
+      {% if x.org_name or x.company %}
+      <p class="adm-ent"><b>{{ x.org_name or x.company }}</b>{% if x.position %} · {{ x.position }}{% endif %} · NIF {{ x.org_nif or x.inv_nif or '—' }}{% if x.sectors %} · {{ x.sectors }}{% endif %}</p>
+      {% endif %}
+      <p class="adm-stats"><span>{{ x.province or 'Província por indicar' }}</span><span title="{{ x.created_at }}">Criada {{ x.created_at|ago|lower }}</span>{% if x.role != 'admin' %}<span>{{ x.live_count }} publicaç{{ 'ão' if x.live_count == 1 else 'ões' }} online</span>{% endif %}</p>
+    </div>
+    <div class="adm-item-act">
+      {% if x.id != current_user.id %}
+        {% if x.status == 'pendente_aprovacao' %}
+        <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+          <button class="adm-btn adm-btn-ok" name="action" value="approve" type="submit">{{ i('check', 16) }}Aprovar</button></form>
+        {% endif %}
+        {% if x.status == 'suspensa' %}
+        <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+          <button class="adm-btn adm-btn-ghost" name="action" value="reactivate" type="submit">{{ i('undo', 16) }}Reativar</button></form>
+        {% elif x.role != 'admin' %}
+        {% set refuse = x.status == 'pendente_aprovacao' %}
+        <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}" data-confirm="{{ 'Recusar' if refuse else 'Suspender' }} a conta de {{ x.full_name }}? A pessoa deixa de conseguir entrar{{ '' if refuse else ' até reativares' }}.">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+          <button class="adm-btn adm-btn-quiet adm-btn-danger" name="action" value="suspend" type="submit">{{ i('ban', 16) }}{{ 'Recusar' if refuse else 'Suspender' }}</button></form>
+        {% endif %}
+        <a class="adm-btn adm-btn-quiet" href="mailto:{{ x.email }}">{{ i('mail', 16) }}Email</a>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+{% if q or tipo %}{{ empty('search', 'Sem resultados', 'Nenhuma conta corresponde à pesquisa. Experimenta outro nome ou limpa os filtros.') }}
+{% elif estado == 'pendente_aprovacao' %}{{ empty('check', 'Nenhuma conta à espera', 'Investidores e organizações aparecem aqui depois de confirmarem o email.') }}
+{% else %}{{ empty('people', 'Sem contas neste estado', 'Quando houver, aparecem aqui.') }}{% endif %}
+{% endif %}
+{% endblock %}

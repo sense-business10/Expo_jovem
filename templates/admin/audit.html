@@ -1,0 +1,38 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_ui.html" import i, empty %}
+{% block title %}Registo — Administração Expo Jovem{% endblock %}
+{% block heading %}Registo de atividade{% endblock %}
+{% block lead %}As ações importantes na plataforma, das mais recentes para as mais antigas. Nunca guarda palavras-passe.{% endblock %}
+{% block admin %}
+<nav class="adm-seg" aria-label="Filtrar por tipo">
+  <a href="{{ url_for('admin.audit', q=q or None) }}" class="{{ 'on' if not grupo }}">Tudo</a>
+  {% for k, v in groups.items() %}<a href="{{ url_for('admin.audit', grupo=k, q=q or None) }}" class="{{ 'on' if grupo == k }}">{{ v }}</a>{% endfor %}
+</nav>
+<form method="get" class="adm-tools" role="search">
+  {% if grupo %}<input type="hidden" name="grupo" value="{{ grupo }}">{% endif %}
+  <label class="adm-search">{{ i('search', 18) }}<span class="sr-only">Pesquisar</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="Nome, email, detalhe ou IP" autocomplete="off"></label>
+  <button class="adm-btn adm-btn-ghost" type="submit">Pesquisar</button>
+  {% if q %}<a class="adm-clear" href="{{ url_for('admin.audit', grupo=grupo or None) }}">Limpar</a>{% endif %}
+</form>
+{% if rows %}
+<div class="adm-card adm-card-flush">
+  <ul class="adm-feed adm-feed-full">
+    {% for r in rows %}
+    <li class="g-{{ r.action|action_group }}">
+      <i class="adm-feed-dot" aria-hidden="true"></i>
+      <div><b>{{ r.action|action_label }}</b>{% if r.details %}<span class="adm-feed-d"> · {{ r.details }}</span>{% endif %}
+        <small>{{ r.full_name or 'Visitante' }}{% if r.email %} · {{ r.email }}{% endif %}{% if r.ip %} · IP {{ r.ip }}{% endif %}</small></div>
+      <time title="{{ r.created_at }} (UTC)">{{ r.created_at|ago }}</time>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+<nav class="adm-pager" aria-label="Páginas">
+  {% if page > 1 %}<a class="adm-btn adm-btn-ghost" href="{{ url_for('admin.audit', grupo=grupo or None, q=q or None, pagina=page - 1) }}">Mais recentes</a>{% endif %}
+  {% if more %}<a class="adm-btn adm-btn-ghost" href="{{ url_for('admin.audit', grupo=grupo or None, q=q or None, pagina=page + 1) }}">Mais antigas</a>{% endif %}
+</nav>
+{% else %}
+{{ empty('search', 'Sem registos', 'Nada corresponde a este filtro.') }}
+{% endif %}
+{% endblock %}

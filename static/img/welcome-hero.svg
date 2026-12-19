@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 540" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Jovem a caminhar ao pôr do sol em direção à feira Expo Jovem">
+  <defs>
+    <linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8186f"/>
+      <stop offset=".38" stop-color="#c25a8e"/>
+      <stop offset=".62" stop-color="#f58a52"/>
+      <stop offset=".8" stop-color="#ffc07a"/>
+    </linearGradient>
+    <radialGradient id="wSun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff1c4"/>
+      <stop offset=".7" stop-color="#ffd27a"/>
+      <stop offset="1" stop-color="#ffb35c"/>
+    </radialGradient>
+    <radialGradient id="wHalo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe0a0" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ffe0a0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wH1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a8e"/><stop offset="1" stop-color="#6a3c86"/></linearGradient>
+    <linearGradient id="wH2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b3f8f"/><stop offset="1" stop-color="#383584"/></linearGradient>
+    <linearGradient id="wH3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f327c"/><stop offset="1" stop-color="#23266a"/></linearGradient>
+    <linearGradient id="wH4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21245f"/><stop offset="1" stop-color="#181a4a"/></linearGradient>
+    <linearGradient id="wFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b1526" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2b1526"/>
+    </linearGradient>
+    <linearGradient id="wPath" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcf91"/>
+      <stop offset="1" stop-color="#f0a374"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="390" height="540" fill="url(#wSky)"/>
+
+  <!-- sol -->
+  <circle cx="272" cy="300" r="120" fill="url(#wHalo)"/>
+  <circle cx="272" cy="302" r="62" fill="url(#wSun)"/>
+
+  <!-- nuvens finas -->
+  <g fill="#ffd7b0" opacity=".45">
+    <rect x="26" y="150" width="110" height="5" rx="2.5"/>
+    <rect x="54" y="162" width="70" height="4" rx="2"/>
+    <rect x="250" y="196" width="96" height="5" rx="2.5"/>
+    <rect x="276" y="208" width="54" height="4" rx="2"/>
+  </g>
+
+  <!-- pássaros -->
+  <g fill="none" stroke="#6a2a5e" stroke-width="1.6" stroke-linecap="round">
+    <path d="M86 98 q5 -5 10 0 q5 -5 10 0"/>
+    <path d="M112 84 q4 -4 8 0 q4 -4 8 0"/>
+  </g>
+
+  <!-- colinas -->
+  <path d="M-10 318 C 40 296, 90 292, 140 306 C 190 318, 230 300, 280 296 C 330 292, 370 304, 400 312 L400 540 L-10 540 Z" fill="url(#wH1)" opacity=".95"/>
+  <path d="M-10 338 C 50 318, 110 320, 170 334 C 220 344, 270 326, 330 322 C 360 320, 385 326, 400 330 L400 540 L-10 540 Z" fill="url(#wH2)"/>
+
+  <!-- feira ao longe: tenda e bandeira -->
+  <g transform="translate(300 306)">
+    <rect x="-1" y="-30" width="2" height="30" fill="#1b1e52"/>
+    <path d="M1 -30 L16 -25 L1 -20 Z" fill="#a8427b"/>
+    <path d="M-18 0 L-8 -14 L2 0 Z" fill="#f07a2e"/>
+    <path d="M-2 0 L8 -12 L18 0 Z" fill="#c25a8e"/>
+  </g>
+
+  <path d="M-10 372 C 60 346, 130 350, 200 366 C 260 380, 320 360, 400 356 L400 540 L-10 540 Z" fill="url(#wH3)"/>
+
+  <!-- caminho -->
+  <path d="M40 540 C 70 470, 120 440, 150 410 C 175 386, 210 372, 248 352 C 262 344, 276 336, 288 330
+           L 294 331 C 284 340, 272 350, 258 360 C 224 384, 196 404, 184 428 C 168 460, 160 500, 168 540 Z" fill="url(#wPath)" opacity=".92"/>
+
+  <path d="M-10 420 C 40 400, 90 404, 130 420 C 150 428, 160 450, 150 540 L-10 540 Z" fill="url(#wH4)"/>
+  <path d="M400 410 C 350 398, 300 410, 250 432 C 220 446, 210 480, 214 540 L400 540 Z" fill="url(#wH4)"/>
+
+  <!-- jovem a caminhar -->
+  <g transform="translate(170 352)">
+    <ellipse cx="2" cy="52" rx="16" ry="3.5" fill="#2b1526" opacity=".45"/>
+    <!-- pernas -->
+    <path d="M-4 26 L-10 50" stroke="#1b1e3f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M4 26 L12 48" stroke="#262a54" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-15 50 h10" stroke="#f6f1ea" stroke-width="5" stroke-linecap="round"/>
+    <path d="M10 49 h9" stroke="#f6f1ea" stroke-width="5" stroke-linecap="round"/>
+    <!-- mochila -->
+    <rect x="-17" y="2" width="14" height="22" rx="5" fill="#f07a2e"/>
+    <rect x="-15" y="11" width="10" height="8" rx="3" fill="#d4621a"/>
+    <!-- corpo -->
+    <path d="M-7 2 q8 -5 16 0 l2 26 q-10 4 -20 0 z" fill="#f4e7d6"/>
+    <!-- braço -->
+    <path d="M7 6 q6 10 2 20" fill="none" stroke="#7a4a2e" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- cabeça -->
+    <rect x="-1" y="-6" width="5" height="7" rx="2" fill="#7a4a2e"/>
+    <circle cx="2" cy="-12" r="7.5" fill="#8d5a3b"/>
+    <path d="M-6 -12 q-1 -10 8 -10 q9 0 8 8 q-4 -3 -8 -3 q-4 0 -6 4z" fill="#14122a"/>
+  </g>
+
+  <!-- transição para o fundo -->
+  <rect x="0" y="380" width="390" height="160" fill="url(#wFade)"/>
+</svg>

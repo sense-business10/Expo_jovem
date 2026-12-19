@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import flash_list %}
+{% block body_class %}auth-page{% endblock %}
+{% block header %}{% endblock %}
+{% block flashes %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block mobilenav %}{% endblock %}
+{% block content %}
+<div class="auth-stage">
+  <a class="auth-back" href="{{ url_for('main.home') }}">
+    <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="28" height="28"><span>Expo Jovem</span>
+  </a>
+  <aside class="auth-aside" aria-hidden="true">
+    <picture>
+      <source type="image/webp" srcset="{{ url_for('static', filename='img/capa-jovens.webp') }}">
+      <img src="{{ url_for('static', filename='img/capa-jovens.jpg') }}" alt="" width="638" height="480" decoding="async">
+    </picture>
+    <div class="auth-aside-txt">
+      <h2>O mercado digital de ideias, iniciativas e oportunidades.</h2>
+      <p>Mostra o que estás a construir, encontra quem te apoie e candidata-te a estágios, bolsas e financiamento.</p>
+    </div>
+  </aside>
+  <div class="auth-shell {% block shell_class %}{% endblock %}">
+    {% block art %}
+    <div class="auth-art">
+      <img src="{{ url_for('static', filename='img/auth-hero.svg') }}" alt="Jovem com uma ideia a caminho da Expo Jovem">
+    </div>
+    {% endblock %}
+    <div class="auth-sheet">
+      <span class="sheet-handle" aria-hidden="true"></span>
+      {{ flash_list('in-sheet') }}
+      {% block auth %}{% endblock %}
+    </div>
+  </div>
+  <p class="auth-legal"><a href="{{ url_for('main.terms') }}">Termos</a> · <a href="{{ url_for('main.privacy') }}">Privacidade</a> · © {{ now_year }} Expo Jovem</p>
+</div>
+{% endblock %}

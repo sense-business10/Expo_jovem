@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import post, pcard, expo_icon, select_options, pagination with context %}
+{% block title %}Pesquisar — Expo Jovem{% endblock %}
+{% block app_title %}Pesquisar{% endblock %}
+{% block app_back %}{{ url_for('main.home') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <h1>Pesquisar</h1>
+    <p>Encontra ideias, pessoas e oportunidades por nome, expo, fase ou província.</p>
+    <form class="filters filters-v3" method="get" data-autosubmit role="search" id="pesquisa">
+      <div class="fsearch">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="search" type="search" name="q" value="{{ filters.q }}" placeholder="Pesquisar ideias, pessoas, oportunidades" aria-label="Pesquisar" enterkeyhint="search">
+      </div>
+      {% if filters.categoria %}<input type="hidden" name="categoria" value="{{ filters.categoria }}">{% endif %}
+      <details class="fmore">
+        <summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros{% set nf = (1 if filters.fase else 0) + (1 if filters.provincia else 0) %}{% if nf %}<span class="fcount">{{ nf }}</span>{% endif %}</summary>
+        <div class="fmore-body">
+          <select name="fase" aria-label="Fase">{{ select_options(PHASES, filters.fase, 'Todas as fases') }}</select>
+          <select name="provincia" aria-label="Província">{{ select_options(PROVINCES, filters.provincia, 'Todas as províncias') }}</select>
+          <select name="ordem" aria-label="Ordenar">{{ select_options({'recentes': 'Mais recentes', 'populares': 'Mais gostados', 'vistos': 'Mais vistos'}, filters.ordem) }}</select>
+        </div>
+      </details>
+      <button class="sr-only" type="submit">Pesquisar</button>
+    </form>
+    <div class="chips">
+      <a class="chip {{ 'active' if not filters.categoria }}" href="{{ url_for('projects.explore', q=filters.q, fase=filters.fase, provincia=filters.provincia) }}">Todas</a>
+      {% for k, v in CATEGORIES.items() %}
+        <a class="chip x-{{ k }} {{ 'active' if filters.categoria == k }}" href="{{ url_for('projects.explore', categoria=k, q=filters.q, fase=filters.fase, provincia=filters.provincia) }}">{{ expo_icon(k, 15, 2) }}{{ v }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="container">
+  <div class="results-bar">
+    <span>{{ total }} {{ 'resultado' if total == 1 else 'resultados' }}</span>
+    {% if filters.q or filters.categoria or filters.fase or filters.provincia %}<a href="{{ url_for('projects.explore') }}">Limpar filtros</a>{% endif %}
+  </div>
+  {% if projects %}
+    <div class="post-feed">{% for p in projects %}{{ post(p) }}{% endfor %}</div>
+    {% set args = {} %}
+    {% for k, v in filters.items() if v %}{% set _ = args.update({k: v}) %}{% endfor %}
+    {{ pagination(page, pages, 'projects.explore', args) }}
+  {% else %}
+    <div class="empty"><h3>Nenhum projeto encontrado</h3><p>Experimenta outros filtros ou outra pesquisa.</p>
+      <a class="btn btn-outline" href="{{ url_for('projects.explore') }}">Ver todos os projetos</a></div>
+  {% endif %}
+</section>
+{% endblock %}

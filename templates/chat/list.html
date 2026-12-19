@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Conversas — Expo Jovem{% endblock %}
+{% block app_title %}Conversas{% endblock %}
+{% block body_class %}page-chats{% endblock %}
+{% block content %}
+{% set u = current_user %}
+<div class="container cl-wrap">
+  <header class="cl-head">
+    <h1>Conversas</h1>
+    {% if u.status == 'ativa' %}
+    <div class="cl-new">
+      <a class="cl-btn" href="{{ url_for('chat.new_group') }}" aria-label="Novo grupo"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></a>
+      <a class="cl-btn is-main" href="{{ url_for('chat.new') }}" aria-label="Nova conversa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></a>
+    </div>
+    {% endif %}
+  </header>
+  <nav class="cl-tabs" aria-label="Conversas">
+    <a href="{{ url_for('chat.index') }}" class="{{ 'on' if tab == 'conversas' }}">Conversas</a>
+    <a href="{{ url_for('chat.index', ver='pedidos') }}" class="{{ 'on' if tab == 'pedidos' }}">Pedidos{% if requests %} <i>{{ requests }}</i>{% endif %}</a>
+  </nav>
+  {% if items %}
+  <ul class="cl">
+    {% for c in items %}
+    <li><a class="cl-row{{ ' is-unread' if c.unread }}" href="{{ url_for('chat.room', conv_id=c.id) }}">
+      <span class="cl-av">
+        {% if c.kind == 'group' %}{{ group_avatar(c.photo, 'avatar-md', 22) }}
+        {% else %}{{ avatar_html(c.title, c.peer.avatar if c.peer else None, 'avatar-md') }}{% endif %}
+        {% if c.online %}<i class="cl-on" aria-label="online"></i>{% endif %}
+      </span>
+      <span class="cl-main">
+        <span class="cl-top"><b>{{ c.title }}{% if c.peer and c.peer.role == 'admin' %} <span class="cl-staff">Equipa</span>{% endif %}</b><time>{{ (c.lm_at or c.created_at)|chat_when }}</time></span>
+        <span class="cl-bot">
+          <span class="cl-last">
+            {%- if c.tick %}<i class="tick t-{{ c.tick }}"><svg viewBox="0 0 18 12" width="16" height="10" aria-hidden="true"><path class="tk1" d="M1 6.5l3.2 3.2L11 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path class="tk2" d="M7 9.7l.1.1L14.9 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i>{% endif -%}
+            {%- if c.lm_kind == 'system' %}{{ c.lm_body }}
+            {%- elif c.lm_deleted %}Mensagem apagada
+            {%- elif c.lm_kind == 'poll' %}{% if c.kind == 'group' and c.lm_sender != u.id %}{{ (c.lm_name or '').split()[0] }}: {% endif %}📊 <span translate="no">{{ c.lm_body }}</span>
+            {%- elif c.lm_kind == 'post' %}{{ 'Partilhaste uma publicação' if c.lm_sender == u.id else ((c.lm_name or '').split()[0] ~ ' partilhou uma publicação' if c.kind == 'group' else 'Partilhou uma publicação') }}
+            {%- elif c.lm_id %}{% if c.kind == 'group' and c.lm_sender != u.id %}{{ (c.lm_name or '').split()[0] }}: {% endif %}{% if c.lm_file == 'image' %}📷 Foto {% elif c.lm_file == 'pdf' %}📄 Documento {% endif %}{{ c.lm_body }}
+            {%- else %}{{ c.n_members }} membros{% endif -%}
+          </span>
+          {% if c.unread %}<i class="cl-n">{{ c.unread }}</i>{% endif %}
+        </span>
+      </span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% elif tab == 'pedidos' %}
+  <div class="empty-soft"><b>Sem pedidos de mensagem</b><p>Quando alguém que não segues te escrever, a conversa aparece aqui para decidires.</p></div>
+  {% else %}
+  <div class="empty-soft cl-empty">
+    <span class="cl-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg></span>
+    <b>Ainda não tens conversas</b>
+    <p>Fala em privado com quem te interessa: combinar detalhes, fechar acordos ou tirar dúvidas.</p>
+    {% if u.status == 'ativa' %}<a class="btn btn-primary" href="{{ url_for('chat.new') }}">Começar uma conversa</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

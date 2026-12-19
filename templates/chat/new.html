@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Nova conversa — Expo Jovem{% endblock %}
+{% block app_title %}Nova conversa{% endblock %}
+{% block app_back %}{{ url_for('chat.index') }}{% endblock %}
+{% block content %}
+<div class="container cl-wrap">
+  <form class="hm-search cn-search" method="get" role="search">
+    <div class="hm-sbox">
+      <svg class="hm-search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <label class="sr-only" for="cn-q">Procurar pessoas</label>
+      <input id="cn-q" type="search" name="q" value="{{ q }}" placeholder="Procurar pessoas" enterkeyhint="search" autocomplete="off" autocapitalize="off">
+    </div>
+  </form>
+  <a class="cn-group" href="{{ url_for('chat.new_group') }}">
+    <span class="avatar avatar-md cl-group" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></span>
+    <span><b>Novo grupo</b><small>Para uma equipa, uma turma ou candidatos a uma oportunidade</small></span>
+  </a>
+  <p class="cn-sec">{{ 'Resultados' if q else 'Pessoas que segues ou te seguem' }}</p>
+  {% if people %}
+  <ul class="pl">
+    {% for p in people %}
+    <li><a class="pl-who" href="{{ url_for('chat.direct', user_id=p.id) }}">
+      <span class="cl-av">{{ avatar_html(p.full_name, p.avatar, 'avatar-md') }}{% if is_online(p.last_seen_at) %}<i class="cl-on"></i>{% endif %}</span>
+      <span><b>{{ p.full_name }}</b><small>{{ ROLE_LABELS[p.role] }}{% if p.province %} · {{ p.province }}{% endif %}</small></span></a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-soft"><b>{{ 'Ninguém com esse nome' if q else 'Ainda não tens ligações' }}</b>
+    <p>{{ 'Experimenta outro nome.' if q else 'Procura alguém pelo nome, ou segue pessoas nas publicações.' }}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

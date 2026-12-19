@@ -1,0 +1,121 @@
+{% extends "admin/_layout.html" %}
+{% from "partials/macros.html" import expo_icon %}
+{% from "admin/_ui.html" import i, empty %}
+{% block title %}Painel — Administração Expo Jovem{% endblock %}
+{% block heading %}Painel{% endblock %}
+{% block lead %}{% set wd = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'] %}{% set mo = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'] %}{{ wd[today.weekday()] }}, {{ today.day }} de {{ mo[today.month - 1] }} · faltam {{ days_to_fair }} dias para a feira{% endblock %}
+{% block admin %}
+
+{# ---- Por tratar ---- #}
+{% set tasks = [
+  (counts.review, 'Publicações por rever', url_for('admin.projects', estado='em_revisao'), 'posts'),
+  (counts.accounts, 'Contas por aprovar', url_for('admin.users', estado='pendente_aprovacao'), 'people'),
+  (counts.reported, 'Comentários denunciados', url_for('admin.comments'), 'flag')] %}
+<section class="adm-tasks" aria-label="Por tratar">
+  {% for n, label, href, ico in tasks %}
+  <a class="adm-task{{ ' is-due' if n }}" href="{{ href }}">
+    <span class="adm-task-ico">{{ i(ico, 20) }}</span>
+    <span class="adm-task-n">{{ n }}</span>
+    <span class="adm-task-l">{{ label }}</span>
+    <span class="adm-task-go">{% if n %}Tratar agora {{ i('arrow', 15) }}{% else %}{{ i('check', 15) }} Em dia{% endif %}</span>
+  </a>
+  {% endfor %}
+</section>
+
+<div class="an-grid">
+  {# ---- 1. Contas que entraram ---- #}
+  <section class="adm-card an-reach" aria-labelledby="an-reach-h">
+    <header class="adm-card-h"><h2 id="an-reach-h">Contas que entraram</h2><span class="adm-card-note">últimos 7 dias</span></header>
+    <div class="an-reach-body">
+      <svg class="an-ring" viewBox="0 0 100 100" width="132" height="132" role="img" aria-label="{{ reach.p7 }}% das contas ativas entraram nos últimos 7 dias">
+        <circle class="an-ring-track" cx="50" cy="50" r="42" pathLength="100"/>
+        {% if reach.p7 %}<circle class="an-ring-val" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="{{ reach.p7 }} 100"/>{% endif %}
+        <text x="50" y="50" text-anchor="middle" dominant-baseline="central" class="an-ring-n">{{ reach.p7 }}%</text>
+      </svg>
+      <div class="an-reach-t">
+        <p><b>{{ reach.n7 }}</b> de <b>{{ reach.total }}</b> contas ativas entraram na app nesta semana.</p>
+        <p class="an-sub">Nos últimos 30 dias: <b>{{ reach.p30 }}%</b> ({{ reach.n30 }} contas).</p>
+      </div>
+    </div>
+  </section>
+
+  {# ---- 2. Atividade diária ---- #}
+  {% set c = daily %}
+  <section class="adm-card an-daily" aria-labelledby="an-daily-h">
+    <header class="adm-card-h"><h2 id="an-daily-h">Atividade diária</h2><span class="adm-card-note">14 dias</span></header>
+    <ul class="an-legend">{% for s in c.series %}<li class="{{ s.cls }}"><i aria-hidden="true"></i>{{ s.name }} <b>{{ s.total }}</b></li>{% endfor %}</ul>
+    <svg class="an-line" viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-label="Pessoas que entraram e contas novas por dia, nos últimos 14 dias">
+      {% for g in c.grid %}
+      <line x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ g.y }}" y2="{{ g.y }}" class="an-grid-l{{ ' is-base' if loop.first }}"/>
+      <text x="{{ c.left - 6 }}" y="{{ g.y }}" text-anchor="end" dominant-baseline="central" class="an-ax">{{ g.label }}</text>
+      {% endfor %}
+      {% for s in c.series %}
+      <path d="{{ s.d }}" class="an-path {{ s.cls }}"/>
+      {% set lp = s.points[-1] %}
+      <circle cx="{{ lp[0] }}" cy="{{ lp[1] }}" r="4" class="an-dot {{ s.cls }}"/>
+      <text x="{{ c.label_x }}" y="{{ s.label_y }}" dominant-baseline="central" class="an-end">{{ s.name }} {{ lp[2] }}</text>
+      {% endfor %}
+      <text x="{{ c.left }}" y="{{ c.h - 6 }}" class="an-ax">{{ c.first }}</text>
+      <text x="{{ c.right }}" y="{{ c.h - 6 }}" text-anchor="end" class="an-ax">Hoje</text>
+      {% for h in c.hits %}
+      <g class="an-hit"><title>{{ h.label }} · {% for n, v in h.vals %}{{ n }}: {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</title>
+        <rect x="{{ h.x - c.step / 2 }}" y="{{ c.top }}" width="{{ c.step }}" height="{{ c.bottom - c.top }}"/>
+        <line x1="{{ h.x }}" x2="{{ h.x }}" y1="{{ c.top }}" y2="{{ c.bottom }}"/></g>
+      {% endfor %}
+    </svg>
+  </section>
+
+  {# ---- 3. O que aconteceu ---- #}
+  <section class="adm-card" aria-labelledby="an-ev-h">
+    <header class="adm-card-h"><h2 id="an-ev-h">O que aconteceu</h2><span class="adm-card-note">últimos 7 dias</span></header>
+    <ul class="an-bars">
+      {% for label, n in events %}
+      <li><span class="an-bars-l">{{ label }}</span>
+        <svg class="an-hb" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" rx="1.6" ry="5" class="an-hb-t"/>{% if n %}<rect width="{{ [n / ev_max * 100, 1.5]|max }}" height="10" rx="1.6" ry="5" class="an-hb-v"/>{% endif %}</svg>
+        <b>{{ n }}</b></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {# ---- 4. Publicações por estado / 5. Contas por tipo ---- #}
+  <section class="adm-card" aria-labelledby="an-st-h">
+    {% for title, data, unit in [('Publicações por estado', statuses, 'publicações'), ('Contas ativas por tipo', roles, 'contas')] %}
+    <header class="adm-card-h{{ ' an-2nd' if not loop.first }}"><h2{% if loop.first %} id="an-st-h"{% endif %}>{{ title }}</h2><span class="adm-card-note">{{ data.total }} {{ unit }}</span></header>
+    {% if data.total %}
+    <svg class="an-stack" viewBox="0 0 100 12" preserveAspectRatio="none" role="img" aria-label="{{ title }}: {% for s in data.legend %}{{ s.name }} {{ s.value }}{{ ', ' if not loop.last }}{% endfor %}">
+      {% for s in data.segs %}<g><title>{{ s.name }}: {{ s.value }} ({{ s.pct }}%)</title><rect x="{{ s.x }}" width="{{ s.w }}" height="12" rx="1" ry="4" class="{{ s.cls }}"/></g>{% endfor %}
+    </svg>
+    {% else %}<div class="an-stack-empty">Ainda sem dados</div>{% endif %}
+    <ul class="an-legend an-legend-grid">{% for s in data.legend %}<li class="{{ s.cls }}"><i aria-hidden="true"></i>{{ s.name }} <b>{{ s.value }}</b>{% if data.total %}<small>{{ s.pct }}%</small>{% endif %}</li>{% endfor %}</ul>
+    {% endfor %}
+  </section>
+
+  {# ---- Publicações por Expo ---- #}
+  <section class="adm-card" aria-labelledby="an-expo-h">
+    <header class="adm-card-h"><h2 id="an-expo-h">Publicações por Expo</h2><span class="adm-card-note">{{ counts.live }} online</span></header>
+    <ul class="adm-bars">
+      {% for slug, e in EXPOS.items() %}{% set n = by_expo.get(slug, 0) %}
+      <li class="x-{{ slug }}"><a href="{{ url_for('projects.expo', slug=slug) }}">
+        <span class="adm-bars-ico">{{ expo_icon(slug, 16, 2) }}</span><span class="adm-bars-l">{{ e.short }}</span>
+        <span class="adm-bars-t"><span class="w-{{ ((n / by_expo_max * 10)|round|int) * 10 if n else 0 }}"></span></span><b>{{ n }}</b></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {# ---- Últimas ações ---- #}
+  <section class="adm-card" aria-labelledby="an-log-h">
+    <header class="adm-card-h"><h2 id="an-log-h">Últimas ações</h2><a href="{{ url_for('admin.audit') }}">Ver registo</a></header>
+    {% if recent %}
+    <ul class="adm-feed">
+      {% for r in recent %}
+      <li class="g-{{ r.action|action_group }}">
+        <i class="adm-feed-dot" aria-hidden="true"></i>
+        <div><b>{{ r.action|action_label }}</b>{% if r.details %}<span class="adm-feed-d" translate="no"> · {{ r.details }}</span>{% endif %}
+          <small><span translate="no">{{ r.full_name or 'Visitante' }}</span> · <time title="{{ r.created_at }} (UTC)">{{ r.created_at|ago }}</time></small></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}{{ empty('check', 'Sem atividade ainda', 'As ações importantes aparecem aqui.') }}{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "admin/_layout.html" %}
+{% from "partials/macros.html" import csrf, expo_icon %}
+{% from "admin/_ui.html" import i, empty, seg %}
+{% block title %}Publicações — Administração Expo Jovem{% endblock %}
+{% block heading %}Publicações{% endblock %}
+{% block lead %}Aprova, devolve com um motivo ou arquiva. O autor recebe a decisão por email.{% endblock %}
+{% block actions %}
+{% set ex = {'estado': estado} %}{% if expo %}{% set _ = ex.update({'expo': expo}) %}{% endif %}{% if q %}{% set _ = ex.update({'q': q}) %}{% endif %}
+<a class="adm-btn adm-btn-ghost" href="{{ url_for('admin.projects_csv', **ex) }}">{{ i('download', 16) }}Exportar lista</a>
+{% endblock %}
+{% block admin %}
+{% set args = {} %}{% if expo %}{% set _ = args.update({'expo': expo}) %}{% endif %}{% if q %}{% set _ = args.update({'q': q}) %}{% endif %}
+{{ seg(tabs, tab_counts, estado, 'admin.projects', args) }}
+
+<form method="get" class="adm-tools" data-autosubmit role="search">
+  <input type="hidden" name="estado" value="{{ estado }}">
+  <label class="adm-search">{{ i('search', 18) }}<span class="sr-only">Pesquisar</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="Título ou nome do autor" autocomplete="off"></label>
+  <label class="sr-only" for="f-expo">Expo</label>
+  <select id="f-expo" name="expo">
+    <option value="">Todas as Expos</option>
+    {% for slug, e in EXPOS.items() %}<option value="{{ slug }}"{{ ' selected' if expo == slug }}>{{ e.short }}</option>{% endfor %}
+  </select>
+  <button class="adm-btn adm-btn-ghost" type="submit">Filtrar</button>
+  {% if q or expo %}<a class="adm-clear" href="{{ url_for('admin.projects', estado=estado) }}">Limpar</a>{% endif %}
+</form>
+
+{% set back = request.full_path.rstrip('?') %}
+{% if projects %}
+<p class="adm-count">{{ projects|length }} publicaç{{ 'ão' if projects|length == 1 else 'ões' }}{% if estado == 'em_revisao' %} · as mais antigas primeiro{% endif %}</p>
+<div class="adm-list">
+  {% for p in projects %}
+  {% set err_key = 'reason-' ~ p.id %}
+  <article class="adm-item x-{{ p.category }}" id="p{{ p.id }}">
+    <a class="adm-thumb" href="{{ url_for('projects.detail', project_id=p.id) }}" tabindex="-1" aria-hidden="true">
+      {% if p.cover %}<img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% else %}{{ expo_icon(p.category, 26) }}{% endif %}
+    </a>
+    <div class="adm-item-body">
+      <h2 class="adm-item-t"><a href="{{ url_for('projects.detail', project_id=p.id) }}">{{ p.title }}</a></h2>
+      <p class="adm-meta">
+        <span class="adm-expo">{{ expo_icon(p.category, 13, 2.2) }}{{ CATEGORIES.get(p.category, p.category) }}</span>
+        <span>{{ p.author_name }}</span>
+        {% if p.province %}<span>{{ p.province }}</span>{% endif %}
+        <span title="{{ p.updated_at }}">{{ p.updated_at|ago }}</span>
+        {% if p.stand_number %}<span class="adm-tag">Stand {{ p.stand_number }}</span>{% endif %}
+        {% if p.award %}<span class="adm-tag adm-tag-gold">{{ i('star', 12) }}{{ p.award }}</span>{% endif %}
+      </p>
+      <p class="adm-sum">{{ p.summary }}</p>
+      {% if p.status == 'rejeitado' and p.reject_reason %}<p class="adm-note"><b>Motivo enviado ao autor:</b> {{ p.reject_reason }}</p>{% endif %}
+      {% if p.status == 'aprovado' %}<p class="adm-stats"><span>{{ p.like_count }} gosto{{ 's' if p.like_count != 1 }}</span><span>{{ p.comment_count }} comentário{{ 's' if p.comment_count != 1 }}</span><span>{{ p.views }} visualizaç{{ 'ão' if p.views == 1 else 'ões' }}</span></p>{% endif %}
+    </div>
+    <div class="adm-item-act">
+      {% if p.status in ('em_revisao', 'rejeitado', 'arquivado') %}
+      <form method="post" action="{{ url_for('admin.moderate', project_id=p.id) }}">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+        <button class="adm-btn adm-btn-ok" name="action" value="approve" type="submit">{{ i('check', 16) }}{{ 'Aprovar' if p.status == 'em_revisao' else 'Publicar' }}</button></form>
+      {% endif %}
+      {% if p.status == 'em_revisao' %}
+      <button class="adm-btn adm-btn-ghost" type="button" data-panel="rej-{{ p.id }}" aria-expanded="{{ 'true' if open_id == p.id or errors.get(err_key) else 'false' }}" aria-controls="rej-{{ p.id }}">{{ i('undo', 16) }}Devolver</button>
+      {% elif p.status == 'aprovado' %}
+      <button class="adm-btn adm-btn-ghost" type="button" data-panel="ev-{{ p.id }}" aria-expanded="false" aria-controls="ev-{{ p.id }}">{{ i('pin', 16) }}Stand e prémio</button>
+      <form method="post" action="{{ url_for('admin.moderate', project_id=p.id) }}" data-confirm="Arquivar «{{ p.title }}»? Deixa de estar visível na plataforma.">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+        <button class="adm-btn adm-btn-quiet" name="action" value="archive" type="submit">{{ i('box', 16) }}Arquivar</button></form>
+      {% endif %}
+      <a class="adm-btn adm-btn-quiet" href="{{ url_for('projects.edit', project_id=p.id) }}">{{ i('edit', 16) }}Editar</a>
+    </div>
+
+    {% if p.status == 'em_revisao' %}
+    <div class="adm-panel" id="rej-{{ p.id }}"{% if not (open_id == p.id or errors.get(err_key)) %} hidden{% endif %}>
+      <form method="post" action="{{ url_for('admin.moderate', project_id=p.id) }}" novalidate>
+        {{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+        <p class="adm-panel-t">Motivos frequentes</p>
+        <div class="adm-reasons">
+          {% for r in reasons %}<button type="button" class="adm-chip" data-reason="{{ r }}" data-target="reason-{{ p.id }}">{{ r.split(':')[0].split('.')[0] }}</button>{% endfor %}
+        </div>
+        <label class="adm-label" for="reason-{{ p.id }}">Mensagem para {{ p.author_name.split()[0] }}</label>
+        <textarea id="reason-{{ p.id }}" name="reason" rows="3" maxlength="400" placeholder="Explica o que falta para a publicação ser aprovada."{{ finv(err_key, errors) }}></textarea>
+        {{ ferr(err_key, errors) }}
+        <div class="adm-panel-act">
+          <button class="adm-btn adm-btn-dark" name="action" value="reject" type="submit">Devolver com esta mensagem</button>
+          <button class="adm-btn adm-btn-quiet" type="button" data-panel="rej-{{ p.id }}">Cancelar</button>
+        </div>
+      </form>
+    </div>
+    {% elif p.status == 'aprovado' %}
+    <div class="adm-panel" id="ev-{{ p.id }}" hidden>
+      <form method="post" action="{{ url_for('admin.moderate', project_id=p.id) }}" class="adm-ev">
+        {{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+        <div><label class="adm-label" for="st-{{ p.id }}">N.º do stand</label><input id="st-{{ p.id }}" type="text" name="stand_number" value="{{ p.stand_number or '' }}" placeholder="Ex.: S-12" maxlength="10"></div>
+        <div><label class="adm-label" for="aw-{{ p.id }}">Prémio</label><input id="aw-{{ p.id }}" type="text" name="award" value="{{ p.award or '' }}" placeholder="Ex.: Vencedor 2027 · Inovação" maxlength="80"></div>
+        <button class="adm-btn adm-btn-dark" name="action" value="event" type="submit">Guardar</button>
+      </form>
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+{% if q or expo %}{{ empty('search', 'Sem resultados', 'Nenhuma publicação corresponde à pesquisa. Experimenta outro nome ou limpa os filtros.') }}
+{% elif estado == 'em_revisao' %}{{ empty('check', 'Tudo revisto', 'Não há publicações à espera. As novas aparecem aqui, das mais antigas para as mais recentes.') }}
+{% else %}{{ empty('posts', 'Sem publicações neste estado', 'Quando houver, aparecem aqui.') }}{% endif %}
+{% endif %}
+{% endblock %}

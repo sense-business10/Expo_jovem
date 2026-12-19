@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, status_badge, icon with context %}
+{% block title %}Definições — Expo Jovem{% endblock %}
+{% block app_title %}Definições{% endblock %}
+{% block app_back %}{{ url_for('dashboard.index') }}{% endblock %}
+{% block body_class %}page-settings{% endblock %}
+{% block content %}
+{% set u = current_user %}
+<div class="st">
+  <div class="container st-wrap">
+    <header class="st-head">
+      <h1>Definições</h1>
+      <p>Conta, aparência, idioma e privacidade.</p>
+    </header>
+
+    <a class="st-me" href="{{ url_for('dashboard.profile') }}">
+      {{ avatar_html(u.full_name, u.avatar) }}
+      <span class="st-me-txt"><b>{{ u.full_name }}</b><small>{{ u.email }}</small></span>
+      <span class="st-pill">{{ 'Equipa' if u.role == 'admin' else ROLE_LABELS[u.role] }}</span>
+      <span class="chev" aria-hidden="true"></span>
+    </a>
+
+
+    <section class="st-sec" id="conta">
+      <h2 class="pf-label">Conta</h2>
+      <div class="menu-list">
+        <a href="{{ url_for('dashboard.profile') }}"><span class="mi">{{ icon('user') }}</span>Dados pessoais<span class="mv">Nome, província, bio</span><span class="chev"></span></a>
+        <a href="{{ url_for('dashboard.security') }}"><span class="mi">{{ icon('lock') }}</span>Palavra-passe<span class="mv">{{ '' if u.password_set else 'Ainda não criaste' }}</span><span class="chev"></span></a>
+        {% set linked = linked_accounts() %}{% if linked %}
+        <div class="row"><span class="mi">{{ icon('shield') }}</span>Entrar com<span class="mv mv-strong">{{ linked|join(' e ') }}</span></div>
+        {% endif %}
+        <div class="row"><span class="mi">{{ icon('mail') }}</span>Email<span class="mv mv-strong">{{ u.email }}</span></div>
+        <div class="row"><span class="mi">{{ icon('badge') }}</span>Tipo de conta<span class="mv mv-strong">{{ ROLE_LABELS[u.role] }} {% if u.status != 'ativa' %}{{ status_badge(u.status) }}{% endif %}</span></div>
+      </div>
+      <p class="st-note">O email e o tipo de conta não se alteram aqui. Se precisares, fala com a equipa Expo Jovem.</p>
+    </section>
+
+    <section class="st-sec" id="aparencia">
+      <h2 class="pf-label">Aparência</h2>
+      <form class="st-choice" method="post" action="{{ url_for('main.preferences') }}" data-autosubmit>
+        {{ csrf() }}<input type="hidden" name="next" value="{{ url_for('dashboard.settings') }}#aparencia">
+        <fieldset>
+          <legend class="sr-only">Tema</legend>
+          {% for v, label, ico in [('claro', 'Claro', 'sun'), ('escuro', 'Escuro', 'moon'), ('auto', 'Automático', 'auto')] %}
+          <label class="st-opt">
+            <input type="radio" name="tema" value="{{ v }}"{{ ' checked' if ui_theme == v }}>
+            <span class="st-opt-box"><span class="st-swatch sw-{{ v }}" aria-hidden="true"></span><b>{{ label }}</b></span>
+          </label>
+          {% endfor %}
+        </fieldset>
+        <button type="submit" class="st-apply">Aplicar</button>
+      </form>
+      <p class="st-note">«Automático» segue o modo do teu telemóvel ou computador.</p>
+    </section>
+
+    <section class="st-sec" id="idioma">
+      <h2 class="pf-label">Idioma</h2>
+      <form class="menu-list st-langs" method="post" action="{{ url_for('main.preferences') }}" data-autosubmit>
+        {{ csrf() }}<input type="hidden" name="next" value="{{ url_for('dashboard.settings') }}#idioma">
+        {% for v, label, native in [('pt', 'Português', 'Português (Angola)'), ('en', 'English', 'Inglês')] %}
+        <label class="st-lang">
+          <input type="radio" name="idioma" value="{{ v }}"{{ ' checked' if ui_lang == v }}>
+          <span class="mi st-flag">{{ v|upper }}</span><span class="st-lang-t"><b>{{ label }}</b><small>{{ native }}</small></span>
+          <span class="st-tick" aria-hidden="true"></span>
+        </label>
+        {% endfor %}
+        <button type="submit" class="st-apply">Aplicar</button>
+      </form>
+    </section>
+
+    {% if u.role != 'admin' %}
+    <section class="st-sec" id="notificacoes">
+      <h2 class="pf-label">Notificações por email</h2>
+      <form class="menu-list" method="post" action="{{ url_for('dashboard.save_notifications') }}" data-autosave>
+        {{ csrf() }}
+        <label class="sw-row">
+          <span class="mi">{{ icon('bell') }}</span>
+          <span class="sw-txt"><b>{{ 'Pedidos de contacto' if u.role == 'jovem' else 'Novas candidaturas' }}</b><small>{{ 'Quando um investidor ou organização quiser falar contigo.' if u.role == 'jovem' else 'Quando um jovem se candidatar a uma oportunidade tua.' }}</small></span>
+          <input class="sw" type="checkbox" role="switch" name="notify_contacts" {{ 'checked' if u.notify_contacts }}>
+        </label>
+        <label class="sw-row">
+          <span class="mi">{{ icon('reply') }}</span>
+          <span class="sw-txt"><b>Respostas</b><small>{{ 'Quando responderem às tuas candidaturas.' if u.role == 'jovem' else 'Quando um jovem responder aos teus pedidos de contacto.' }}</small></span>
+          <input class="sw" type="checkbox" role="switch" name="notify_answers" {{ 'checked' if u.notify_answers }}>
+        </label>
+        <noscript><div class="row"><button class="btn btn-primary btn-sm" type="submit">Guardar</button></div></noscript>
+      </form>
+      <p class="st-note">Os emails de segurança, como confirmar a conta ou recuperar a palavra-passe, chegam sempre.</p>
+    </section>
+
+    {% endif %}
+
+    <section class="st-sec" id="privacidade">
+      <h2 class="pf-label">Privacidade e segurança</h2>
+      <div class="menu-list">
+        <form method="post" action="{{ url_for('dashboard.logout_others') }}" data-confirm="Terminar a sessão em todos os outros dispositivos? Este continua com a sessão iniciada.">
+          {{ csrf() }}
+          <button type="submit"><span class="mi">{{ icon('devices') }}</span>Terminar sessão nos outros dispositivos<span class="chev"></span></button>
+        </form>
+        <a href="{{ url_for('dashboard.export_data') }}" download><span class="mi">{{ icon('download') }}</span>Descarregar os meus dados<span class="mv">JSON</span><span class="chev"></span></a>
+        {% if u.role != 'admin' %}
+        <a class="is-danger" href="{{ url_for('dashboard.security') }}#apagar"><span class="mi">{{ icon('trash') }}</span>Eliminar conta<span class="mv"></span><span class="chev"></span></a>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="st-sec" id="sobre">
+      <h2 class="pf-label">Sobre</h2>
+      <div class="menu-list">
+        <a href="{{ url_for('main.terms') }}"><span class="mi">{{ icon('doc') }}</span>Termos de Uso<span class="mv"></span><span class="chev"></span></a>
+        <a href="{{ url_for('main.privacy') }}"><span class="mi">{{ icon('eye') }}</span>Política de Privacidade<span class="mv"></span><span class="chev"></span></a>
+        <div class="row"><span class="mi">{{ icon('info') }}</span>Versão<span class="mv mv-strong">1.0</span></div>
+      </div>
+    </section>
+
+    <section class="st-sec">
+      <form class="menu-list" method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}
+        <button type="submit" class="is-danger"><span class="mi">{{ icon('logout') }}</span>Terminar sessão</button>
+      </form>
+      <p class="st-foot">Expo Jovem · Mercado digital de ideias, iniciativas e oportunidades</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

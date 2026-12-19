@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, icon with context %}
+{% block title %}Palavra-passe e segurança — Expo Jovem{% endblock %}
+{% block app_title %}Segurança{% endblock %}
+{% block app_back %}{{ url_for('dashboard.settings') }}{% endblock %}
+{% block body_class %}page-settings{% endblock %}
+{% block content %}
+{% set u = current_user %}
+{% set linked = linked_accounts() %}
+<div class="st">
+  <div class="container st-wrap">
+    <header class="st-head">
+      <a class="st-back" href="{{ url_for('dashboard.settings') }}">Definições</a>
+      <h1>Palavra-passe e segurança</h1>
+      <p>Protege a tua conta e decide o que acontece aos teus dados.</p>
+    </header>
+
+    <form method="post" action="{{ url_for('dashboard.change_password') }}" class="set-card" id="seguranca">
+      {{ csrf() }}
+      {% if u.password_set %}
+      <h2 class="set-title">Mudar palavra-passe</h2>
+      <p class="set-desc">Depois de mudares, terminamos todas as sessões e voltas a entrar com a nova.</p>
+      <div class="fx"><label for="current">Palavra-passe atual</label>
+        <div class="fx-pw"><input type="password" id="current" name="current" autocomplete="current-password" required{{ finv('current', errors) }}>
+          <button type="button" class="eye" data-toggle-password="current" aria-label="Mostrar palavra-passe" aria-pressed="false">{{ icon('eye') }}</button></div>{{ ferr('current', errors) }}</div>
+      {% else %}
+      <h2 class="set-title">Criar palavra-passe</h2>
+      <p class="set-desc">Entras com {{ linked|join(' e ') if linked else 'Google ou Apple' }}. Se quiseres, cria também uma palavra-passe para entrares com o teu email ({{ u.email }}).</p>
+      {% endif %}
+      <div class="fx"><label for="password">Nova palavra-passe</label>
+        <div class="fx-pw"><input type="password" id="password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-rules"{{ finv('password', errors) }}>
+          <button type="button" class="eye" data-toggle-password="password" aria-label="Mostrar palavra-passe" aria-pressed="false">{{ icon('eye') }}</button></div>{{ ferr('password', errors) }}
+        <ul class="pw-rules" id="pw-rules" data-for="password"><li data-rule="len">Pelo menos 10 caracteres</li><li data-rule="mix">Letras e números</li></ul></div>
+      <div class="fx"><label for="password2">Repetir nova palavra-passe</label>
+        <input type="password" id="password2" name="password2" autocomplete="new-password" required{{ finv('password2', errors) }}>{{ ferr('password2', errors) }}</div>
+      <button class="reg-btn" type="submit">{{ 'Mudar palavra-passe' if u.password_set else 'Criar palavra-passe' }}</button>
+    </form>
+
+    <section class="set-card">
+      <h2 class="set-title">Sessões</h2>
+      <p class="set-desc">Esqueceste-te de sair num computador emprestado? Termina a sessão em todos os outros dispositivos. Este continua com a sessão iniciada.</p>
+      <form method="post" action="{{ url_for('dashboard.logout_others') }}" data-confirm="Terminar a sessão em todos os outros dispositivos?">
+        {{ csrf() }}
+        <button class="btn btn-outline" type="submit">Terminar outras sessões</button>
+      </form>
+    </section>
+
+    <section class="set-card">
+      <h2 class="set-title">Os teus dados</h2>
+      <p class="set-desc">Descarrega uma cópia da tua conta, publicações, pedidos de contacto e comentários.</p>
+      <a class="btn btn-outline" href="{{ url_for('dashboard.export_data') }}" download>Descarregar os meus dados</a>
+    </section>
+
+    {% if u.role != 'admin' %}
+    <form method="post" action="{{ url_for('dashboard.delete_account') }}" class="set-card set-danger" id="apagar" data-confirm="Eliminar a conta? As tuas publicações deixam de aparecer imediatamente.">
+      {{ csrf() }}
+      <h2 class="set-title">Eliminar conta</h2>
+      <p class="set-desc">As tuas publicações deixam de aparecer logo. Os dados pessoais são apagados definitivamente ao fim de 30 dias. Isto não se pode desfazer.</p>
+      {% if u.password_set %}
+      <div class="fx"><label for="del_password">Confirma com a tua palavra-passe</label>
+        <input type="password" id="del_password" name="password" autocomplete="current-password" required{{ finv('del_password', errors) }}>{{ ferr('del_password', errors) }}</div>
+      {% else %}
+      <div class="fx"><label for="del_confirm">Escreve ELIMINAR para confirmar</label>
+        <input type="text" id="del_confirm" name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" required{{ finv('del_confirm', errors) }}>{{ ferr('del_confirm', errors) }}</div>
+      {% endif %}
+      <button class="btn btn-danger" type="submit">Eliminar a minha conta</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

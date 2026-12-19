@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Perguntas frequentes — Expo Jovem{% endblock %}
+{% block app_title %}Ajuda{% endblock %}
+{% block app_back %}{{ url_for('dashboard.settings') if current_user else url_for('main.home') }}{% endblock %}
+{% block body_class %}page-settings{% endblock %}
+{% block content %}
+<div class="st">
+  <div class="container st-wrap">
+    <header class="st-head">
+      {% if current_user %}<a class="st-back" href="{{ url_for('dashboard.settings') }}">Definições</a>{% endif %}
+      <h1>Perguntas frequentes</h1>
+      <p>O essencial para publicar, candidatar-te e usar a Expo Jovem sem complicações.</p>
+    </header>
+
+    <h2 class="pf-label">Publicar</h2>
+    <div class="faq">
+      <details>
+        <summary>Como publico a minha ideia?</summary>
+        <p>Toca no botão <b>+</b>, junta fotos, escreve um título e um texto, escolhe onde publicar e carrega em Publicar. Pronto.</p>
+      </details>
+      <details>
+        <summary>Quando é que aparece?</summary>
+        <p>Logo. Assim que carregas em Publicar, aparece no Início para todos. A equipa acompanha as publicações e pode arquivar as que não respeitam as regras.</p>
+      </details>
+      <details>
+        <summary>Em que expo devo publicar?</summary>
+        <p>Negócios e startups vão para Empreendedorismo; trabalhos de fim de curso para Academia; pesquisas para Ciência; apps e soluções digitais para Tecnologia; arte e cultura para Talentos; projetos do bairro para Comunidades. Oportunidades é só para estágios, emprego, bolsas, concursos e financiamento.</p>
+      </details>
+      <details>
+        <summary>Alguém pode copiar a minha ideia?</summary>
+        <p>Só o título e o resumo são públicos. Mostra o suficiente para despertar interesse e guarda os detalhes sensíveis para quando aceitares um pedido de contacto.</p>
+      </details>
+    </div>
+
+    <h2 class="pf-label">Oportunidades e contactos</h2>
+    <div class="faq">
+      <details>
+        <summary>Como me candidato a uma oportunidade?</summary>
+        <p>Abre a oportunidade e toca em «Candidatar-me pela Expo Jovem», ou usa o link da entidade quando existir. A resposta aparece em Perfil → As minhas candidaturas.</p>
+      </details>
+      <details>
+        <summary>Quem vê o meu email e telefone?</summary>
+        <p>Ninguém, até aceitares um pedido de contacto. Só depois disso a outra parte vê os teus dados. Se tiveres menos de 18 anos, a equipa faz a ponte com o teu encarregado de educação.</p>
+      </details>
+      <details>
+        <summary>Porque é que a minha conta de investidor ou organização está pendente?</summary>
+        <p>Confirmamos estas contas à mão, em até 48 horas, para proteger os jovens. Entretanto podes explorar tudo.</p>
+      </details>
+    </div>
+
+    <h2 class="pf-label">Conta</h2>
+    <div class="faq">
+      <details>
+        <summary>Esqueci-me da palavra-passe.</summary>
+        <p>No ecrã Entrar, toca em «Esqueceste a palavra-passe?» e enviamos um link para criares uma nova.</p>
+      </details>
+      <details>
+        <summary>Como deixo de receber emails?</summary>
+        <p>Em Definições → Notificações por email, desliga os avisos que não queres. Os emails de segurança continuam a chegar.</p>
+      </details>
+      <details>
+        <summary>Como elimino a minha conta?</summary>
+        <p>Em Definições → Eliminar conta. As publicações deixam de aparecer logo e os dados pessoais são apagados ao fim de 30 dias.</p>
+      </details>
+    </div>
+  </div>
+</div>
+{% endblock %}

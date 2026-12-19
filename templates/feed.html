@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import expo_icon, opp_row, post with context %}
+{% block title %}Início — Expo Jovem{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block content %}
+{% set u = current_user %}
+<div class="hm">
+  <div class="container hm-wrap">
+    <div class="hm-cols">
+      <div class="hm-main">
+        <header class="hm-hello">
+          {% if u and u.role == 'admin' %}
+          {% set ac = admin_counts or {} %}
+          <h1>{{ greeting }}, {{ u.full_name.split()[0] }}</h1>
+          <p class="hm-loc"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Equipa Expo Jovem</p>
+          {% elif u %}
+          <h1>{{ greeting }}, {{ u.full_name.split()[0] }}</h1>
+          <p class="hm-loc"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15.3 12 22 12 22s7.5-6.7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 10.2a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"/></svg>{{ u.province or 'Angola' }}</p>
+          {% else %}
+          <h1>Ideias de jovens angolanos</h1>
+          <p class="hm-loc">Vê o que se está a construir no país. <a href="{{ url_for('auth.register') }}">Cria conta</a> para publicar e comentar.</p>
+          {% endif %}
+        </header>
+
+        <form class="hm-search" action="{{ url_for('projects.explore') }}" method="get" role="search" data-search>
+          <div class="hm-sbox">
+            <svg class="hm-search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <label class="sr-only" for="hm-q">Pesquisar</label>
+            <input id="hm-q" type="search" name="q" placeholder="Pesquisar" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button type="button" class="hm-sclear" data-search-clear aria-label="Limpar" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+          <button type="button" class="hm-scancel" data-search-cancel>Cancelar</button>
+        </form>
+
+        {% if staff %}
+        <section class="st-day" aria-labelledby="day-h">
+          <div class="feed-head"><h2 id="day-h">Hoje na plataforma</h2><a href="{{ url_for('admin.index') }}">Painel</a></div>
+          <dl class="st-kpi">
+            <div><dt>Novas contas</dt><dd>{{ staff.signups }}</dd></div>
+            <div><dt>Entraram</dt><dd>{{ staff.logins }}</dd></div>
+            <div><dt>Publicações enviadas</dt><dd>{{ staff.sent }}</dd></div>
+            <div><dt>Comentários</dt><dd>{{ staff.comments }}</dd></div>
+          </dl>
+          <nav class="st-todo" aria-label="Por tratar">
+            {% set ac = admin_counts or {} %}
+            <a href="{{ url_for('admin.projects', estado='em_revisao') }}" class="{{ 'is-due' if ac.review }}"><b>{{ ac.review or 0 }}</b><span>por rever</span><i aria-hidden="true"></i></a>
+            <a href="{{ url_for('admin.users', estado='pendente_aprovacao') }}" class="{{ 'is-due' if ac.accounts }}"><b>{{ ac.accounts or 0 }}</b><span>contas por aprovar</span><i aria-hidden="true"></i></a>
+            <a href="{{ url_for('admin.comments') }}" class="{{ 'is-due' if ac.reported }}"><b>{{ ac.reported or 0 }}</b><span>denúncias</span><i aria-hidden="true"></i></a>
+          </nav>
+          {% if staff.queue %}
+          <div class="feed-head st-q-h"><h2>Para rever agora</h2><a href="{{ url_for('admin.projects', estado='em_revisao') }}">Ver todas</a></div>
+          <ul class="st-queue">
+            {% for p in staff.queue %}
+            <li class="x-{{ p.category }}">
+              <a class="st-q-main" href="{{ url_for('projects.detail', project_id=p.id) }}#vistoria">
+                <span class="st-q-ico">{{ expo_icon(p.category, 18, 2) }}</span>
+                <span class="st-q-t"><b translate="no">{{ p.title }}</b><small><span translate="no">{{ p.author_name }}</span> · {{ p.updated_at|ago }}</small></span>
+              </a>
+              <form method="post" action="{{ url_for('admin.moderate', project_id=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ url_for('main.home') }}">
+                <button class="adm-btn adm-btn-ok adm-btn-sm" name="action" value="approve" type="submit">Aprovar</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          <div class="feed-head st-q-h"><h2>Últimas publicações</h2></div>
+        </section>
+        {% endif %}
+
+        {% if u and u.status != 'ativa' %}
+        <div class="feed-notice">
+          <b>{{ 'A tua conta está a ser verificada.' if u.status == 'pendente_aprovacao' else ('O teu encarregado ainda não autorizou a conta.' if u.status == 'pendente_encarregado' else 'A tua conta ainda não está ativa.') }}</b>
+          <span>{{ 'A equipa confirma contas de investidor e organização em até 48 horas. Entretanto podes explorar tudo.' if u.status == 'pendente_aprovacao' else ('Enviámos-lhe um email. Assim que autorizar, podes publicar.' if u.status == 'pendente_encarregado' else 'Vê o teu perfil para saber o que falta.') }}</span>
+        </div>
+        {% endif %}
+
+
+
+        {% if closing and not expo %}
+        <section class="hm-closing" aria-labelledby="closing-h">
+          <div class="feed-head"><h2 id="closing-h">A fechar em breve</h2><a href="{{ url_for('projects.expo', slug='oportunidades', ordem='prazo') }}">Ver todas</a></div>
+          <div class="opp-list">{% for p in closing %}{{ opp_row(p) }}{% endfor %}</div>
+        </section>
+        {% endif %}
+
+        <section class="hm-feed" aria-label="Publicações">
+          {% if posts %}
+          {% if pinned %}
+          <div class="hm-pin" id="partilhada">
+            <p class="hm-pin-label"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H9a6 6 0 0 0-6 6v1"/></svg>Publicação partilhada contigo</p>
+            {{ post(pinned) }}
+          </div>
+          {% elif pin_missing %}
+          <p class="hm-pin-gone">A publicação partilhada já não está disponível.</p>
+          {% endif %}
+          <div class="post-feed">{% for p in posts %}{{ post(p) }}{% endfor %}</div>
+          {% if has_more %}
+          <a class="hm-more" data-more href="{{ url_for('main.home', expo=expo or None, pagina=page + 1) }}">Ver mais publicações</a>
+          {% endif %}
+          {% else %}
+
+          <div class="empty-soft">
+            <b>{{ 'Ainda não há publicações nesta expo' if expo else 'Ainda não há publicações' }}</b>
+            <p>Sê o primeiro a mostrar o que estás a construir.</p>
+            {% if u and u.role in ('jovem', 'instituicao', 'investidor') and u.status == 'ativa' %}<a class="btn btn-primary" href="{{ url_for('projects.create', expo=expo or None) }}">Publicar</a>{% endif %}
+          </div>
+          {% endif %}
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

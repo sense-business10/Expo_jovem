@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "social/_follow.html" import follow_btn with context %}
+{% set title = 'Seguidores' if kind == 'seguidores' else 'A seguir' %}
+{% block title %}{{ title }} — Expo Jovem{% endblock %}
+{% block app_title %}{{ title }}{% endblock %}
+{% block app_back %}{{ url_for('dashboard.index') if own else url_for('social.person', user_id=person.id) }}{% endblock %}
+{% block body_class %}page-person{% endblock %}
+{% block content %}
+<div class="container ps-wrap">
+  <p class="ps-sub">{{ person.full_name }}</p>
+  {% if rows %}
+  <ul class="pl">
+    {% for r in rows %}
+    <li>
+      <a class="pl-who" href="{{ url_for('social.person', user_id=r.id) }}">{{ avatar_html(r.full_name, r.avatar, 'avatar-md') }}
+        <span><b>{{ r.full_name }}</b><small>{{ ROLE_LABELS[r.role] }}{% if r.province %} · {{ r.province }}{% endif %}</small></span></a>
+      {{ follow_btn(r.id) }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-soft"><b>{{ 'Ainda sem seguidores' if kind == 'seguidores' else 'Ainda não segue ninguém' }}</b>
+    <p>{{ 'Quando alguém seguir, aparece aqui.' if kind == 'seguidores' else 'Toca em Seguir nas publicações de quem te interessa.' }}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

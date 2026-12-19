@@ -1,0 +1,120 @@
+{# Vistoria: ferramentas da equipa que aparecem enquanto a administração navega na plataforma #}
+{% from "admin/_ui.html" import i %}
+{% from "partials/macros.html" import status_badge, csrf with context %}
+
+{% macro shield(size=16) -%}
+<svg viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+{%- endmacro %}
+
+{# Barra completa na página de uma publicação #}
+{% macro vistoria(project, insp, n_comments) -%}
+{% set back = url_for('projects.detail', project_id=project.id) ~ '#vistoria' %}
+{% set a = insp.author %}
+<section class="vb" id="vistoria" aria-label="Vistoria da equipa">
+  <div class="container">
+    <div class="vb-card">
+      <header class="vb-h">
+        <span class="vb-tag">{{ shield(15) }}Vistoria</span>
+        {{ status_badge(project.status) }}
+        <span class="vb-when">Enviada {{ project.created_at|ago|lower }}{% if project.status == 'aprovado' and project.approved_at %} · publicada {{ project.approved_at|ago|lower }}{% endif %}</span>
+      </header>
+
+      <div class="vb-grid">
+        <dl class="vb-stats">
+          <div><dt>Visualizações</dt><dd>{{ project.views }}</dd></div>
+          <div><dt>Gostos</dt><dd>{{ project.like_count }}</dd></div>
+          <div><dt>Comentários</dt><dd>{{ n_comments }}{% if insp.reported %} <em>{{ insp.reported }} denunciado{{ 's' if insp.reported != 1 }}</em>{% endif %}</dd></div>
+          <div><dt>{{ 'Candidaturas' if project.category == 'oportunidades' else 'Pedidos de contacto' }}</dt><dd>{{ insp.contacts }}</dd></div>
+        </dl>
+
+        <div class="vb-author">
+          {{ avatar_html(a.full_name, a.avatar, 'avatar-md') }}
+          <div class="vb-author-t">
+            <b>{{ a.full_name }}</b>
+            <span class="vb-line"><span class="adm-role r-{{ a.role }}">{{ ROLE_LABELS[a.role] }}</span>{{ status_badge(a.status) }}</span>
+            <span class="vb-line vb-muted vb-contacts"><a href="mailto:{{ a.email }}">{{ a.email }}</a>{% if a.phone %}<a href="tel:{{ a.phone|replace(' ', '') }}">{{ a.phone }}</a>{% endif %}</span>
+            <span class="vb-line vb-muted">Conta criada {{ a.created_at|ago|lower }} · {{ a.live_count }} publicaç{{ 'ão' if a.live_count == 1 else 'ões' }} online</span>
+          </div>
+          {% if a.role != 'admin' %}
+          <form method="post" action="{{ url_for('admin.user_status', user_id=a.id) }}"
+                {% if a.status != 'suspensa' %}data-confirm="Suspender a conta de {{ a.full_name }}? Deixa de conseguir entrar até reativares."{% endif %}>
+            {{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+            {% if a.status == 'suspensa' %}
+            <button class="adm-btn adm-btn-ghost adm-btn-sm" name="action" value="reactivate" type="submit">{{ i('undo', 15) }}Reativar conta</button>
+            {% elif a.status == 'pendente_aprovacao' %}
+            <button class="adm-btn adm-btn-ok adm-btn-sm" name="action" value="approve" type="submit">{{ i('check', 15) }}Aprovar conta</button>
+            {% else %}
+            <button class="adm-btn adm-btn-quiet adm-btn-danger adm-btn-sm" name="action" value="suspend" type="submit">{{ i('ban', 15) }}Suspender conta</button>
+            {% endif %}
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if project.status == 'rejeitado' and project.reject_reason %}<p class="adm-note"><b>Motivo enviado ao autor:</b> {{ project.reject_reason }}</p>{% endif %}
+
+      <div class="vb-act">
+        {% if project.status in ('em_revisao', 'rejeitado', 'arquivado') %}
+        <form method="post" action="{{ url_for('admin.moderate', project_id=project.id) }}">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+          <button class="adm-btn adm-btn-ok" name="action" value="approve" type="submit">{{ i('check', 16) }}{{ 'Aprovar e publicar' if project.status == 'em_revisao' else 'Publicar' }}</button></form>
+        {% endif %}
+        {% if project.status == 'em_revisao' %}
+        <button class="adm-btn adm-btn-ghost" type="button" data-panel="vb-rej" aria-expanded="{{ 'true' if errors.get('reason-' ~ project.id) else 'false' }}" aria-controls="vb-rej">{{ i('undo', 16) }}Devolver ao autor</button>
+        {% endif %}
+        {% if project.status == 'aprovado' %}
+        <button class="adm-btn adm-btn-ghost" type="button" data-panel="vb-ev" aria-expanded="false" aria-controls="vb-ev">{{ i('pin', 16) }}Stand e prémio</button>
+        <form method="post" action="{{ url_for('admin.moderate', project_id=project.id) }}" data-confirm="Arquivar «{{ project.title }}»? Deixa de estar visível na plataforma.">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+          <button class="adm-btn adm-btn-quiet" name="action" value="archive" type="submit">{{ i('box', 16) }}Arquivar</button></form>
+        {% endif %}
+        <a class="adm-btn adm-btn-quiet" href="{{ url_for('projects.edit', project_id=project.id) }}">{{ i('edit', 16) }}Editar</a>
+        <a class="adm-btn adm-btn-quiet" href="{{ url_for('admin.projects', estado=project.status) }}#p{{ project.id }}">{{ i('posts', 16) }}Ver na lista</a>
+      </div>
+
+      {% if project.status == 'em_revisao' %}
+      {% set ek = 'reason-' ~ project.id %}
+      <div class="adm-panel vb-panel" id="vb-rej"{% if not errors.get(ek) %} hidden{% endif %}>
+        <form method="post" action="{{ url_for('admin.moderate', project_id=project.id) }}" novalidate>
+          {{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+          <p class="adm-panel-t">Motivos frequentes</p>
+          <div class="adm-reasons">
+            {% for r in insp.reasons %}<button type="button" class="adm-chip" data-reason="{{ r }}" data-target="vb-reason">{{ r.split(':')[0].split('.')[0] }}</button>{% endfor %}
+          </div>
+          <label class="adm-label" for="vb-reason">Mensagem para {{ a.full_name.split()[0] }}</label>
+          <textarea id="vb-reason" name="reason" rows="3" maxlength="400" placeholder="Explica o que falta para a publicação ser aprovada."{{ finv(ek, errors) }}></textarea>
+          {{ ferr(ek, errors) }}
+          <div class="adm-panel-act">
+            <button class="adm-btn adm-btn-dark" name="action" value="reject" type="submit">Devolver com esta mensagem</button>
+            <button class="adm-btn adm-btn-quiet" type="button" data-panel="vb-rej">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      {% elif project.status == 'aprovado' %}
+      <div class="adm-panel vb-panel" id="vb-ev" hidden>
+        <form method="post" action="{{ url_for('admin.moderate', project_id=project.id) }}" class="adm-ev">
+          {{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+          <div><label class="adm-label" for="vb-st">N.º do stand</label><input id="vb-st" type="text" name="stand_number" value="{{ project.stand_number or '' }}" placeholder="Ex.: S-12" maxlength="10"></div>
+          <div><label class="adm-label" for="vb-aw">Prémio</label><input id="vb-aw" type="text" name="award" value="{{ project.award or '' }}" placeholder="Ex.: Vencedor 2027 · Inovação" maxlength="80"></div>
+          <button class="adm-btn adm-btn-dark" name="action" value="event" type="submit">Guardar</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{%- endmacro %}
+
+{# Faixa compacta nos cartões do Início, das Expos e da pesquisa #}
+{% macro post_insp(p, url) -%}
+<div class="post-insp">
+  <span class="pi-stat" title="Gostos"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>{{ p.like_count }}<span class="sr-only"> gostos</span></span>
+  <a class="pi-stat" href="{{ url }}#comentarios" title="Comentários"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg>{{ p.comment_count }}<span class="sr-only"> comentários</span></a>
+  <span class="pi-stat" title="Visualizações"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{ p.views }}<span class="sr-only"> visualizações</span></span>
+  <span class="pi-sp"></span>
+  <form method="post" action="{{ url_for('admin.moderate', project_id=p.id) }}" data-confirm="Arquivar «{{ p.title }}»? Deixa de estar visível na plataforma.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="back" value="{{ request.full_path if request.query_string else request.path }}">
+    <button class="pi-btn pi-quiet" name="action" value="archive" type="submit">{{ i('box', 15) }}Arquivar</button>
+  </form>
+  <a class="pi-btn" href="{{ url }}#vistoria">{{ shield(15) }}Vistoriar</a>
+</div>
+{%- endmacro %}

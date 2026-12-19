@@ -1,0 +1,26 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Criar conta — Expo Jovem{% endblock %}
+{% block auth %}
+<div class="sheet-head">
+  <h1>Junta-te à Expo Jovem</h1>
+  <p>Como queres usar a plataforma?</p>
+</div>
+<div class="type-list">
+  <a class="type-option" href="{{ url_for('auth.register', tipo='jovem') }}">
+    <span class="icon cat-empreendedorismo cat-bg">J</span>
+    <span><b>Sou jovem</b><small>Tenho uma ideia, startup, investigação ou projeto social (14–35 anos).</small></span>
+    <span class="chev" aria-hidden="true">›</span>
+  </a>
+  <a class="type-option" href="{{ url_for('auth.register', tipo='investidor') }}">
+    <span class="icon cat-tecnologia cat-bg">I</span>
+    <span><b>Sou investidor ou empresa</b><small>Procuro projetos para investir, apoiar ou fazer parcerias.</small></span>
+    <span class="chev" aria-hidden="true">›</span>
+  </a>
+  <a class="type-option" href="{{ url_for('auth.register', tipo='instituicao') }}">
+    <span class="icon cat-ciencia cat-bg">O</span>
+    <span><b>Sou uma organização</b><small>Universidade, centro de formação, incubadora, associação ou ONG.</small></span>
+    <span class="chev" aria-hidden="true">›</span>
+  </a>
+</div>
+<p class="auth-foot">Já tens conta? <a href="{{ url_for('auth.login') }}"><b>Entrar</b></a></p>
+{% endblock %}

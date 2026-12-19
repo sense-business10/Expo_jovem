@@ -1,0 +1,87 @@
+{# Uma mensagem (balão), como no WhatsApp #}
+{% from "partials/macros.html" import expo_icon with context %}
+{% macro reactions(list, mid) -%}
+{%- for r in list -%}<button type="button" class="rx{{ ' is-mine' if r.mine }}" data-rx-emoji="{{ r.e }}" data-mid="{{ mid }}" aria-label="{{ r.e }} {{ r.n }}"><span>{{ r.e }}</span>{% if r.n > 1 %}<b>{{ r.n }}</b>{% endif %}</button>{%- endfor -%}
+{%- endmacro %}
+
+{# Sondagem: pergunta, opções com barra e quem votou. Tocar numa opção vota (ou tira o voto). #}
+{% macro poll_box(m, p) -%}
+<div class="poll{{ ' is-voted' if p and p.voted }}" data-poll-box="{{ m.id }}" data-sig="{{ p.sig if p else '' }}">
+  <b class="poll-q" translate="no">{{ m.body }}</b>
+  <span class="poll-hint">{% if m.poll_multi %}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l3.5 3.5L14 9.5"/><path d="M11 16l7-7"/></svg>Escolhe uma ou mais opções{% else %}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4L19 7"/></svg>Escolhe uma opção{% endif %}</span>
+  <ul class="poll-opts{{ ' is-multi' if m.poll_multi }}">
+    {% for o in (p.options if p else []) %}
+    <li><button type="button" class="poll-opt{{ ' is-mine' if o.mine }}{{ ' is-top' if o.top }}" data-vote="{{ o.id }}" aria-pressed="{{ 'true' if o.mine else 'false' }}">
+      <span class="poll-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="poll-row">
+        <span class="poll-top"><span class="poll-txt" translate="no">{{ o.text }}</span>
+          <span class="poll-who">{% for w in o.who %}{{ avatar_html(w.name, w.avatar) }}{% endfor %}</span>
+          <b class="poll-n">{{ o.n }}</b></span>
+        <span class="poll-bar" aria-hidden="true"><i class="w-{{ o.pct }}"></i></span>
+      </span>
+    </button></li>
+    {% endfor %}
+  </ul>
+  <span class="poll-total">{% if not p or not p.total %}Ainda sem votos{% elif p.total == 1 %}1 pessoa votou{% else %}{{ p.total }} pessoas votaram{% endif %}</span>
+</div>
+{%- endmacro %}
+
+{% macro bubble(m, u, conv) -%}
+{%- if m.kind == 'system' -%}
+<div class="msg-sys" id="m{{ m.id }}" data-mid="{{ m.id }}" data-day="{{ m.created_at|chat_day }}"><span>{{ m.body }}</span></div>
+{%- else -%}
+{%- set mine = m.sender_id == u.id -%}
+{%- set big = (not m.deleted) and (not m.file_kind) and (m.body|emoji_only) -%}
+<div class="msg {{ 'is-mine' if mine else 'is-theirs' }}{{ ' is-share' if m.kind == 'post' and not m.deleted }}{{ ' is-poll' if m.kind == 'poll' and not m.deleted }}{{ ' is-big' if big }}{{ ' is-heart' if big and m.body.strip() in ('❤️', '❤', '😍', '🥰') }}{{ ' is-deleted' if m.deleted }}" id="m{{ m.id }}" data-mid="{{ m.id }}" data-day="{{ m.created_at|chat_day }}" data-sender="{{ m.sender_id }}" data-qname="{{ m.full_name or '' }}" data-qtext="{{ m.snippet }}"{% if m.file_kind == 'image' and not m.deleted %} data-qimg="{{ url_for('chat.file', name=m.file_stored) }}"{% endif %}>
+  {% if conv.kind == 'group' and not mine %}<span class="msg-av" aria-hidden="true">{{ avatar_html(m.full_name or '?', m.avatar) }}</span>{% endif %}
+  <div class="msg-col">
+    <div class="msg-b">
+      {% if conv.kind == 'group' and not mine %}<b class="msg-name">{{ m.full_name }}{% if m.role == 'admin' %} · Equipa Expo Jovem{% endif %}</b>{% endif %}
+      {% if m.reply and not m.deleted %}{% set q = m.reply %}
+      <button type="button" class="msg-quote{{ ' is-me' if q.sender_id == u.id }}" data-goto="{{ q.id }}" aria-label="Ver a mensagem respondida">
+        <span class="mq-in"><b>{{ 'Tu' if q.sender_id == u.id else (q.full_name or 'Mensagem') }}</b><span class="mq-t"{% if q.body and not q.deleted and q.kind != 'post' %} translate="no"{% endif %}>{{ q.text }}</span></span>
+        {% if q.file_kind == 'image' and not q.deleted %}<img src="{{ url_for('chat.file', name=q.file_stored) }}" alt="" loading="lazy">{% endif %}
+      </button>
+      {% endif %}
+      {% if m.deleted %}
+      <p class="msg-t msg-del">{{ 'Apagaste esta mensagem' if mine else 'Esta mensagem foi apagada' }}</p>
+      {% elif m.kind == 'poll' %}
+        <span class="msg-fwd is-poll"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Sondagem</span>
+        {{ poll_box(m, m.poll) }}
+      {% elif m.kind == 'post' %}
+        {% set p = m.post %}
+        <span class="msg-fwd"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H9a6 6 0 0 0-6 6v1"/></svg>Publicação partilhada</span>
+        {% if p %}
+        <a class="msg-post x-{{ p.category }}" href="{{ url_for('main.home', p=p.id) }}#partilhada" aria-label="Ver «{{ p.title }}» no Início">
+          <span class="mp-head">{{ avatar_html(p.author_name, p.author_avatar) }}<b translate="no">{{ p.author_name }}</b></span>
+          <span class="mp-media">
+            {% if p.cover and p.cover|is_video %}<video src="{{ url_for('projects.media', name=p.cover) }}#t=0.1" muted playsinline preload="metadata"></video><span class="mp-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>
+            {% elif p.cover %}<img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">
+            {% else %}<span class="mp-art"><span class="mp-ico">{{ expo_icon(p.category, 22, 1.9) }}</span><b translate="no">{{ p.title }}</b></span>{% endif %}
+            {% if (p.gallery or '').count(',') %}<span class="mp-many" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="7" y="7" width="13" height="13" rx="3"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></span>{% endif %}
+          </span>
+          <span class="mp-body"><b translate="no">{{ p.title }}</b><small translate="no">{{ p.summary }}</small>
+            <span class="mp-expo">{{ expo_icon(p.category, 13, 2.2) }}{{ EXPO_NAMES.get(p.category, '') }}</span></span>
+        </a>
+        {% else %}
+        <p class="msg-post is-gone">Esta publicação já não está disponível.</p>
+        {% endif %}
+      {% else %}
+        {% if m.file_kind == 'image' %}
+        <button type="button" class="msg-img" data-lightbox="{{ url_for('chat.file', name=m.file_stored) }}" aria-label="Ver foto"><img src="{{ url_for('chat.file', name=m.file_stored) }}" alt="" loading="lazy"></button>
+        {% elif m.file_kind == 'pdf' %}
+        <a class="msg-pdf" href="{{ url_for('chat.file', name=m.file_stored) }}" target="_blank" rel="noopener">
+          <span class="msg-pdf-ico" aria-hidden="true">PDF</span><span class="msg-pdf-n" translate="no">{{ m.file_original }}</span></a>
+        {% endif %}
+        {% if m.body %}<p class="msg-t" translate="no">{{ m.body|mentions }}</p>{% endif %}
+      {% endif %}
+      <span class="msg-meta"><time datetime="{{ m.created_at }}">{{ m.created_at|hm }}</time>
+        {%- if mine and not m.deleted %}<i class="tick t-{{ m.tick }}" data-tick aria-label="{{ {'sent': 'Enviada', 'delivered': 'Entregue', 'read': 'Lida'}[m.tick] }}">
+          <svg viewBox="0 0 18 12" width="17" height="11" aria-hidden="true"><path class="tk1" d="M1 6.5l3.2 3.2L11 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path class="tk2" d="M7 9.7l.1.1L14.9 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i>{% endif -%}
+      </span>
+    </div>
+    <div class="msg-rx" data-rx="{{ m.id }}">{{ reactions(m.reacts or [], m.id) }}</div>
+  </div>
+</div>
+{%- endif -%}
+{%- endmacro %}

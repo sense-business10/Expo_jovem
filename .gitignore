@@ -1,0 +1,23 @@
+# Segredos: nunca vão para o GitHub (usa .env.example como modelo)
+.env
+.env.*
+!.env.example
+
+# Dados reais: base de dados, fotos e vídeos enviados pelas pessoas, cópias de segurança
+instance/
+*.sqlite
+*.sqlite3
+*.db
+
+# Ambiente Python e ficheiros gerados
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Pacotes de atualização e registos
+*.tgz
+*.log
+
+# Sistema
+.DS_Store

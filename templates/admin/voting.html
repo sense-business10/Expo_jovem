@@ -1,0 +1,39 @@
+{% extends "admin/_layout.html" %}
+{% from "partials/macros.html" import csrf, expo_icon %}
+{% from "admin/_ui.html" import i, empty %}
+{% block title %}Votação — Administração Expo Jovem{% endblock %}
+{% block heading %}Votação do público{% endblock %}
+{% block lead %}Cada jovem com conta ativa tem 1 voto por Expo. Os totais só aparecem aqui.{% endblock %}
+{% block admin %}
+<section class="adm-vote{{ ' is-open' if voting_open }}">
+  <div class="adm-vote-state">
+    <span class="adm-pill">{{ 'Aberta' if voting_open else 'Fechada' }}</span>
+    <p>{% if voting_open %}Os jovens já podem votar nas publicações de cada Expo.{% else %}Ninguém pode votar. Abre a votação quando a seleção para a feira começar.{% endif %}</p>
+  </div>
+  <dl class="adm-vote-n"><div><dt>Votos</dt><dd>{{ total_votes }}</dd></div><div><dt>Pessoas que votaram</dt><dd>{{ voters }}</dd></div></dl>
+  <form method="post" data-confirm="{{ 'Fechar a votação? Ninguém mais poderá votar.' if voting_open else 'Abrir a votação para todos os jovens com conta ativa?' }}">{{ csrf() }}
+    <input type="hidden" name="open" value="{{ '0' if voting_open else '1' }}">
+    <button class="adm-btn {{ 'adm-btn-dark' if voting_open else 'adm-btn-ok' }}" type="submit">{{ 'Fechar votação' if voting_open else 'Abrir votação' }}</button></form>
+</section>
+
+{% if groups %}
+<div class="adm-grid adm-grid-even">
+  {% for slug, e in EXPOS.items() if groups.get(slug) %}{% set rows = groups[slug] %}{% set top = rows[0].votes or 1 %}
+  <section class="adm-card x-{{ slug }}">
+    <header class="adm-card-h"><h2 class="adm-expo-h"><span class="adm-bars-ico">{{ expo_icon(slug, 16, 2) }}</span>{{ e.short }}</h2><span class="adm-card-note">{{ rows|sum(attribute='votes') }} votos</span></header>
+    <ol class="adm-rank">
+      {% for r in rows[:8] %}
+      <li><span class="adm-rank-n">{{ loop.index }}</span>
+        <div class="adm-rank-t"><a href="{{ url_for('projects.detail', project_id=r.id) }}">{{ r.title }}</a><small>{{ r.author_name }}</small>
+          <span class="adm-bars-t"><span class="w-{{ ((r.votes / top * 10)|round|int) * 10 if r.votes else 0 }}"></span></span></div>
+        <b>{{ r.votes }}</b></li>
+      {% endfor %}
+    </ol>
+    {% if rows|length > 8 %}<p class="adm-more">+ {{ rows|length - 8 }} publicações com menos votos</p>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+{{ empty('posts', 'Ainda não há publicações online', 'Os resultados aparecem aqui, por Expo, quando houver publicações aprovadas.') }}
+{% endif %}
+{% endblock %}

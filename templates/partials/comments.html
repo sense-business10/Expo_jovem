@@ -1,0 +1,81 @@
+{# Comentários: o mesmo desenho na página da publicação e na folha que abre no Início #}
+{% macro citem(c, ctx, reply=False) -%}
+{%- set u = ctx.u -%}
+{%- set own = u and u.id == c.user_id -%}
+<div class="c-item{{ ' is-reply' if reply }}{{ ' is-reported' if c.reported and ctx.admin }}" id="c{{ c.id }}" data-cid="{{ c.id }}">
+  <a class="c-av" href="{{ url_for('social.person', user_id=c.user_id) if c.role != 'admin' else '#' }}" tabindex="-1" aria-hidden="true">{{ avatar_html(c.full_name, c.avatar) }}</a>
+  <div class="c-body">
+    <p class="c-text">
+      {%- if c.role != 'admin' %}<a class="c-name" href="{{ url_for('social.person', user_id=c.user_id) }}">{{ c.full_name }}</a>{% else %}<b class="c-name">{{ c.full_name }}</b>{% endif -%}
+      {%- if c.role != 'jovem' %} <span class="c-role">{{ 'Equipa Expo Jovem' if c.role == 'admin' else ROLE_LABELS[c.role] }}</span>{% endif -%}
+      {%- if c.reported and ctx.admin %} <span class="c-flag">Denunciado</span>{% endif %}
+      {% if c.body %}<span class="c-said" data-c-body translate="no">{{ c.body|mentions }}</span>{% endif %}</p>
+    {% if c.image %}
+    <button type="button" class="c-img" data-lightbox="{{ url_for('projects.media', name=c.image) }}" aria-label="Ver foto do comentário">
+      <img src="{{ url_for('projects.media', name=c.image) }}" alt="" loading="lazy"></button>
+    {% endif %}
+    <div class="c-meta">
+      <span>{{ c.created_at|ago }}{% if c.edited_at %} · editado{% endif %}</span>
+      {% if ctx.can_act %}<button class="c-act" type="button" data-c-reply="{{ c.parent_id or c.id }}" data-name="{{ c.full_name }}">Responder</button>{% endif %}
+      {% if own and ctx.can_act %}<button class="c-act" type="button" data-c-edit="{{ url_for('projects.edit_comment', comment_id=c.id) }}">Editar</button>{% endif %}
+      {% if u and (ctx.admin or own or u.id == ctx.post_author) %}
+      <form method="post" action="{{ url_for('projects.delete_comment', comment_id=c.id) }}" data-c-delete>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="c-act" type="submit">Apagar</button></form>
+      {% endif %}
+      {% if ctx.admin and c.reported %}
+      <form method="post" action="{{ url_for('admin.keep_comment', comment_id=c.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ url_for('projects.detail', project_id=c.project_id) }}#comentarios">
+        <button class="c-act" type="submit">Manter</button></form>
+      {% elif u and not ctx.admin and not own and not c.reported %}
+      <form method="post" action="{{ url_for('projects.report_comment', comment_id=c.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="c-act c-act-soft" type="submit">Denunciar</button></form>
+      {% endif %}
+    </div>
+  </div>
+  {% if ctx.can_act %}
+  <form method="post" action="{{ url_for('projects.like_comment', comment_id=c.id) }}" class="c-heart-f" data-c-like>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="c-heart{{ ' is-on' if c.liked }}" aria-pressed="{{ 'true' if c.liked else 'false' }}" aria-label="Adoro{{ ' · ' ~ c.likes if c.likes }}">
+      <svg class="h-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
+      <svg class="h-on" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
+    </button>
+    <span class="c-heart-n" data-c-likes aria-hidden="true">{{ c.likes or '' }}</span>
+  </form>
+  {% elif c.likes %}
+  <span class="c-heart-f is-static" aria-label="{{ c.likes }} {{ 'gosto' if c.likes == 1 else 'gostos' }}">
+    <span class="c-heart"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg></span>
+    <span class="c-heart-n" aria-hidden="true">{{ c.likes }}</span>
+  </span>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro thread(items, ctx) -%}
+{% for c in items %}
+<div class="c-thread" data-thread="{{ c.id }}">
+  {{ citem(c, ctx) }}
+  <div class="c-replies"{% if not c.replies %} hidden{% endif %}>{% for r in c.replies %}{{ citem(r, ctx, True) }}{% endfor %}</div>
+</div>
+{% else %}
+<p class="c-empty" data-comment-empty>Ainda não há comentários.{% if not ctx.admin %} Sê o primeiro a dar feedback.{% endif %}</p>
+{% endfor %}
+{%- endmacro %}
+
+{# Caixa para escrever: texto, foto e resposta a alguém #}
+{% macro composer(action, u, input_id) -%}
+<form method="post" action="{{ action }}" class="c-compose" enctype="multipart/form-data" data-c-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="parent_id" value="">
+  <div class="c-replying" hidden><span>A responder a <b data-c-to></b></span><button type="button" data-c-cancel aria-label="Cancelar resposta">×</button></div>
+  <div class="c-attach" hidden><button type="button" data-c-unattach aria-label="Tirar foto">×</button></div>
+  <div class="c-row">
+    {{ avatar_html(u.full_name, u.avatar) }}
+    <label class="sr-only" for="{{ input_id }}">Escreve um comentário</label>
+    <input id="{{ input_id }}" name="body" type="text" maxlength="500" autocomplete="off" placeholder="Comentar…" enterkeyhint="send">
+    <label class="c-cam" title="Juntar foto"><input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="sr-only" data-c-photo>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5l1.5-2h4l1.5 2"/></svg>
+      <span class="sr-only">Juntar foto</span></label>
+    <button type="submit" class="c-send" disabled>Publicar</button>
+  </div>
+</form>
+{%- endmacro %}

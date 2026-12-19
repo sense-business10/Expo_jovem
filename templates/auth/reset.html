@@ -1,0 +1,18 @@
+{% extends "auth/_layout.html" %}
+{% from "partials/macros.html" import csrf, icon %}
+{% block title %}Nova palavra-passe — Expo Jovem{% endblock %}
+{% block auth %}
+<div class="sheet-head">
+  <h1>Nova palavra-passe</h1>
+  <p>Depois de mudares, todas as sessões abertas da tua conta são terminadas.</p>
+</div>
+<form method="post" class="auth-form">
+  {{ csrf() }}
+  <label class="sr-only" for="password">Nova palavra-passe</label>
+  <div class="input-icon">{{ icon('lock') }}<input type="password" id="password" name="password" placeholder="Nova palavra-passe (mín. 10 caracteres)" autocomplete="new-password" minlength="10" required{{ finv('password', errors) }}>
+    <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Mostrar palavra-passe">{{ icon('eye') }}</button></div>{{ ferr('password', errors) }}
+  <label class="sr-only" for="password2">Repetir</label>
+  <div class="input-icon">{{ icon('lock') }}<input type="password" id="password2" name="password2" placeholder="Repetir palavra-passe" autocomplete="new-password" required{{ finv('password2', errors) }}></div>{{ ferr('password2', errors) }}
+  <button class="btn btn-primary btn-lg btn-block" type="submit">Guardar palavra-passe</button>
+</form>
+{% endblock %}

@@ -1,0 +1,330 @@
+{% macro project_card(p) -%}
+<a class="card p-card" href="{{ url_for('projects.detail', project_id=p.id) }}">
+  <div class="p-cover cat-{{ p.category }} cat-bg">
+    {% if p.cover %}
+      <img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">
+    {% else %}
+      <div class="placeholder">{{ p.title|initials }}</div>
+    {% endif %}
+    <div class="badges">
+      <span class="badge badge-white">{{ CATEGORIES.get(p.category, p.category) }}</span>
+      <span class="badge badge-glass">{{ PHASES.get(p.phase, p.phase) }}</span>
+      {% if p.award %}<span class="badge badge-yellow">★ Premiado</span>{% endif %}
+    </div>
+  </div>
+  <div class="p-body">
+    <h3>{{ p.title }}</h3>
+    <p>{{ p.summary }}</p>
+    <div class="p-meta">
+      <span class="author"><span class="avatar">{{ p.author_name|initials }}</span><span>{{ p.author_name }}</span></span>
+      <span class="counts"><span title="Gostos">♥ {{ p.like_count }}</span><span title="Visualizações">◉ {{ p.views }}</span></span>
+    </div>
+  </div>
+</a>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+<span class="badge badge-status-{{ status }}">{{ STATUS_LABELS.get(status, status) }}</span>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro select_options(options, selected, placeholder=None) -%}
+{% if placeholder %}<option value="">{{ placeholder }}</option>{% endif %}
+{% if options is mapping %}
+  {% for k, v in options.items() %}<option value="{{ k }}" {{ 'selected' if selected == k }}>{{ v }}</option>{% endfor %}
+{% else %}
+  {% for v in options %}<option value="{{ v }}" {{ 'selected' if selected == v }}>{{ v }}</option>{% endfor %}
+{% endif %}
+{%- endmacro %}
+
+{% macro pagination(page, pages, endpoint, args) -%}
+{% if pages > 1 %}
+<nav class="pagination" aria-label="Páginas">
+  {% if page > 1 %}<a href="{{ url_for(endpoint, pagina=page-1, **args) }}">‹</a>{% endif %}
+  {% for n in range(1, pages + 1) %}
+    {% if n == page %}<span class="current">{{ n }}</span>
+    {% elif n == 1 or n == pages or (n - page)|abs <= 2 %}<a href="{{ url_for(endpoint, pagina=n, **args) }}">{{ n }}</a>
+    {% elif (n - page)|abs == 3 %}<span>…</span>{% endif %}
+  {% endfor %}
+  {% if page < pages %}<a href="{{ url_for(endpoint, pagina=page+1, **args) }}">›</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro cat_icon(key) -%}
+{{ {'empreendedorismo':'€','startup':'↗','tecnologia':'⚙','academico':'✎','ciencia':'⚗','ambiente':'♻','conteudos':'▶','cultura':'♪'}.get(key, '•') }}
+{%- endmacro %}
+
+{% macro flash_list(extra_class='') -%}
+{# Avisos rápidos (somem sozinhos e não empurram a página); só o código de teste fica no sítio #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  {% set dev = messages|selectattr(0, 'equalto', 'dev')|list %}
+  {% set quick = messages|rejectattr(0, 'equalto', 'dev')|list %}
+  {% if dev %}<div class="flashes {{ extra_class }}" role="status">
+    {% for cat, msg in dev %}<div class="flash flash-dev"><span>{{ msg }}</span></div>{% endfor %}
+  </div>{% endif %}
+  {% if quick %}<div class="flashes toasts" role="status" aria-live="polite">
+    {% for cat, msg in quick %}<div class="flash flash-{{ cat }}"><span>{{ msg }}</span></div>{% endfor %}
+  </div>{% endif %}
+  {% endif %}
+{% endwith %}
+{%- endmacro %}
+
+{% macro icon(name) -%}
+{%- if name == 'mail' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+{%- elif name == 'lock' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+{%- elif name == 'user' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+{%- elif name == 'phone' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2 1.5a11 11 0 0 0 5.5 5.5L15 14l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+{%- elif name == 'building' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg>
+{%- elif name == 'id' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg>
+{%- elif name == 'eye' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+{%- elif name == 'compass' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+{%- elif name == 'calendar' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+{%- elif name == 'shield' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>
+{%- elif name == 'doc' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+{%- elif name == 'devices' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M5 18h8"/><rect x="17" y="8" width="5" height="12" rx="1.5"/></svg>
+{%- elif name == 'download' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 19.5h14"/></svg>
+{%- elif name == 'trash' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg>
+{%- elif name == 'help' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/></svg>
+{%- elif name == 'info' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+{%- elif name == 'bell' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>
+{%- elif name == 'reply' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5a3.5 3.5 0 0 1-3.5 3.5H9l-4 3v-3.4A3.5 3.5 0 0 1 4 15.5v-8A3.5 3.5 0 0 1 7.5 4h9A3.5 3.5 0 0 1 20 7.5z"/><path d="M8.5 10h7M8.5 13.5h4"/></svg>
+{%- elif name == 'badge' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h3.5M14.5 13.5h2.5"/></svg>
+{%- elif name == 'logout' -%}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 16l4-4-4-4M19 12H9"/></svg>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro expo_icon(slug, size=24, sw=1.75) -%}
+<svg class="xi" viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" fill="none" stroke="currentColor" stroke-width="{{ sw }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if slug == 'empreendedorismo' -%}<path d="M4.5 4h15L21 9H3z"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11.5V20h14v-8.5"/><path d="M10 20v-4.5h4V20"/>
+{%- elif slug == 'academia' -%}<path d="M2 9.5L12 4.5l10 5-10 5z"/><path d="M6 11.5V16c2.5 2.2 9.5 2.2 12 0v-4.5"/><path d="M22 9.5V15"/>
+{%- elif slug == 'ciencia' -%}<path d="M9 3h6"/><path d="M10 3v6l-5.4 9.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9V3"/><path d="M7.3 15h9.4"/><circle cx="11" cy="18" r=".6" fill="currentColor"/>
+{%- elif slug == 'tecnologia' -%}<rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx=".8"/><path d="M9.5 3v4M14.5 3v4M9.5 17v4M14.5 17v4M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>
+{%- elif slug == 'talentos' -%}<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.2-1.9-.5-1.1.3-2.3 1.5-2.3H17a4 4 0 0 0 4-4C21 7.3 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7.3" r="1.1" fill="currentColor"/><circle cx="15.2" cy="7.8" r="1.1" fill="currentColor"/>
+{%- elif slug == 'oportunidades' -%}<path d="M14 3h4.5A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M3 12h11.5"/><path d="M10.5 7.5L15 12l-4.5 4.5"/>
+{%- elif slug == 'comunidades' -%}<circle cx="12" cy="7.5" r="2.7"/><circle cx="5.2" cy="9.5" r="2.1"/><circle cx="18.8" cy="9.5" r="2.1"/><path d="M7.3 20v-1.2a4.7 4.7 0 0 1 9.4 0V20"/><path d="M2 19.5v-.7a3.4 3.4 0 0 1 3.9-3.4"/><path d="M22 19.5v-.7a3.4 3.4 0 0 0-3.9-3.4"/>
+{%- else -%}<circle cx="12" cy="12" r="8"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro pcard(p) -%}
+{% set opp = p.category == 'oportunidades' %}
+<a class="pcard x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}">
+  <div class="pcard-media">
+    {% if p.cover %}
+      <img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">
+    {% else %}
+      <span class="pcard-mark">{{ expo_icon(p.category, 30) }}</span>
+      <span class="pcard-water" aria-hidden="true">{{ expo_icon(p.category, 150, 1.1) }}</span>
+    {% endif %}
+    <span class="pcard-expo">{{ expo_icon(p.category, 14, 2) }}{{ CATEGORIES.get(p.category, p.category) }}</span>
+    {% if opp and p.deadline %}<span class="pcard-due {{ 'urgent' if (p.deadline|days_left) is not none and (p.deadline|days_left) <= 7 }}">{{ p.deadline|deadline_label }}</span>{% endif %}
+    {% if p.award %}<span class="pcard-award">Premiado</span>{% endif %}
+  </div>
+  <div class="pcard-body">
+    <span class="pcard-type">{{ SUBTYPES.get(p.subtype, '') }}{% if not opp and p.phase %} · {{ PHASE_LABELS.get(p.phase, '') }}{% endif %}</span>
+    {% if opp and p.deadline %}<span class="pcard-due-m">{{ p.deadline|deadline_label }}</span>{% endif %}
+    <h3>{{ p.title }}</h3>
+    <p>{{ p.summary }}</p>
+    <div class="pcard-meta">
+      {{ avatar_html(p.author_name, p.author_avatar) }}
+      <span class="who">{{ p.author_name }}{% if p.province %}<small>{{ p.province }}</small>{% endif %}</span>
+      {% if not opp %}<span class="likes" aria-label="{{ p.like_count }} gostos"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.4-9.1C1.2 7.7 3.5 4.5 7 4.5c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3.5 0 5.8 3.2 4.4 6.9-1.9 4.7-9.4 9.1-9.4 9.1z"/></svg>{{ p.like_count }}</span>{% endif %}
+    </div>
+  </div>
+</a>
+{%- endmacro %}
+
+{% macro opp_row(p) -%}
+{% set d = p.deadline|days_left %}
+<a class="opp-row" href="{{ url_for('projects.detail', project_id=p.id) }}">
+  <span class="opp-date"><b>{{ p.deadline[8:10] }}</b>{{ ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][p.deadline[5:7]|int - 1] }}</span>
+  <span class="opp-main">
+    <span class="opp-kind">{{ SUBTYPES.get(p.subtype, 'Oportunidade') }}</span>
+    <b>{{ p.title }}</b>
+    <small>{{ p.author_name }}{% if p.province %} · {{ p.province }}{% endif %}</small>
+  </span>
+  <span class="opp-due {{ 'urgent' if d is not none and d <= 7 }}">{{ p.deadline|deadline_label }}</span>
+</a>
+{%- endmacro %}
+
+{% macro prow(p, mine=False) -%}
+{% set opp = p.category == 'oportunidades' %}
+<a class="prow x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}">
+  <span class="prow-tile">{% if p.cover %}<img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% else %}{{ expo_icon(p.category, 22, 1.9) }}{% endif %}</span>
+  <span class="prow-main">
+    <b>{{ p.title }}</b>
+    <small class="prow-sub">{{ CATEGORIES.get(p.category, '') }}{% if p.subtype %} · {{ SUBTYPES.get(p.subtype, '') }}{% endif %}</small>
+    {% if mine %}
+    <span class="prow-meta">{{ status_badge(p.status) }}<span>{{ p.views }} vistas</span>{% if opp %}<span>{{ p.deadline|deadline_label }}</span>{% else %}<span>{{ p.like_count }} gostos</span>{% endif %}</span>
+    {% else %}
+    <span class="prow-meta"><span>{{ p.author_name }}</span>{% if p.province %}<span>{{ p.province }}</span>{% endif %}{% if opp and p.deadline %}<span class="due">{{ p.deadline|deadline_label }}</span>{% endif %}</span>
+    {% endif %}
+  </span>
+  <svg class="prow-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</a>
+{%- endmacro %}
+
+{% macro illo(name) -%}
+{%- if name == 'ideia' -%}
+<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true">
+  <circle cx="32" cy="27" r="20" fill="#ffe9b3" opacity=".7"/>
+  <path d="M32 11c-8.8 0-15 6.6-15 14.6 0 5.2 2.6 8.7 5.4 11.4 1.6 1.5 2.4 3.3 2.4 5.4V44h14.4v-1.6c0-2.1.8-3.9 2.4-5.4 2.8-2.7 5.4-6.2 5.4-11.4C47 17.6 40.8 11 32 11z" fill="#ffc94a"/>
+  <path d="M26 21.5c1.6-2.6 4.2-4 7-4" stroke="#fff6d8" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <rect x="24.6" y="44" width="14.8" height="5" rx="2" fill="#8d8290"/>
+  <rect x="25.8" y="49.5" width="12.4" height="4.5" rx="2" fill="#6c6170"/>
+  <path d="M29.5 55.5h5" stroke="#4f4553" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="47" cy="45" r="9" fill="#a8427b"/><path d="M47 40.5v9M42.5 45h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
+{%- elif name == 'vaga' -%}
+<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true">
+  <rect x="9" y="20" width="46" height="32" rx="6" fill="#8a5a2b"/>
+  <rect x="9" y="20" width="46" height="14" rx="6" fill="#a8703a"/>
+  <path d="M24 20v-4.5a3.5 3.5 0 0 1 3.5-3.5h9a3.5 3.5 0 0 1 3.5 3.5V20" stroke="#5e3b18" stroke-width="3" fill="none"/>
+  <rect x="28" y="30" width="8" height="7" rx="2" fill="#f3d9a6"/>
+  <path d="M42 39l12-6 3 7-12 6z" fill="#1f8a5b"/><circle cx="51.5" cy="37.5" r="1.6" fill="#e5f4ec"/>
+</svg>
+{%- elif name == 'expos' -%}
+<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true">
+  <rect x="12" y="26" width="40" height="26" rx="3" fill="#fff" stroke="#e2d6de" stroke-width="1.5"/>
+  <path d="M8 26l6-12h36l6 12z" fill="#a8427b"/>
+  <path d="M17 14l-3 12M26 14l-1.5 12M38 14l1.5 12M47 14l3 12" stroke="#f4dbe8" stroke-width="3"/>
+  <path d="M8 26h48c0 3.3-2.7 5-6 5s-6-1.7-6-5c0 3.3-2.7 5-6 5s-6-1.7-6-5c0 3.3-2.7 5-6 5s-6-1.7-6-5c0 3.3-2.7 5-6 5s-6-1.7-6-5z" fill="#c25a8e"/>
+  <rect x="19" y="37" width="10" height="15" rx="1.5" fill="#3b40b5" opacity=".85"/>
+  <rect x="34" y="37" width="12" height="8" rx="1.5" fill="#0b7a6e" opacity=".85"/>
+</svg>
+{%- elif name == 'feira' -%}
+<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true">
+  <rect x="10" y="14" width="44" height="40" rx="7" fill="#fff" stroke="#e2d6de" stroke-width="1.5"/>
+  <path d="M10 21a7 7 0 0 1 7-7h30a7 7 0 0 1 7 7v5H10z" fill="#e8843a"/>
+  <rect x="19" y="9" width="4" height="10" rx="2" fill="#6c6170"/><rect x="41" y="9" width="4" height="10" rx="2" fill="#6c6170"/>
+  <text x="32" y="47" text-anchor="middle" font-family="Bricolage Grotesque, Onest, sans-serif" font-weight="700" font-size="19" fill="#1f1420">26</text>
+  <circle cx="49" cy="49" r="8" fill="#a8427b"/><path d="M45.5 49.2l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+{%- endif -%}
+{%- endmacro %}
+
+{# Fotos e vídeos de uma publicação: deslizam para o lado, com pontinhos (no máximo 5, como no Instagram) #}
+{% macro media_carousel(names, title='') -%}
+{%- set all = names|map('media_url')|join('|') -%}
+<div class="car" data-car>
+  <div class="car-track">
+    {% for name in names %}
+    {% if name|is_video %}
+    <div class="car-slide is-video">
+      <video src="{{ name|media_url }}" playsinline muted loop preload="metadata" data-autoplay aria-label="Vídeo {{ loop.index }} de {{ names|length }}"></video>
+      <button type="button" class="car-sound" data-sound aria-label="Ligar o som" aria-pressed="false">
+        <svg class="snd-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+        <svg class="snd-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
+      <span class="car-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>
+    </div>
+    {% else %}
+    <button type="button" class="car-slide" data-lightbox="{{ all }}" data-index="{{ loop.index0 }}" aria-label="Ver foto {{ loop.index }} de {{ names|length }}{{ ' de «' ~ title ~ '»' if title }}">
+      <img src="{{ name|media_url }}" alt=""{% if not loop.first %} loading="lazy"{% endif %}></button>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% if names|length > 1 %}<div class="car-dots" data-n="{{ names|length }}" aria-hidden="true"></div>{% endif %}
+</div>
+{%- endmacro %}
+
+{# Cabeçalho de uma publicação: autor, área, e Seguir ou o menu ⋯ (o mesmo no Início e na publicação aberta) #}
+{% macro post_head(p) -%}
+{%- set me = current_user -%}
+{%- set mine = me and (me.id == p.author_id) -%}
+{%- set person = url_for('social.person', user_id=p.author_id) -%}
+  <header class="post-head">
+    <a class="post-ring" href="{{ person }}" tabindex="-1" aria-hidden="true">{{ avatar_html(p.author_name, p.author_avatar) }}</a>
+    <a class="post-who" href="{{ person }}"><b>{{ p.author_name }}</b><small>{{ EXPO_NAMES.get(p.category, '') }}{% if p.province %} · {{ p.province }}{% endif %}</small></a>
+    {% if mine %}
+    <details class="post-menu">
+      <summary aria-label="Opções da publicação"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></summary>
+      <div class="pm-pop" role="menu">
+        <a role="menuitem" href="{{ url_for('projects.edit', project_id=p.id) }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Editar</a>
+        <form method="post" action="{{ url_for('projects.delete', project_id=p.id) }}" data-confirm="Apagar definitivamente esta publicação? Não pode ser desfeito.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button role="menuitem" type="submit" class="is-danger"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Apagar</button>
+        </form>
+      </div>
+    </details>
+    {% elif not (me and me.role == 'admin') %}
+    {% from "social/_follow.html" import follow_btn with context %}
+    {{ follow_btn(p.author_id, 'is-sm') }}
+    {% if me and me.status == 'ativa' and me.role in ('jovem', 'instituicao', 'investidor') %}
+    <details class="post-menu">
+      <summary aria-label="Opções da publicação"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></summary>
+      <div class="pm-pop" role="menu">
+        <a role="menuitem" class="is-danger" href="{{ url_for('projects.report_post', project_id=p.id) }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/></svg>Denunciar</a>
+      </div>
+    </details>
+    {% endif %}
+    {% endif %}
+  </header>
+{%- endmacro %}
+
+{% macro post(p) -%}
+{%- set liked = p.id in user_likes() -%}
+{%- set url = url_for('projects.detail', project_id=p.id) -%}
+{%- set me = current_user -%}
+{%- set mine = me and (me.id == p.author_id) -%}
+{%- set person = url_for('social.person', user_id=p.author_id) -%}
+<article class="post x-{{ p.category }}" id="p{{ p.id }}">
+  {{ post_head(p) }}
+  {% if p.cover %}
+  {{ media_carousel((p.gallery or p.cover).split(','), p.title) }}
+  {% else %}
+  <a class="post-media" href="{{ url }}" aria-label="Abrir «{{ p.title }}»">
+    <span class="post-art">
+      <span class="post-water">{{ expo_icon(p.category, 260, 1) }}</span>
+      <span class="post-chip">{{ expo_icon(p.category, 15, 2) }}{{ SUBTYPES.get(p.subtype, CATEGORIES.get(p.category, '')) }}</span>
+      <span translate="no" class="post-big{{ ' is-xlong' if p.title|length > 60 else (' is-long' if p.title|length > 32 else '') }}">{{ p.title }}</span>
+      {% if p.phase and p.category != 'oportunidades' %}<span class="post-phase">{{ PHASE_LABELS.get(p.phase, '') }}</span>{% endif %}
+    </span>
+  </a>
+  {% endif %}
+  {% if current_user and current_user.role == 'admin' %}
+  {% from "partials/inspect.html" import post_insp with context %}
+  {{ post_insp(p, url) }}
+  {% else %}
+  <div class="post-actions">
+    <form method="post" action="{{ url_for('projects.toggle_like', project_id=p.id) }}" class="post-like-form" data-like>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+      <button type="submit" class="post-btn post-like{{ ' is-on' if liked }}" aria-pressed="{{ 'true' if liked else 'false' }}" aria-label="Gostar">
+        <svg class="h-off" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
+        <svg class="h-on" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
+        <span class="post-n" data-like-count>{{ p.like_count }}</span>
+      </button>
+    </form>
+    <a class="post-btn" href="{{ url }}#comentarios" aria-label="Comentários" data-comments="{{ url_for('projects.comments_json', project_id=p.id) }}">
+      <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg>
+      <span class="post-n" data-comment-count>{{ p.comment_count }}</span>
+    </a>
+    <button type="button" class="post-btn" data-share="{{ url_for('projects.detail', project_id=p.id, _external=True) }}" data-share-title="{{ p.title }}"{% if me and me.status == 'ativa' and me.role in ('jovem', 'instituicao', 'investidor') %} data-share-sheet="{{ url_for('social.share_sheet', project_id=p.id) }}"{% endif %} aria-label="Partilhar">
+      <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3L10 14.5M21.5 3l-7 18-3.5-7.5L3.5 10z"/></svg>
+    </button>
+    <span class="post-views" title="Visualizações"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{ p.views }}</span>
+  </div>
+  {% endif %}
+  {% if p.like_count %}
+  <p class="post-likes">Gostos: <b>{{ p.last_liker if p.last_liker else '' }}</b>{% if p.like_count > 1 %} e <b>{{ 'outra pessoa' if p.like_count == 2 else 'outras ' ~ (p.like_count - 1) ~ ' pessoas' }}</b>{% endif %}</p>
+  {% endif %}
+  <p class="post-cap" translate="no"><a href="{{ url }}"><b>{{ p.title }}</b></a> {{ p.summary|mentions }}</p>
+  <p class="post-time">{{ (p.approved_at or p.created_at)|ago }}{% if p.category == 'oportunidades' and p.deadline %} · <span class="post-dl">{{ p.deadline|deadline_label }}</span>{% endif %}</p>
+</article>
+{%- endmacro %}
+
+{# Logótipos oficiais para os botões de entrada #}
+{% macro social_logo(name, size=20) -%}
+{%- if name == 'google' -%}
+<svg viewBox="0 0 48 48" width="{{ size }}" height="{{ size }}" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+{%- elif name == 'apple' -%}
+<svg viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.15.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.24-.02 2.02-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.67zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.09 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z"/></svg>
+{%- endif -%}
+{%- endmacro %}

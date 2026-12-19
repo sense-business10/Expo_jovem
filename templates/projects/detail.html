@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import post_head, media_carousel, expo_icon, status_badge, csrf with context %}
+{% from "partials/inspect.html" import vistoria with context %}
+{% from "partials/comments.html" import thread, composer with context %}
+{% block title %}{{ project.title }} — Expo Jovem{% endblock %}
+{% block description %}{{ project.summary }}{% endblock %}
+{% block app_title %}Publicação{% endblock %}
+{% block app_back %}{{ url_for('main.home') }}{% endblock %}
+{% block body_class %}page-post{% endblock %}
+{% block content %}
+{% set u = current_user %}
+{% set p = project %}
+{% set opp = p.category == 'oportunidades' %}
+{% set liked = p.id in user_likes() %}
+{% set social = u and u.status == 'ativa' and u.role in ('jovem', 'instituicao', 'investidor') %}
+
+{% if insp %}{{ vistoria(project, insp, n_comments) }}{% endif %}
+
+<div class="pd-wrap">
+  {% if p.status == 'rejeitado' and p.reject_reason and can_edit %}
+    <div class="notice reject"><b>A equipa pediu ajustes:</b>&nbsp;{{ p.reject_reason }}</div>
+  {% elif p.status == 'em_revisao' and can_edit %}
+    <div class="notice">Esta publicação ainda não está visível. Abre «Editar» e carrega em Guardar para a publicar.</div>
+  {% elif p.status == 'rascunho' %}
+    <div class="notice">Rascunho: só tu e a tua equipa o veem. Abre «Editar» e carrega em Guardar para publicar.</div>
+  {% elif p.status == 'arquivado' and can_edit %}
+    <div class="notice">A equipa arquivou esta publicação e ela não está visível.</div>
+  {% endif %}
+
+  <article class="post pd x-{{ p.category }}" id="p{{ p.id }}">
+    {{ post_head(p) }}
+
+    {# Fotos como foram publicadas: desliza para ver as outras, toca para ver em grande #}
+    {% if images %}
+    {{ media_carousel(images|map(attribute='stored_name')|list, p.title) }}
+    {% elif video_id %}
+    <div class="video pd-video"><iframe src="https://www.youtube-nocookie.com/embed/{{ video_id }}" title="Vídeo da publicação" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    {% else %}
+    <div class="post-media">
+      <span class="post-art">
+        <span class="post-water">{{ expo_icon(p.category, 260, 1) }}</span>
+        <span class="post-chip">{{ expo_icon(p.category, 15, 2) }}{{ SUBTYPES.get(p.subtype, CATEGORIES.get(p.category, '')) }}</span>
+        <span translate="no" class="post-big{{ ' is-xlong' if p.title|length > 60 else (' is-long' if p.title|length > 32 else '') }}">{{ p.title }}</span>
+      </span>
+    </div>
+    {% endif %}
+
+    {% if p.status == 'aprovado' and not (u and u.role == 'admin') %}
+    <div class="post-actions">
+      {% if social %}
+      <form method="post" action="{{ url_for('projects.toggle_like', project_id=p.id) }}" class="post-like-form" data-like>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="post-btn post-like{{ ' is-on' if liked }}" aria-pressed="{{ 'true' if liked else 'false' }}" aria-label="Gostar">
+          <svg class="h-off" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
+          <svg class="h-on" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
+          <span class="post-n" data-like-count>{{ p.like_count }}</span>
+        </button>
+      </form>
+      {% else %}
+      <a class="post-btn" href="{{ url_for('auth.login', next=request.path) }}" aria-label="Gostar">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
+        <span class="post-n">{{ p.like_count }}</span></a>
+      {% endif %}
+      <a class="post-btn" href="#comentarios" data-focus-comment aria-label="Comentários">
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg>
+        <span class="post-n" data-comment-count>{{ n_comments }}</span>
+      </a>
+      <button type="button" class="post-btn" data-share="{{ url_for('projects.detail', project_id=p.id, _external=True) }}" data-share-title="{{ p.title }}"{% if social %} data-share-sheet="{{ url_for('social.share_sheet', project_id=p.id) }}"{% endif %} aria-label="Partilhar">
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3L10 14.5M21.5 3l-7 18-3.5-7.5L3.5 10z"/></svg>
+      </button>
+      <span class="post-views" title="Visualizações"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{ p.views }}</span>
+    </div>
+    {% endif %}
+
+    {% if p.like_count %}
+    <p class="post-likes">Gostos: <b>{{ p.last_liker if p.last_liker else '' }}</b>{% if p.like_count > 1 %} e <b>{{ 'outra pessoa' if p.like_count == 2 else 'outras ' ~ (p.like_count - 1) ~ ' pessoas' }}</b>{% endif %}</p>
+    {% endif %}
+
+    {# Legenda: título e texto, como foram escritos #}
+    <div class="pd-cap">
+      <p translate="no"><b>{{ p.title }}</b></p>
+      <div class="pd-text" translate="no">{{ p.summary|mentions|nl2br }}</div>
+    </div>
+
+    {# Etiquetas curtas por baixo do texto #}
+    <p class="pd-tags">
+      {% if p.subtype %}<span>{{ SUBTYPES.get(p.subtype, '') }}</span>{% endif %}
+      {% if opp and p.deadline %}<span class="is-due">{{ p.deadline|deadline_label }}</span>
+      {% elif p.phase %}<span>{{ PHASE_LABELS.get(p.phase, '') }}</span>{% endif %}
+      {% for k in (p.looking_for or '').split(',') if k in LOOKING_FOR %}<span>Procura {{ LOOKING_FOR[k]|lower }}</span>{% endfor %}
+      {% if p.award %}<span class="is-award">★ {{ p.award }}</span>{% endif %}
+      {% if p.stand_number %}<span>Stand {{ p.stand_number }}</span>{% endif %}
+      {% if p.status != 'aprovado' %}{{ status_badge(p.status) }}{% endif %}
+    </p>
+
+    {# Equipa: quem fez a publicação, numa linha #}
+    {% set others = members|rejectattr('id', 'equalto', p.author_id)|list %}
+    {% if others or institution %}
+    <p class="pd-team">
+      {% if others %}Com {% for m in others %}<a href="{{ url_for('social.person', user_id=m.id) }}">{{ m.full_name }}</a>{{ ', ' if not loop.last and loop.revindex > 2 else (' e ' if not loop.last else '') }}{% endfor %}{% endif %}
+      {% if institution %}{{ ' · ' if others }}{{ institution.name }}{% endif %}
+    </p>
+    {% endif %}
+
+    {% if images and video_id %}
+    <div class="video pd-video-in"><iframe src="https://www.youtube-nocookie.com/embed/{{ video_id }}" title="Vídeo da publicação" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    {% endif %}
+
+    <p class="pd-date"><time datetime="{{ (p.approved_at or p.created_at)[:10] }}">{{ (p.approved_at or p.created_at)|date_long }}</time></p>
+
+    {# Só aparece o que interessa a quem está a ver #}
+    {% set has_details = p.description or p.pdf_stored %}
+    {% if has_details %}
+    <details class="pd-more"{% if can_details and opp %} open{% endif %}>
+      <summary><span>{{ 'Mais sobre a oportunidade' if opp else 'Detalhes para investidores' }}</span>{% if not can_details %}<small>protegido</small>{% endif %}<i aria-hidden="true"></i></summary>
+      <div class="pd-more-in">
+        {% if can_details %}
+          {% if p.description %}<div class="pd-text" translate="no">{{ p.description|mentions|nl2br }}</div>{% endif %}
+          {% if p.pdf_stored %}<a class="btn btn-outline btn-block mt-2" href="{{ url_for('projects.plan_pdf', project_id=p.id) }}">Descarregar plano de negócio (PDF)</a>{% endif %}
+        {% else %}
+          <p class="pd-lock">Para proteger as ideias dos jovens, os detalhes e o plano de negócio só são mostrados a investidores verificados ou depois de o autor aceitar um pedido de contacto.
+          {% if not u %}<a href="{{ url_for('auth.register', tipo='investidor') }}">Registar como investidor</a>.{% endif %}</p>
+        {% endif %}
+      </div>
+    </details>
+    {% endif %}
+
+    {# Contacto / candidatura: um só botão, que abre o formulário #}
+    {% if show_contacts and not (u and u.role == 'admin') %}
+    <div class="pd-box"><b>Contacto de {{ author.full_name.split()[0] }}</b>
+      <span><a href="mailto:{{ author.email }}">{{ author.email }}</a>{% if author.phone %} · {{ author.phone }}{% endif %}</span></div>
+    {% elif contact %}
+      {% if contact.status == 'pendente' %}<div class="pd-box">{{ 'Candidatura enviada. À espera de resposta.' if opp else 'Pedido de contacto enviado. À espera de resposta.' }}</div>
+      {% elif contact.status == 'recusado' %}<div class="pd-box is-no">{{ 'A entidade não avançou com a tua candidatura.' if opp else 'O autor recusou o pedido de contacto.' }}</div>
+      {% elif author_is_minor %}<div class="pd-box">Pedido aceite. Como o autor é menor, a equipa Expo Jovem faz a ponte com o encarregado de educação.</div>{% endif %}
+    {% elif opp and p.status == 'aprovado' and (p.deadline|days_left or 0) >= 0 %}
+      {% if p.apply_url %}<a class="btn btn-primary btn-block pd-cta" href="{{ p.apply_url }}" target="_blank" rel="noopener noreferrer">Candidatar-me no site da entidade</a>{% endif %}
+      {% if u and u.role == 'jovem' and u.status == 'ativa' and u.id != p.author_id %}
+      <details class="pd-more pd-ask"{% if errors and errors.message %} open{% endif %}>
+        <summary><span>Candidatar-me pela Expo Jovem</span><i aria-hidden="true"></i></summary>
+        <form method="post" action="{{ url_for('projects.request_contact', project_id=p.id) }}" class="pd-more-in">{{ csrf() }}
+          <label class="sr-only" for="message">Mensagem</label>
+          <textarea id="message" name="message" rows="4" minlength="20" maxlength="500" data-max="500" placeholder="Apresenta-te: o que estudas ou fazes e porque és uma boa escolha…" required{{ finv('message', errors) }}></textarea>{{ ferr('message', errors) }}
+          <button class="btn btn-primary btn-block" type="submit">Enviar candidatura</button>
+        </form>
+      </details>
+      {% elif not u %}
+      <a class="btn btn-dark btn-block pd-cta" href="{{ url_for('auth.register', tipo='jovem') }}">Criar conta para me candidatar</a>
+      {% endif %}
+    {% elif not opp and p.status == 'aprovado' and u and u.role in ('investidor', 'instituicao') and u.status == 'ativa' %}
+      <details class="pd-more pd-ask"{% if errors and errors.message %} open{% endif %}>
+        <summary><span>Pedir contacto</span><i aria-hidden="true"></i></summary>
+        <form method="post" action="{{ url_for('projects.request_contact', project_id=p.id) }}" class="pd-more-in">{{ csrf() }}
+          <label class="sr-only" for="message">Mensagem</label>
+          <textarea id="message" name="message" rows="4" minlength="20" maxlength="500" data-max="500" placeholder="Apresenta-te e explica o teu interesse no projeto…" required{{ finv('message', errors) }}></textarea>{{ ferr('message', errors) }}
+          <button class="btn btn-primary btn-block" type="submit">Enviar pedido</button>
+        </form>
+      </details>
+    {% elif not opp and p.status == 'aprovado' and u and u.role in ('investidor', 'instituicao') %}
+      <div class="pd-box">A tua conta está a ser verificada. Depois de aprovada podes pedir contacto.</div>
+    {% elif not u and not opp and p.status == 'aprovado' %}
+      <a class="btn btn-dark btn-block pd-cta" href="{{ url_for('auth.register', tipo='investidor') }}">Sou investidor: quero contactar</a>
+    {% endif %}
+
+    {% if p.status == 'aprovado' and voting_open and not opp %}
+    <div class="pd-box pd-vote">
+      {% if u and u.role == 'admin' %}
+        <span><b>{{ insp.votes }}</b> voto{{ 's' if insp.votes != 1 }} nesta publicação. <a href="{{ url_for('admin.voting') }}">Ver resultados</a></span>
+      {% elif u and u.role == 'jovem' and u.status == 'ativa' %}
+        {% if voted and voted.project_id == p.id %}<span>Votaste nesta publicação.</span>
+        {% elif voted %}<span>Já votaste noutra publicação desta área.</span>
+        {% else %}
+        <span><b>Prémio do público</b> · tens 1 voto por área.</span>
+        <form method="post" action="{{ url_for('projects.vote', project_id=p.id) }}" data-confirm="Votar nesta publicação? Não podes mudar o voto.">{{ csrf() }}
+          <button class="btn btn-primary btn-sm" type="submit">Votar</button></form>
+        {% endif %}
+      {% else %}<span>Votação do público aberta para jovens com conta ativa.</span>{% endif %}
+    </div>
+    {% endif %}
+  </article>
+
+  {# Comentários #}
+  <section class="pd-cm c-scope" id="comentarios">
+    <h2 class="pd-cm-h">Comentários <span class="cm-n" data-comment-count>{{ n_comments }}</span></h2>
+    {% if p.status == 'aprovado' %}
+      {% if u and u.role == 'admin' %}
+      <p class="c-staff">Como equipa, não comentas: vês as denúncias e decides se cada comentário fica ou sai.</p>
+      {% elif cctx.can_act %}
+      {{ composer(url_for('projects.comment', project_id=p.id), u, 'cm-input') }}
+      {{ ferr('body', errors) }}
+      {% elif not u %}
+      <p class="c-login"><a href="{{ url_for('auth.login', next=request.path) }}">Entra</a> para comentar.</p>
+      {% endif %}
+    {% endif %}
+    <div class="c-list cm-list" data-comment-list>{{ thread(comments, cctx) }}</div>
+  </section>
+</div>
+{% endblock %}

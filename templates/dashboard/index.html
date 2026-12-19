@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, status_badge, pcard, expo_icon, opp_row, prow, icon with context %}
+{% block title %}A minha conta — Expo Jovem{% endblock %}
+{% block app_title %}{{ page_title or "Perfil" }}{% endblock %}
+{% block body_class %}{{ "page-activity" if standalone else "page-profile" }}{% endblock %}
+{% block app_variant %}{{ "" if standalone else "plum" }}{% endblock %}
+{% block content %}
+{% set u = current_user %}
+{% set is_youth = u.role == 'jovem' %}
+{% set publishes = u.role in ('jovem', 'instituicao', 'investidor') %}
+<div class="pf{{ ' pf-standalone' if standalone }}">
+{% if not standalone %}
+<div class="pf-band{{ ' has-cover' if u.cover }}">
+  {% if u.cover %}<img class="pf-cover" src="{{ url_for('projects.avatar', name=u.cover) }}" alt="">{% endif %}
+  <form class="pf-quick" method="post" action="{{ url_for('dashboard.photo') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="cover">
+    <label class="pf-cover-btn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg><span class="pf-cover-txt">{{ 'Alterar capa' if u.cover else 'Pôr capa' }}</span>
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only" data-quick-photo="cover"></label>
+  </form>
+  <div class="pf-band-row">
+    <a class="pf-logo" href="{{ url_for('main.home') }}" aria-label="Início"><img src="{{ url_for('static', filename='img/logo-white.svg') }}" alt="" width="34" height="34"><span>Expo Jovem</span></a>
+    <h1 class="pf-band-title">Perfil</h1>
+    <span></span>
+  </div>
+</div>
+<div class="container pf-wrap">
+  <section class="pf-id">
+    <form class="pf-quick pf-av-form" method="post" action="{{ url_for('dashboard.photo') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="avatar">
+      <label class="pf-av-pick">
+        <span class="pf-avatar{{ ' has-photo' if u.avatar }}">{% if u.avatar %}<img src="{{ url_for('projects.avatar', name=u.avatar) }}" alt="">{% else %}{{ u.full_name|initials }}{% endif %}</span>
+        <span class="pf-av-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg></span>
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only" data-quick-photo="avatar">
+        <span class="sr-only">{{ 'Alterar foto de perfil' if u.avatar else 'Pôr foto de perfil' }}</span>
+      </label>
+    </form>
+    <h2 class="pf-name">{{ u.full_name }}</h2>
+    <p class="pf-loc"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{{ ROLE_LABELS[u.role] }}{% if u.province %} · {{ u.province }}{% endif %}{% if u.status != 'ativa' %} {{ status_badge(u.status) }}{% endif %}</p>
+    {% if u.bio %}<p class="pf-bio">{{ u.bio }}</p>{% endif %}
+    <a class="pf-edit" href="{{ url_for('dashboard.profile') }}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Editar perfil</a>
+  </section>
+  <dl class="pf-stats">
+    <div><dd>{{ projects|length }}</dd><dt>{{ 'Publicações' if is_youth else 'Oportunidades' }}</dt></div>
+    <a href="{{ url_for('social.people', user_id=u.id, kind='seguidores') }}"><dd>{{ follows.followers }}</dd><dt>Seguidores</dt></a>
+    <a href="{{ url_for('social.people', user_id=u.id, kind='a-seguir') }}"><dd>{{ follows.following }}</dd><dt>A seguir</dt></a>
+  </dl>
+  {% if pending %}<div class="feed-notice">{{ pending }}</div>{% endif %}
+
+  <nav class="pf-tabs" aria-label="Secções do perfil">
+    {% set labels = {'publicacoes': 'Publicações' if is_youth else 'Ofertas', 'recebidos': 'Recebidos', 'enviados': 'Enviados', 'gostos': 'Gostos', 'membros': 'Membros'} %}
+    {% for t in tabs %}
+    <a href="{{ url_for('dashboard.index', tab=t) }}" class="{{ 'on' if tab == t }}"{% if tab == t %} aria-current="page"{% endif %}>{{ labels[t] }}{% if t == 'recebidos' and totals.pending %}<i>{{ totals.pending }}</i>{% endif %}</a>
+    {% endfor %}
+  </nav>
+  {% else %}
+<div class="container pf-wrap">
+  <h1 class="pf-page-h">{{ page_title }}</h1>
+  {% endif %}
+  <p class="pf-tab-hint">{% if tab == 'recebidos' %}{{ 'Pedidos de contacto de investidores e organizações sobre as tuas publicações.' if is_youth else 'Candidaturas dos jovens às tuas oportunidades.' }}{% elif tab == 'enviados' %}{{ 'As tuas candidaturas a oportunidades.' if is_youth else 'Os contactos que pediste a projetos.' }}{% elif tab == 'gostos' %}Publicações de que gostaste, guardadas para veres mais tarde.{% endif %}</p>
+
+  {% if tab == 'publicacoes' %}
+  <section class="acct-sec" id="publicacoes">
+    {% if projects %}
+    <div class="pf-grid">
+      {% if publishes and u.status == 'ativa' %}
+      <a class="pf-tile pf-new" href="{{ url_for('projects.create') }}"><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova</span></a>
+      {% endif %}
+      {% for p in projects %}
+      <a class="pf-tile x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}" title="{{ p.title }}">
+        {% if p.cover and p.cover|is_video %}<video src="{{ url_for('projects.media', name=p.cover) }}#t=0.1" muted playsinline preload="metadata"></video><span class="pf-tile-vid" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>{% if (p.gallery or '').count(',') %}<span class="pf-tile-many" aria-hidden="true"></span>{% endif %}
+      {% elif p.cover %}<img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% if (p.gallery or '').count(',') %}<span class="pf-tile-many" aria-hidden="true"></span>{% endif %}
+        {% else %}<span class="pf-tile-art"><span class="pf-tile-ico">{{ expo_icon(p.category, 20, 1.9) }}</span><b>{{ p.title }}</b></span>{% endif %}
+        {% if p.status != 'aprovado' %}<span class="pf-tile-status s-{{ p.status }}">{{ STATUS_LABELS.get(p.status, p.status) }}</span>{% endif %}
+        <span class="pf-tile-views"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{ p.views }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-soft">
+      <b>{{ 'Ainda não publicaste nada' if is_youth else 'Ainda não publicaste oportunidades' }}</b>
+      <p>{{ 'Fotos, um título e duas linhas. Aparece logo no Início.' if is_youth else 'Estágios, emprego, bolsas, concursos ou financiamento: os jovens candidatam-se aqui mesmo.' }}</p>
+      {% if publishes and u.status == 'ativa' %}<a class="btn btn-primary" href="{{ url_for('projects.create') }}">Publicar agora</a>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  {% endif %}
+
+  {% if tab == 'recebidos' %}
+  <section class="acct-sec" id="contactos">
+    <div class="feed-head pf-head"><h2>{{ 'Pedidos de contacto recebidos' if is_youth else 'Candidaturas recebidas' }}</h2></div>
+    <div class="acct-box">
+    {% for c in contacts %}
+    <div class="contact-item">
+      <div>
+        <b>{{ c.sender_name }}</b>{% if c.company %} · {{ c.company }}{% endif %} <span class="badge">{{ ROLE_LABELS[c.sender_role] }}</span>
+        <div class="small muted">Sobre «{{ c.title }}» · {{ c.created_at|date_pt }}{% if c.sender_province %} · {{ c.sender_province }}{% endif %}</div>
+        <p>{{ c.message }}</p>
+        {% if c.status == 'aceite' and c.category == 'oportunidades' %}<p class="small">✉ <a href="mailto:{{ c.sender_email }}">{{ c.sender_email }}</a>{% if c.sender_phone %} · {{ c.sender_phone }}{% endif %}</p>{% endif %}
+      </div>
+      <div>
+        {% if c.status == 'pendente' %}
+        <div class="actions-row">
+          <form method="post" action="{{ url_for('dashboard.answer_contact', contact_id=c.id) }}" class="inline-form">{{ csrf() }}
+            <input type="hidden" name="decision" value="aceite"><button class="btn btn-success btn-sm" type="submit">{{ 'Aceitar' if c.category != 'oportunidades' else 'Avançar' }}</button></form>
+          <form method="post" action="{{ url_for('dashboard.answer_contact', contact_id=c.id) }}" class="inline-form">{{ csrf() }}
+            <input type="hidden" name="decision" value="recusado"><button class="btn btn-outline btn-sm" type="submit">Recusar</button></form>
+        </div>
+        {% else %}{{ status_badge(c.status) }}{% endif %}
+      </div>
+    </div>
+    {% else %}
+    <p class="acct-empty">{% if is_youth %}Quando um investidor ou organização pedir contacto, aparece aqui. Ao aceitares, passa a ver o teu email e telefone{% if (age_from(u.birth_date) or 99) < 18 %} (como és menor, a equipa faz a ponte com o teu encarregado){% endif %}.{% else %}As candidaturas dos jovens às tuas oportunidades aparecem aqui. Ao avançares, vês o contacto de quem se candidatou.{% endif %}</p>
+    {% endfor %}
+    </div>
+  </section>
+
+  {% endif %}
+
+  {% if tab == 'enviados' %}
+  <section class="acct-sec" id="enviados">
+    <div class="feed-head pf-head"><h2>{{ 'As minhas candidaturas' if is_youth else 'Contactos que pedi' }}</h2>
+      <a href="{{ url_for('projects.expo', slug='oportunidades') if is_youth else url_for('projects.explore') }}">{{ 'Ver oportunidades' if is_youth else 'Procurar projetos' }}</a></div>
+    <div class="acct-box">
+    {% for c in sent %}
+    <div class="contact-item">
+      <div><a href="{{ url_for('projects.detail', project_id=c.pid) }}"><b>{{ c.title }}</b></a> · {{ c.author_name }}
+        <div class="small muted">{{ c.created_at|date_pt }}{% if c.deadline %} · {{ c.deadline|deadline_label }}{% endif %}</div>
+        {% if c.status == 'aceite' %}
+          {% if (age_from(c.author_birth) or 99) >= 18 %}
+          <p>✉ <a href="mailto:{{ c.author_email }}">{{ c.author_email }}</a>{% if c.author_phone %} · {{ c.author_phone }}{% endif %}</p>
+          {% else %}<p>O autor é menor: a equipa Expo Jovem vai fazer a ponte com o encarregado de educação.</p>{% endif %}
+        {% endif %}
+      </div>
+      <div>{{ status_badge(c.status) }}</div>
+    </div>
+    {% else %}
+    <p class="acct-empty">{{ 'Ainda não te candidataste a nenhuma oportunidade.' if is_youth else 'Ainda não pediste contacto a nenhum projeto.' }}</p>
+    {% endfor %}
+    </div>
+  </section>
+
+  {% endif %}
+
+  {% if tab == 'gostos' %}
+  <section class="acct-sec">
+    {% if favorites %}<div class="plist">{% for p in favorites %}{{ prow(p) }}{% endfor %}</div>
+    {% else %}<div class="empty-soft"><b>Ainda não gostaste de nenhuma publicação</b><p>Toca no coração de uma publicação para a guardares aqui.</p><a class="btn btn-primary" href="{{ url_for('main.home') }}">Ver publicações</a></div>{% endif %}
+  </section>
+  {% endif %}
+  {% if tab == 'membros' %}
+  <section class="acct-sec">
+    <div class="feed-head pf-head"><h2>Projetos dos membros{% if institution %} de {{ institution.name }}{% endif %}</h2></div>
+    {% if org_projects %}<div class="plist">{% for p in org_projects %}{{ prow(p) }}{% endfor %}</div>
+    {% else %}<p class="muted">Ainda não há projetos publicados associados à tua organização. {{ members|length }} membro(s) associado(s).</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

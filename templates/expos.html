@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import expo_icon with context %}
+{% block title %}Expos — Expo Jovem{% endblock %}
+{% block app_title %}Expos{% endblock %}
+{% block body_class %}page-expos{% endblock %}
+{% block content %}
+<div class="xh">
+  <div class="container xh-wrap">
+    <header class="xh-head">
+      <h1>Expos</h1>
+      <p>Escolhe uma área para ver as publicações.</p>
+    </header>
+    <nav class="xg" aria-label="Áreas">
+      {% for k, e in EXPOS.items() %}{% set n = expo_counts.get(k, 0) %}{% set nw = new_week.get(k, 0) %}
+      <a class="xg-card x-{{ k }}" href="{{ url_for('projects.expo', slug=k) }}">
+        <span class="xg-ico">{{ expo_icon(k, 22, 1.9) }}</span>
+        <b class="xg-name">{{ e.short }}</b>
+        <span class="xg-n">{{ n }} {{ 'publicação' if n == 1 else 'publicações' }}</span>
+        {% if nw %}<span class="xg-new">+{{ nw }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+  </div>
+</div>
+{% endblock %}

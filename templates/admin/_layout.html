@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body_class %}admin-page{% endblock %}
+{% block app_title %}Administração{% endblock %}
+{% block app_variant %}admin{% endblock %}
+{% block content %}
+{% set ep = request.endpoint %}
+{% set ac = admin_counts or {} %}
+<div class="adm">
+  <nav class="adm-tabs" aria-label="Secções da administração">
+    {% for key, label, n in [('admin.index', 'Painel', 0), ('admin.projects', 'Publicações', ac.review), ('admin.users', 'Contas', ac.accounts), ('admin.comments', 'Denúncias', ac.reported), ('admin.voting', 'Votação', 0), ('admin.audit', 'Registo', 0)] %}
+    <a href="{{ url_for(key) }}" class="{{ 'on' if ep == key }}"{% if ep == key %} aria-current="page"{% endif %}>{{ label }}{% if n %}<i>{{ n }}</i>{% endif %}</a>
+    {% endfor %}
+  </nav>
+  <header class="adm-head">
+    <div class="adm-head-txt">
+      <h1>{% block heading %}{% endblock %}</h1>
+      {% set lead = self.lead()|trim %}{% if lead %}<p>{{ lead }}</p>{% endif %}
+    </div>
+    <div class="adm-head-act">{% block actions %}{% endblock %}</div>
+  </header>
+  {% block admin %}{% endblock %}
+</div>
+{% if false %}{% block lead %}{% endblock %}{% endif %}
+{% endblock %}

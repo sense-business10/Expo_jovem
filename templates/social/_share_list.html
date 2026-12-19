@@ -1,0 +1,27 @@
+{% if recent or rows %}
+{% if recent %}
+<p class="s-sec">Conversas recentes</p>
+{% for c in recent %}
+<label class="s-person">
+  <input type="checkbox" name="to" value="c:{{ c.id }}" class="sr-only">
+  {% if c.kind == 'group' %}{{ group_avatar(c.photo, 'avatar-md', 20) }}
+  {% else %}{{ avatar_html(c.title, c.peer.avatar, 'avatar-md') }}{% endif %}
+  <span class="s-who"><b>{{ c.title }}</b><small>{{ 'Grupo · ' ~ c.n ~ ' membros' if c.kind == 'group' else ('Equipa Expo Jovem' if c.peer.role == 'admin' else ROLE_LABELS[c.peer.role]) }}</small></span>
+  <span class="s-tick" aria-hidden="true"></span>
+</label>
+{% endfor %}
+{% endif %}
+{% if rows %}
+<p class="s-sec">Pessoas que segues</p>
+{% for r in rows %}
+<label class="s-person">
+  <input type="checkbox" name="to" value="u:{{ r.id }}" class="sr-only">
+  {{ avatar_html(r.full_name, r.avatar, 'avatar-md') }}
+  <span class="s-who"><b>{{ r.full_name }}</b><small>{{ ROLE_LABELS[r.role] }}{% if r.province %} · {{ r.province }}{% endif %}</small></span>
+  <span class="s-tick" aria-hidden="true"></span>
+</label>
+{% endfor %}
+{% endif %}
+{% else %}
+<div class="s-empty"><b>Ainda não tens com quem partilhar</b><p>Segue pessoas ou começa uma conversa e elas aparecem aqui. Também podes copiar o link.</p></div>
+{% endif %}

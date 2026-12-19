@@ -1,0 +1,166 @@
+{% extends "auth/_layout.html" %}
+{% from "partials/macros.html" import csrf, select_options, social_logo with context %}
+{% set t = tipo if tipo in ['jovem', 'investidor', 'instituicao'] else '' %}
+{% block title %}Criar conta — Expo Jovem{% endblock %}
+{% block shell_class %}reg{% endblock %}
+{% block art %}{% endblock %}
+{% block auth %}
+<form method="post" class="reg" id="reg-form" novalidate data-start="{{ start or 1 }}">
+  {{ csrf() }}
+  <div class="reg-top">
+    <a class="reg-icon-btn" id="reg-exit" href="{{ url_for('auth.login') }}" aria-label="Voltar ao início de sessão">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <button type="button" class="reg-icon-btn" id="reg-back" aria-label="Passo anterior" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Jovem" width="30" height="30">
+    <div class="reg-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+    <span class="reg-count" id="reg-count" aria-live="polite">1 de 3</span>
+  </div>
+
+  <!-- 1 · Quem és -->
+  <section class="reg-step" data-step="1">
+    <h1>Cria a tua conta</h1>
+    <p class="reg-lead">Primeiro, diz-nos como vais usar a Expo Jovem.</p>
+    <fieldset class="kind-pick">
+      <legend class="sr-only">Tipo de conta</legend>
+      <label class="kind">
+        <input type="radio" name="tipo" value="jovem" {{ 'checked' if t in ('jovem', '') }} required>
+        <span class="kind-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span>
+        <span class="kind-txt"><b>Sou jovem</b><small>Quero mostrar uma ideia, projeto ou talento e candidatar-me a oportunidades.</small></span>
+        <span class="kind-tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+      </label>
+      <label class="kind">
+        <input type="radio" name="tipo" value="investidor" {{ 'checked' if t == 'investidor' }}>
+        <span class="kind-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M3 12.5h18"/></svg></span>
+        <span class="kind-txt"><b>Sou investidor ou empresa</b><small>Procuro projetos para apoiar e quero publicar financiamento.</small></span>
+        <span class="kind-tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+      </label>
+      <label class="kind">
+        <input type="radio" name="tipo" value="instituicao" {{ 'checked' if t == 'instituicao' }}>
+        <span class="kind-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9"/><path d="M3 20h18"/></svg></span>
+        <span class="kind-txt"><b>Sou uma organização</b><small>Universidade, escola, incubadora ou ONG que publica estágios, bolsas e concursos.</small></span>
+        <span class="kind-tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+      </label>
+    </fieldset>
+    {{ ferr('tipo', errors) }}
+    <p class="reg-note">É grátis. Contas de investidor e de organização são confirmadas pela equipa em até 48 horas.</p>
+    {% if social %}
+    <p class="soc-note">{{ social_logo(social.p, 18) }}<span>A criar conta com <b>{{ social.label }}</b> · {{ social.email }}</span></p>
+    {% else %}
+    <div class="login-divider reg-divider">ou cria a conta com</div>
+    <div class="login-social reg-social">
+      <a href="{{ url_for('oauth.start', provider='google') }}" aria-label="Criar conta com Google" data-social>{{ social_logo('google') }}<span>Google</span></a>
+      <a href="{{ url_for('oauth.start', provider='apple') }}" aria-label="Criar conta com Apple" data-social>{{ social_logo('apple') }}<span>Apple</span></a>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- 2 · Acesso -->
+  <section class="reg-step" data-step="2">
+    {% if social %}
+    <h1>Confirma os teus dados</h1>
+    <p class="reg-lead">Vais entrar sempre com o {{ social.label }}. Não precisas de palavra-passe.</p>
+    {% else %}
+    <h1>Os teus dados de acesso</h1>
+    <p class="reg-lead">Vais usar o email e a palavra-passe para entrar.</p>
+    {% endif %}
+    <div class="reg-fields">
+      <div class="fx">
+        <label for="full_name"><span class="for-type" data-for="jovem">Nome completo</span><span class="for-type" data-for="investidor instituicao">Nome do responsável</span></label>
+        <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" maxlength="120" autocomplete="name" autocapitalize="words" placeholder="Ex.: Ana Kiluange" minlength="3" required{{ finv('full_name', errors) }}>{{ ferr('full_name', errors) }}
+      </div>
+      <div class="fx">
+        <label for="email">Email</label>
+        {% if social %}
+        <div class="soc-email">{{ social_logo(social.p, 18) }}<input type="email" id="email" name="email" value="{{ social.email }}" readonly aria-describedby="soc-email-note"></div>
+        <p class="fx-hint" id="soc-email-note">Confirmado pelo {{ social.label }}.</p>
+        {% else %}
+        <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="190" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nome@exemplo.ao" required{{ finv('email', errors) }}>{{ ferr('email', errors) }}
+        {% endif %}
+      </div>
+      {% if not social %}
+      <div class="fx">
+        <label for="password">Palavra-passe</label>
+        <div class="fx-pw">
+          <input type="password" id="password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-rules"{{ finv('password', errors) }}>
+          <button type="button" class="eye" data-toggle-password="password" aria-label="Mostrar palavra-passe" aria-pressed="false">
+            <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            <svg class="eye-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>{{ ferr('password', errors) }}
+        <ul class="pw-rules" id="pw-rules">
+          <li data-rule="len">Pelo menos 10 caracteres</li>
+          <li data-rule="mix">Letras e números</li>
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- 3 · Detalhes -->
+  <section class="reg-step" data-step="3">
+    <h1><span class="for-type" data-for="jovem">Falta pouco</span><span class="for-type" data-for="investidor">A tua empresa</span><span class="for-type" data-for="instituicao">A tua organização</span></h1>
+    <p class="reg-lead"><span class="for-type" data-for="jovem">Com isto mostramos-te as oportunidades certas.</span><span class="for-type" data-for="investidor instituicao">Usamos estes dados para confirmar a conta.</span></p>
+    <div class="reg-fields">
+      <div class="for-type reg-fields" data-for="instituicao">
+        <div class="fx"><label for="org_name">Nome oficial</label>
+          <input type="text" id="org_name" name="org_name" value="{{ form.org_name }}" maxlength="160" placeholder="Ex.: Universidade Lueji A'Nkonde" required{{ finv('org_name', errors) }}>{{ ferr('org_name', errors) }}</div>
+        <div class="fx"><label for="org_type">Tipo de organização</label>
+          <select id="org_type" name="org_type" required{{ finv('org_type', errors) }}>{{ select_options(INSTITUTION_TYPES, form.org_type, 'Escolher') }}</select>{{ ferr('org_type', errors) }}</div>
+      </div>
+      <div class="for-type reg-fields" data-for="investidor">
+        <div class="fx"><label for="company">Empresa ou entidade</label>
+          <input type="text" id="company" name="company" value="{{ form.company }}" maxlength="160" placeholder="Ex.: Kwanza Ventures" required{{ finv('company', errors) }}>{{ ferr('company', errors) }}</div>
+      </div>
+      <div class="for-type" data-for="investidor instituicao">
+        <div class="fx"><label for="nif">NIF</label>
+          <input type="text" id="nif" name="nif" value="{{ form.nif }}" maxlength="20" inputmode="numeric" placeholder="Ex.: 5000123456" required{{ finv('nif', errors) }}>{{ ferr('nif', errors) }}</div>
+      </div>
+
+      <div class="for-type reg-fields" data-for="jovem">
+        <div class="fx"><label for="birth_date">Data de nascimento</label>
+          <input type="date" id="birth_date" name="birth_date" value="{{ form.birth_date }}" required aria-describedby="birth-help"{{ finv('birth_date', errors) }}>{{ ferr('birth_date', errors) }}
+          <small class="fx-help" id="birth-help">A Expo Jovem é para quem tem entre 14 e 35 anos. A data não aparece no perfil.</small></div>
+      </div>
+
+      <div class="fx"><label for="province">Província</label>
+        <select id="province" name="province" required{{ finv('province', errors) }}>{{ select_options(PROVINCES, form.province, 'Escolher') }}</select>{{ ferr('province', errors) }}</div>
+
+      <div class="for-type" data-for="jovem">
+        <fieldset class="fx chips-field">
+          <legend>O que fazes? <span class="opt">opcional</span></legend>
+          <div class="chips-pick">
+            {% for k, v in OCCUPATIONS.items() %}
+            <label class="chip-opt"><input type="radio" name="occupation" value="{{ k }}" {{ 'checked' if form.occupation == k }}><span>{{ v }}</span></label>
+            {% endfor %}
+          </div>
+          {{ ferr('occupation', errors) }}
+        </fieldset>
+        <div class="fx hidden" id="institution-field"><label for="institution_id">Universidade ou escola <span class="opt">opcional</span></label>
+          <select id="institution_id" name="institution_id">
+            <option value="">Não está na lista</option>
+            {% for i in institutions %}<option value="{{ i.id }}" {{ 'selected' if form.institution_id == i.id|string }}>{{ i.name }}</option>{% endfor %}
+          </select></div>
+        <div id="guardian-fields" class="guardian hidden">
+          <p><b>Tens menos de 18 anos.</b> Precisamos do teu encarregado de educação para autorizar a conta antes de publicares.</p>
+          <div class="fx"><label for="guardian_name">Nome do encarregado</label>
+            <input type="text" id="guardian_name" name="guardian_name" value="{{ form.guardian_name }}" maxlength="120"{{ finv('guardian_name', errors) }}>{{ ferr('guardian_name', errors) }}</div>
+          <div class="fx"><label for="guardian_contact">Email do encarregado</label>
+            <input type="email" id="guardian_contact" name="guardian_contact" value="{{ form.guardian_contact }}" maxlength="190" inputmode="email" autocapitalize="off"{{ finv('guardian_contact', errors) }}>{{ ferr('guardian_contact', errors) }}</div>
+        </div>
+      </div>
+
+      <label class="terms"><input type="checkbox" name="terms" {{ 'checked' if form.terms == 'on' }} required>
+        <span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+        <span>Aceito os <a href="{{ url_for('main.terms') }}" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="{{ url_for('main.privacy') }}" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+      {{ ferr('terms', errors) }}
+    </div>
+  </section>
+
+  <div class="reg-cta">
+    <button type="button" class="reg-btn" id="reg-next">Continuar</button>
+    <button type="submit" class="reg-btn" id="reg-submit">Criar conta</button>
+    <p class="reg-foot">Já tens conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+  </div>
+</form>
+{% endblock %}
