@@ -9,15 +9,38 @@ A plataforma é também o **catálogo digital da Feira Expo Jovem 2027** — 26 
 Foi pensada primeiro para o **telemóvel** (dados móveis, ecrãs pequenos, luz exterior), em português de Angola, e funciona como uma rede social: um feed de publicações, perfis, seguidores, comentários e conversas.
 
 <p align="center">
-  <a href="https://expojovem.vercel.app"><strong>Ver a demonstração online →</strong></a><br>
-  <sub>expojovem.vercel.app</sub>
+  <a href="https://expojovem-production.up.railway.app">
+    <img src="docs/qr-expo-jovem.png" width="200" alt="Código QR que abre a Expo Jovem em expojovem-production.up.railway.app">
+  </a>
+</p>
+<p align="center">
+  <a href="https://expojovem-production.up.railway.app"><strong>Abrir a Expo Jovem →</strong></a><br>
+  <sub>expojovem-production.up.railway.app · ou aponta a câmara do telemóvel ao código</sub>
 </p>
 
 ---
 
-## Demonstração online
+## Aceder à plataforma
 
-A plataforma pode ser experimentada em **[expojovem.vercel.app](https://expojovem.vercel.app)**, no computador ou no telemóvel, sem instalar nada.
+A Expo Jovem está online em **[expojovem-production.up.railway.app](https://expojovem-production.up.railway.app)**. Funciona no computador e no telemóvel, sem instalar nada: basta abrir o endereço ou ler o código QR acima com a câmara do telemóvel.
+
+**Usar como uma app no telemóvel**
+
+| Telemóvel | Como adicionar |
+| --- | --- |
+| iPhone (Safari) | **Partilhar** → **Adicionar ao ecrã principal** |
+| Android (Chrome) | Menu **⋮** → **Instalar app** (ou **Adicionar ao ecrã principal**) |
+
+O ícone da Expo Jovem fica no ecrã principal e a plataforma abre em ecrã inteiro, como uma app.
+
+O código QR está em [`docs/qr-expo-jovem.png`](docs/qr-expo-jovem.png), para usar em cartazes, convites e materiais da feira.
+
+<details>
+<summary><strong>Versão de demonstração (dados fictícios)</strong></summary>
+
+<br>
+
+Para mostrar a plataforma sem mexer nos dados reais, há uma demonstração em **[expojovem.vercel.app](https://expojovem.vercel.app)**, com contas de exemplo:
 
 | Para experimentar como | Email | Palavra-passe |
 | --- | --- | --- |
@@ -26,9 +49,9 @@ A plataforma pode ser experimentada em **[expojovem.vercel.app](https://expojove
 | Organização parceira | `uni@expojovem.ao` | `ExpoJovem2027!` |
 | Administração | `admin@expojovem.ao` | `ExpoJovem2027!` |
 
-Também é possível criar uma conta nova: o código de confirmação aparece no ecrã.
+Os dados da demonstração são repostos periodicamente: tudo o que lá for criado pode desaparecer. Não uses dados pessoais reais. Ficheiros acima de 4,5 MB não são aceites nesta versão.
 
-> **Nota:** esta é uma versão de demonstração, publicada na Vercel a partir do ramo `main`. Os dados são de exemplo e são repostos periodicamente, por isso tudo o que for criado (contas, publicações, mensagens, fotos) pode desaparecer. Não uses dados pessoais reais. Ficheiros acima de 4,5 MB (por exemplo, vídeos maiores) não são aceites nesta versão.
+</details>
 
 ---
 
