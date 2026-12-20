@@ -40,11 +40,14 @@
   </div>
   <button class="login-btn" type="submit"><span>Entrar</span></button>
 </form>
+{% set g_ok, a_ok = social_ready('google'), social_ready('apple') %}
+{% if g_ok or a_ok %}
 <div class="login-divider">ou continua com</div>
-<div class="login-social">
-  <a href="{{ url_for('oauth.start', provider='google') }}" aria-label="Continuar com Google" data-social>{{ social_logo('google') }}<span>Google</span></a>
-  <a href="{{ url_for('oauth.start', provider='apple') }}" aria-label="Continuar com Apple" data-social>{{ social_logo('apple') }}<span>Apple</span></a>
+<div class="login-social{{ ' is-one' if not (g_ok and a_ok) }}">
+  {% if g_ok %}<a href="{{ url_for('oauth.start', provider='google') }}" aria-label="Continuar com Google" data-social>{{ social_logo('google') }}<span>Google</span></a>{% endif %}
+  {% if a_ok %}<a href="{{ url_for('oauth.start', provider='apple') }}" aria-label="Continuar com Apple" data-social>{{ social_logo('apple') }}<span>Apple</span></a>{% endif %}
 </div>
+{% endif %}
 {{ ferr('_social', errors) }}
 <p class="login-foot">Ainda não tens conta? <a href="{{ url_for('auth.register') }}">Criar conta</a></p>
 <p class="login-skip"><a href="{{ url_for('main.home', explorar=1) }}">Ver a plataforma sem conta</a></p>

@@ -46,11 +46,12 @@
     <p class="reg-note">É grátis. Contas de investidor e de organização são confirmadas pela equipa em até 48 horas.</p>
     {% if social %}
     <p class="soc-note">{{ social_logo(social.p, 18) }}<span>A criar conta com <b>{{ social.label }}</b> · {{ social.email }}</span></p>
-    {% else %}
+    {% elif social_ready('google') or social_ready('apple') %}
+    {% set g_ok, a_ok = social_ready('google'), social_ready('apple') %}
     <div class="login-divider reg-divider">ou cria a conta com</div>
-    <div class="login-social reg-social">
-      <a href="{{ url_for('oauth.start', provider='google') }}" aria-label="Criar conta com Google" data-social>{{ social_logo('google') }}<span>Google</span></a>
-      <a href="{{ url_for('oauth.start', provider='apple') }}" aria-label="Criar conta com Apple" data-social>{{ social_logo('apple') }}<span>Apple</span></a>
+    <div class="login-social reg-social{{ ' is-one' if not (g_ok and a_ok) }}">
+      {% if g_ok %}<a href="{{ url_for('oauth.start', provider='google') }}" aria-label="Criar conta com Google" data-social>{{ social_logo('google') }}<span>Google</span></a>{% endif %}
+      {% if a_ok %}<a href="{{ url_for('oauth.start', provider='apple') }}" aria-label="Criar conta com Apple" data-social>{{ social_logo('apple') }}<span>Apple</span></a>{% endif %}
     </div>
     {% endif %}
   </section>

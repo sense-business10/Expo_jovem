@@ -60,7 +60,7 @@ def provider_ready(name):
         return bool(cfg.get("GOOGLE_CLIENT_ID") and cfg.get("GOOGLE_CLIENT_SECRET"))
     if name == "apple":
         return bool(cfg.get("APPLE_CLIENT_ID") and cfg.get("APPLE_TEAM_ID") and cfg.get("APPLE_KEY_ID")
-                    and cfg.get("APPLE_PRIVATE_KEY_FILE") and Path(cfg["APPLE_PRIVATE_KEY_FILE"]).is_file())
+                    and _apple_key())
     return False
 
 
@@ -85,10 +85,22 @@ def _fail(message, provider=None):
     return resp
 
 
+def _apple_key():
+    """A chave privada da Apple (.p8): colada na variável APPLE_PRIVATE_KEY ou num ficheiro."""
+    cfg = current_app.config
+    key = cfg.get("APPLE_PRIVATE_KEY") or ""
+    if "BEGIN PRIVATE KEY" in key:
+        return key
+    path = cfg.get("APPLE_PRIVATE_KEY_FILE")
+    if path and Path(path).is_file():
+        return Path(path).read_text()
+    return ""
+
+
 def _apple_client_secret():
     import jwt  # PyJWT[crypto]
     cfg = current_app.config
-    key = Path(cfg["APPLE_PRIVATE_KEY_FILE"]).read_text()
+    key = _apple_key()
     now = int(time.time())
     return jwt.encode({"iss": cfg["APPLE_TEAM_ID"], "iat": now, "exp": now + 600,
                        "aud": "https://appleid.apple.com", "sub": cfg["APPLE_CLIENT_ID"]},

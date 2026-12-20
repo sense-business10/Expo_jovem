@@ -3868,3 +3868,6 @@ a.mention:active { background: rgba(168, 66, 123, .16); }
   body.login-page .auth-stage { position: absolute; inset: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; }
   body.login-page .auth-shell { min-height: 100%; }
 }
+.login-social.is-one { grid-template-columns: 1fr; }
+/* Expos: a página já ocupa a largura toda (sem margem lateral), por isso a lista não se estica para os lados */
+@media (max-width: 640px) { .xe .post-feed { margin-inline: 0; } }

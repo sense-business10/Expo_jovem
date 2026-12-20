@@ -84,5 +84,7 @@ class Config:
     APPLE_TEAM_ID = os.getenv("APPLE_TEAM_ID", "")
     APPLE_KEY_ID = os.getenv("APPLE_KEY_ID", "")
     APPLE_PRIVATE_KEY_FILE = os.getenv("APPLE_PRIVATE_KEY_FILE", "")  # caminho do ficheiro .p8
+    # ou o conteúdo do .p8 colado diretamente (útil no Railway). "\n" escritos à mão também funcionam.
+    APPLE_PRIVATE_KEY = os.getenv("APPLE_PRIVATE_KEY", "").replace("\\n", "\n").strip()
     # Em desenvolvimento, as páginas mudam logo que um template é alterado (em produção: false)
     TEMPLATES_AUTO_RELOAD = _bool("TEMPLATES_AUTO_RELOAD", True)
