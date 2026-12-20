@@ -240,6 +240,8 @@ CREATE TABLE IF NOT EXISTS conversation_members (
     accepted          INTEGER NOT NULL DEFAULT 1,       -- 0 = pedido de mensagem por aceitar
     last_read_id      INTEGER NOT NULL DEFAULT 0,
     last_delivered_id INTEGER NOT NULL DEFAULT 0,
+    typing_at         TEXT,                             -- a escrever / a gravar áudio (vale uns segundos)
+    typing_kind       TEXT,                             -- text | audio
     joined_at         TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (conversation_id, user_id)
 );

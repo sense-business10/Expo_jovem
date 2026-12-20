@@ -1456,6 +1456,10 @@ html[data-theme="escuro"] .ch-lock.is-near { color: var(--brand); }
 @media (prefers-reduced-motion: reduce) {
   html[data-theme="escuro"] .ch-rec-slide { background: none; }
 }
+html[data-theme="escuro"] .ch-name small.is-typing, html[data-theme="escuro"] .cl-last.is-typing { color: var(--brand); }
+html[data-theme="escuro"] .mt-b { background: #1f1f1f; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.154); }
+html[data-theme="escuro"] .mt-b i { background: #4a3d47; }
+html[data-theme="escuro"] .mt-mic { color: var(--brand); }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }
@@ -1608,4 +1612,8 @@ html[data-theme="escuro"] .ch-rec, html[data-theme="escuro"] .ch-lock { backgrou
 html[data-theme="escuro"] .ch-rec-live i, html[data-theme="escuro"] .ch-rec-wave i.on { background: #f07bbd; }
 html[data-theme="escuro"] .ch-rec-play { color: #f07bbd; }
 html[data-theme="escuro"] .ch-lock.is-near { color: #f07bbd; }
+/* a escrever… */
+html[data-theme="escuro"] .mt-b { background: #262027; box-shadow: none; }
+html[data-theme="escuro"] .mt-b i { background: #9d8c98; }
+html[data-theme="escuro"] .ch-name small.is-typing, html[data-theme="escuro"] .cl-last.is-typing, html[data-theme="escuro"] .mt-mic { color: #f07bbd; }
 

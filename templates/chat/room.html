@@ -6,7 +6,7 @@
 {% block flashes %}{% endblock %}
 {% block content %}
 {% set u = current_user %}
-<div class="ch" id="chat" data-poll="{{ url_for('chat.poll', conv_id=conv.id) }}" data-send="{{ url_for('chat.send', conv_id=conv.id) }}"
+<div class="ch" id="chat" data-kind="{{ conv.kind }}" data-typing="{{ url_for('chat.typing', conv_id=conv.id) }}" data-poll="{{ url_for('chat.poll', conv_id=conv.id) }}" data-send="{{ url_for('chat.send', conv_id=conv.id) }}"
      data-last="{{ last_id }}" data-first="{{ first_id }}" data-older="{{ 1 if has_older else 0 }}" data-me="{{ u.id }}"
      data-react="{{ url_for('chat.react', msg_id=0) }}" data-vote="{{ url_for('chat.vote', msg_id=0) }}" data-del="{{ url_for('chat.delete_message', msg_id=0) }}">
   <header class="ch-head">

@@ -21,7 +21,7 @@
   {% if items %}
   <ul class="cl">
     {% for c in items %}
-    <li><a class="cl-row{{ ' is-unread' if c.unread }}" href="{{ url_for('chat.room', conv_id=c.id) }}">
+    <li><a class="cl-row{{ ' is-unread' if c.unread }}" href="{{ url_for('chat.room', conv_id=c.id) }}" data-conv="{{ c.id }}">
       <span class="cl-av">
         {% if c.kind == 'group' %}{{ group_avatar(c.photo, 'avatar-md', 22) }}
         {% else %}{{ avatar_html(c.title, c.peer.avatar if c.peer else None, 'avatar-md') }}{% endif %}

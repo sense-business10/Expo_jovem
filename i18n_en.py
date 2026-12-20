@@ -710,6 +710,8 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "a escrever…": "typing…", "a gravar áudio…": "recording audio…", " está a escrever…": " is typing…",
+    " está a gravar áudio…": " is recording audio…", " pessoas estão a escrever…": " people are typing…",
     "Ouvir mensagem de voz": "Play voice message", "Pausar": "Pause", "1,5×": "1.5×",
     "Não foi possível tocar a mensagem de voz.": "Couldn't play the voice message.",
     "Permite o acesso ao microfone para gravar mensagens de voz.": "Allow microphone access to record voice messages.",

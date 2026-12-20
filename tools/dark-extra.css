@@ -150,3 +150,7 @@ html[data-theme="escuro"] .ch-rec, html[data-theme="escuro"] .ch-lock { backgrou
 html[data-theme="escuro"] .ch-rec-live i, html[data-theme="escuro"] .ch-rec-wave i.on { background: #f07bbd; }
 html[data-theme="escuro"] .ch-rec-play { color: #f07bbd; }
 html[data-theme="escuro"] .ch-lock.is-near { color: #f07bbd; }
+/* a escrever… */
+html[data-theme="escuro"] .mt-b { background: #262027; box-shadow: none; }
+html[data-theme="escuro"] .mt-b i { background: #9d8c98; }
+html[data-theme="escuro"] .ch-name small.is-typing, html[data-theme="escuro"] .cl-last.is-typing, html[data-theme="escuro"] .mt-mic { color: #f07bbd; }

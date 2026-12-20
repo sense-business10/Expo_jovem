@@ -94,6 +94,19 @@ def _others(conv_id, user_id):
            WHERE cm.conversation_id = ? AND cm.user_id != ? ORDER BY u.full_name""", (conv_id, user_id)).fetchall()
 
 
+TYPING_SECONDS = 6   # "a escrever…" desaparece sozinho se a pessoa parar sem enviar
+DELIVER_SECONDS = 20  # quem esteve ativo há tão pouco tempo recebe logo (✓✓)
+
+
+def _typing(conv_id, user_id):
+    """Quem está a escrever (ou a gravar áudio) nesta conversa, tirando eu."""
+    rows = get_db().execute(
+        f"""SELECT u.full_name, cm.typing_kind FROM conversation_members cm JOIN users u ON u.id = cm.user_id
+           WHERE cm.conversation_id = ? AND cm.user_id != ? AND cm.accepted = 1
+             AND cm.typing_at >= datetime('now', '-{TYPING_SECONDS} seconds')""", (conv_id, user_id)).fetchall()
+    return [{"n": (r["full_name"] or "").split()[0] if r["full_name"] else "", "k": r["typing_kind"] or "text"} for r in rows]
+
+
 def _tick(msg_id, others):
     """✓ enviada · ✓✓ entregue (a pessoa está ativa) · ✓✓ cor = lida."""
     if not others:
@@ -393,9 +406,14 @@ def post_message(conv_id, sender, body="", project_id=None, kind="text", file=No
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
         (conv_id, sender["id"], kind, body, stored, original, fkind, project_id)).lastrowid
     db.execute("UPDATE conversations SET last_msg_at = CURRENT_TIMESTAMP WHERE id = ?", (conv_id,))
-    # responder a um pedido de mensagem é aceitá-lo
-    db.execute("UPDATE conversation_members SET accepted = 1, last_read_id = ?, last_delivered_id = ? "
+    # responder a um pedido de mensagem é aceitá-lo; e quem envia deixa de estar «a escrever»
+    db.execute("UPDATE conversation_members SET accepted = 1, last_read_id = ?, last_delivered_id = ?, typing_at = NULL "
                "WHERE conversation_id = ? AND user_id = ?", (mid, mid, conv_id, sender["id"]))
+    # quem está ligado neste momento recebe logo: ✓✓ como no WhatsApp
+    db.execute(f"""UPDATE conversation_members SET last_delivered_id = MAX(last_delivered_id, ?)
+                   WHERE conversation_id = ? AND user_id != ? AND user_id IN
+                     (SELECT id FROM users WHERE last_seen_at >= datetime('now', '-{DELIVER_SECONDS} seconds'))""",
+               (mid, conv_id, sender["id"]))
     return mid
 
 
@@ -677,6 +695,7 @@ def poll(conv_id):
         ticks={str(i): _tick(i, others) for i in mine},
         reacts={str(i): str(chips(reacts.get(i, []), i)) for i in recent},
         deleted=deleted, polls=polls, online=bool(peer) and is_online(peer["last_seen_at"]),
+        typing=_typing(conv_id, user["id"]),
         seen=_seen_label(peer["last_seen_at"]) if peer else "")
 
 
@@ -897,13 +916,51 @@ def group_photo(name):
     return resp
 
 
+@bp.route("/<int:conv_id>/a-escrever", methods=["POST"])
+@login_required
+def typing(conv_id):
+    """«A escrever…» / «a gravar áudio…»: o navegador avisa enquanto a pessoa escreve, e quando pára."""
+    verify_csrf()
+    user = current_user()
+    conv, me = _conv_or_404(conv_id, user)
+    kind = request.form.get("estado", "")
+    db = get_db()
+    if kind in ("text", "audio") and me["accepted"] and not _send_problem(conv, me, user):
+        db.execute("UPDATE conversation_members SET typing_at = CURRENT_TIMESTAMP, typing_kind = ? "
+                   "WHERE conversation_id = ? AND user_id = ?", (kind, conv_id, user["id"]))
+    else:
+        db.execute("UPDATE conversation_members SET typing_at = NULL WHERE conversation_id = ? AND user_id = ?",
+                   (conv_id, user["id"]))
+    db.commit()
+    return _json(ok=True)
+
+
 @bp.route("/estado")
 @login_required
 def state():
-    """Chamado pela app de vez em quando: a pessoa está ativa (✓✓ para quem lhe escreveu) e quantas conversas por ler."""
+    """Chamado pela app de vez em quando: a pessoa está ativa (✓✓ para quem lhe escreveu), quantas conversas por ler
+    e, na lista de conversas, quem está a escrever."""
     user = current_user()
     touch_presence(user["id"])
-    return _json(unread=unread_conversations(user["id"]))
+    out = {"unread": unread_conversations(user["id"])}
+    if request.args.get("escrever") == "1":
+        rows = get_db().execute(
+            f"""SELECT c.id, c.kind, u.full_name, o.typing_kind FROM conversation_members cm
+                JOIN conversations c ON c.id = cm.conversation_id
+                JOIN conversation_members o ON o.conversation_id = cm.conversation_id AND o.user_id != cm.user_id
+                JOIN users u ON u.id = o.user_id
+                WHERE cm.user_id = ? AND cm.accepted = 1 AND o.accepted = 1
+                  AND o.typing_at >= datetime('now', '-{TYPING_SECONDS} seconds')""", (user["id"],)).fetchall()
+        typing = {}
+        for r in rows:
+            typing.setdefault(str(r["id"]), {"g": r["kind"] == "group", "p": []})["p"].append(
+                {"n": (r["full_name"] or "").split()[0] if r["full_name"] else "", "k": r["typing_kind"] or "text"})
+        out["typing"] = typing
+        # a lista de conversas atualiza-se sozinha quando chega uma mensagem nova
+        out["last"] = get_db().execute(
+            """SELECT COALESCE(MAX(m.id), 0) FROM messages m JOIN conversation_members cm
+               ON cm.conversation_id = m.conversation_id AND cm.user_id = ?""", (user["id"],)).fetchone()[0]
+    return _json(**out)
 
 
 @bp.route("/ficheiro/<name>")

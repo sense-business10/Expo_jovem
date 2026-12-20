@@ -1131,18 +1131,59 @@
 
   // Estás ativa/o: quem te escreveu vê ✓✓; e o número no botão Conversas atualiza-se sozinho
   if (document.querySelector(".dock-chat") && window.fetch) {
+    // Na lista de conversas: «a escrever…» e mensagens novas aparecem sozinhas (a cada 2 s); nas outras páginas, a cada 8 s
+    var onList = function () { return document.querySelector(".cl [data-conv]") || document.querySelector(".cl-tabs"); };
+    var lastSeenMsg = null, listBusy = false;
+    var typingText = function (t) {
+      var p = t.p || [];
+      if (!p.length) return "";
+      if (!t.g) return T(p[0].k === "audio" ? "a gravar áudio…" : "a escrever…");
+      if (p.length > 1) return p.length + T(" pessoas estão a escrever…");
+      return p[0].n + T(p[0].k === "audio" ? " está a gravar áudio…" : " está a escrever…");
+    };
+    var showListTyping = function (typing) {
+      document.querySelectorAll(".cl [data-conv]").forEach(function (row) {
+        var last = row.querySelector(".cl-last"); if (!last) return;
+        var t = typing[row.getAttribute("data-conv")];
+        if (t) {
+          if (!last.hasAttribute("data-orig")) last.setAttribute("data-orig", last.innerHTML);
+          last.textContent = typingText(t); last.classList.add("is-typing");
+        } else if (last.hasAttribute("data-orig")) {
+          last.innerHTML = last.getAttribute("data-orig"); last.removeAttribute("data-orig"); last.classList.remove("is-typing");
+        }
+      });
+    };
+    var refreshList = function () {
+      if (listBusy) return; listBusy = true;
+      fetch(location.href, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
+        if (!html) return;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var fresh = doc.querySelector("main"), cur = document.querySelector("main");
+        var a = doc.querySelector(".cl"), b = document.querySelector(".cl");
+        if (a && b) b.replaceWith(a);
+        else if (fresh && cur && (a || b)) cur.innerHTML = fresh.innerHTML;
+        var tabs = doc.querySelector(".cl-tabs"), tabs2 = document.querySelector(".cl-tabs");
+        if (tabs && tabs2) tabs2.innerHTML = tabs.innerHTML;
+      }).catch(function () {}).then(function () { listBusy = false; });
+    };
     var pingChat = function () {
       if (document.visibilityState !== "visible") return;
-      fetch("/conversas/estado", { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+      var list = onList();
+      fetch("/conversas/estado" + (list ? "?escrever=1" : ""), { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
           if (!d) return;
           document.querySelectorAll("[data-chat-badge]").forEach(function (b) {
             b.hidden = !d.unread; b.textContent = d.unread > 99 ? "99+" : String(d.unread);
           });
+          if (!list) return;
+          if (lastSeenMsg !== null && d.last !== lastSeenMsg) refreshList();
+          lastSeenMsg = d.last;
+          showListTyping(d.typing || {});
         }).catch(function () {});
     };
-    pingChat();
-    setInterval(pingChat, 8000);
-    document.addEventListener("visibilitychange", pingChat);
+    var pingT = null;
+    var loopPing = function () { pingChat(); clearTimeout(pingT); pingT = setTimeout(loopPing, onList() ? 2000 : 8000); };
+    loopPing();
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") loopPing(); });
   }
 })();

@@ -48,6 +48,10 @@ def _migrate(db):
     if mcols and "audio_secs" not in mcols:
         db.execute("ALTER TABLE messages ADD COLUMN audio_secs INTEGER")  # mensagens de voz
         db.execute("ALTER TABLE messages ADD COLUMN audio_wave TEXT")
+    cmcols = {r[1] for r in db.execute("PRAGMA table_info(conversation_members)").fetchall()}
+    if cmcols and "typing_at" not in cmcols:
+        db.execute("ALTER TABLE conversation_members ADD COLUMN typing_at TEXT")  # a escrever…
+        db.execute("ALTER TABLE conversation_members ADD COLUMN typing_kind TEXT")
     ccols = {r[1] for r in db.execute("PRAGMA table_info(conversations)").fetchall()}
     if ccols and "photo" not in ccols:
         db.execute("ALTER TABLE conversations ADD COLUMN photo TEXT")  # foto do grupo

@@ -52,7 +52,12 @@
     var tpl = document.createElement("template"); tpl.innerHTML = html;
     Array.prototype.slice.call(tpl.content.children).forEach(function (n) {
       var old = document.getElementById(n.id);
-      if (old) { old.replaceWith(n); } else { n.classList.add("is-in"); list.appendChild(n); }
+      if (old) { old.replaceWith(n); } else {
+        n.classList.add("is-in");
+        var dots = list.querySelector(".msg-typing");
+        if (dots) list.insertBefore(n, dots); else list.appendChild(n);
+        if (dots && n.classList.contains("is-theirs") && typeof showTyping === "function") showTyping([]);  // a mensagem chegou
+      }
     });
     tidy();
   };
@@ -105,6 +110,41 @@
     root.appendChild(newPill);
   };
   scroller.addEventListener("scroll", function () { if (newPill && nearBottom()) { newPill.remove(); newPill = null; } }, { passive: true });
+  // ---------------- «a escrever…» de quem está do outro lado
+  var isGroup = root.getAttribute("data-kind") === "group";
+  var stEl = root.querySelector("[data-status]"), stBase = stEl ? stEl.textContent : "";
+  var peerOnline = !!root.querySelector("[data-online]:not([hidden])"), someoneTyping = false, activeAt = Date.now();
+  var typingLabel = function (people) {
+    if (!people.length) return "";
+    if (!isGroup) return T(people[0].k === "audio" ? "a gravar áudio…" : "a escrever…");
+    if (people.length > 1) return people.length + T(" pessoas estão a escrever…");
+    return people[0].n + T(people[0].k === "audio" ? " está a gravar áudio…" : " está a escrever…");
+  };
+  var dotsBubble = null;
+  var showTyping = function (people) {
+    someoneTyping = people.length > 0;
+    if (someoneTyping) activeAt = Date.now();
+    if (stEl) {
+      var txt = someoneTyping ? typingLabel(people) : stBase;
+      if (stEl.textContent !== txt) stEl.textContent = txt;
+      stEl.classList.toggle("is-typing", someoneTyping);
+    }
+    var audio = someoneTyping && people.every(function (p) { return p.k === "audio"; });
+    if (someoneTyping && !dotsBubble) {
+      var stick = nearBottom();
+      dotsBubble = document.createElement("div"); dotsBubble.className = "msg-typing"; dotsBubble.setAttribute("aria-hidden", "true");
+      dotsBubble.innerHTML = '<span class="mt-b"><svg class="mt-mic" viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.6a1 1 0 0 0-2 0 4 4 0 0 1-8 0 1 1 0 0 0-2 0 6 6 0 0 0 5 5.9V19H9.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2H13v-1.7a6 6 0 0 0 5-5.9z"/></svg><i></i><i></i><i></i></span>';
+      list.appendChild(dotsBubble);
+      if (stick) toBottom(true);
+    } else if (!someoneTyping && dotsBubble) {
+      var gone = dotsBubble; dotsBubble = null; gone.classList.add("is-out"); setTimeout(function () { gone.remove(); }, 180);
+    }
+    if (dotsBubble) {
+      dotsBubble.classList.toggle("is-audio", audio);
+      if (dotsBubble.nextElementSibling) list.appendChild(dotsBubble);   // fica sempre por baixo da última mensagem
+    }
+  };
+
   var busy = false, timer = null;
   var poll = function () {
     if (busy) return schedule();
@@ -136,16 +176,20 @@
           var box = document.querySelector('[data-poll-box="' + id + '"]');
           if (box && !box.classList.contains("is-busy") && box.getAttribute("data-sig") !== d.polls[id].sig) applyPoll(box, d.polls[id].html);
         });
-        var st = root.querySelector("[data-status]"), dot = root.querySelector("[data-online]");
-        if (d.seen !== undefined && st && !root.querySelector(".cl-group")) { st.textContent = T(d.seen); }
+        var dot = root.querySelector("[data-online]");
+        if (d.seen !== undefined && !isGroup) stBase = T(d.seen);
         if (dot) dot.hidden = !d.online;
+        peerOnline = !!d.online;
+        showTyping(d.typing || []);
       })
       .catch(function () {})
       .then(function () { busy = false; schedule(); });
   };
+  // em tempo real: com a conversa à vista, pergunta a cada segundo (mais devagar se ninguém está ligado)
   var schedule = function () {
     clearTimeout(timer);
-    timer = setTimeout(poll, document.visibilityState === "visible" ? 2500 : 10000);
+    var live = peerOnline || someoneTyping || Date.now() - activeAt < 60000;
+    timer = setTimeout(poll, document.visibilityState !== "visible" ? 10000 : (live ? 1000 : 2000));
   };
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { clearTimeout(timer); poll(); } });
   schedule();
@@ -168,6 +212,20 @@
   };
   if (olderBtn) olderBtn.addEventListener("click", loadOlder);
 
+  // ---------------- avisar o outro lado que estou a escrever (no máximo de 2,5 em 2,5 segundos)
+  var typingUrl = root.getAttribute("data-typing"), typingSent = "", typingAt = 0;
+  var tellTyping = function (state, now) {
+    if (!typingUrl || !form) return;
+    var t = Date.now();
+    if (state === typingSent && (!state || t - typingAt < 2500)) return;
+    typingSent = state; typingAt = t;
+    var fd = new FormData(); fd.append("csrf_token", csrf); fd.append("estado", state || "stop");
+    if (now && navigator.sendBeacon) { navigator.sendBeacon(typingUrl, fd); return; }
+    fetch(typingUrl, { method: "POST", body: fd, credentials: "same-origin", headers: { "X-Requested-With": "fetch" }, keepalive: true }).catch(function () {});
+  };
+  document.addEventListener("visibilitychange", function () { if (document.hidden) tellTyping("", true); });
+  window.addEventListener("pagehide", function () { tellTyping("", true); });
+
   // ---------------- escrever e enviar
   if (form) {
     var ta = document.getElementById("ch-input"), sendBtn = form.querySelector(".ch-send");
@@ -179,7 +237,8 @@
       sendBtn.disabled = !has;
       if (form.classList.contains("has-text") !== has) form.classList.toggle("has-text", has);
     };
-    ta.addEventListener("input", function () { grow(); sync(); });
+    ta.addEventListener("input", function () { grow(); sync(); tellTyping(ta.value.trim() ? "text" : ""); });
+    ta.addEventListener("blur", function () { if (!ta.value.trim()) tellTyping(""); });
     ta.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer: fine)").matches) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); }
     });
@@ -225,7 +284,7 @@
       }
       cancelReply(true);
       list.appendChild(tmp); tidy(); toBottom(true);
-      ta.value = ""; grow(); clearFile(); sync(); ta.focus();
+      ta.value = ""; grow(); clearFile(); sync(); ta.focus(); typingSent = ""; activeAt = Date.now();
       post(sendUrl, fd).then(function (d) {
         tmp.remove(); addHtml(d.html); last = Math.max(last, d.last_id); toBottom(true);
       }).catch(function (err) {
@@ -702,6 +761,7 @@
     var finish = function (binned) {
       var r = R; R = null; press = null;
       if (r) release(r);
+      tellTyping(ta.value.trim() ? "text" : "");
       resetMic();
       var done = function () { form.classList.remove("is-binned"); setPhase(null); live.innerHTML = ""; recTime.textContent = "0:00"; sync(); };
       if (binned) { form.classList.add("is-binned"); setTimeout(done, 300); } else done();
@@ -726,6 +786,7 @@
         lvl = Math.min(1, Math.sqrt(Math.sqrt(sum / r.buf.length)) * 1.7);
       }
       r.levels.push(lvl);
+      if (r.phase !== "review") tellTyping("audio");
       mic.style.setProperty("--lvl", lvl.toFixed(2));
       var b = document.createElement("i"); b.style.height = Math.max(10, Math.round(lvl * 100)) + "%"; live.appendChild(b);
       if (live.children.length > 90) live.removeChild(live.firstChild);
@@ -780,6 +841,7 @@
       try { r.rec.stop(); } catch (e) { cb(); }
     };
     var sendVoice = function (r) {
+      typingSent = ""; activeAt = Date.now();
       var secs = Math.max(1, Math.round(r.secs));
       var wave = waveform(r), type = (r.blob.type || "audio/webm").split(";")[0];
       var ext = /mp4|m4a|aac/.test(type) ? "m4a" : (/ogg/.test(type) ? "ogg" : "webm");

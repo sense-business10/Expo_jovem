@@ -3985,3 +3985,20 @@ a.mention:active { background: rgba(168, 66, 123, .16); }
   .ch-rec-dot, .ch-rec-slide, .ch-lock-up, .vn-spin { animation: none; }
   .ch-rec-slide { -webkit-text-fill-color: currentColor; background: none; }
 }
+
+/* ===================================================== v51 «a escrever…» em tempo real */
+.ch-name small.is-typing, .cl-last.is-typing { color: var(--brand); font-weight: 600; }
+.cl-last.is-typing { font-style: normal; }
+.msg-typing { display: flex; padding: 2px 0 6px; }
+.mt-b { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px; border-radius: 18px; border-top-left-radius: 6px; background: #fff;
+  box-shadow: 0 1px 1px rgba(31, 20, 32, .07); animation: mtIn .22s cubic-bezier(.2, .9, .3, 1.2) both; transform-origin: bottom left; }
+.mt-b i { width: 7px; height: 7px; border-radius: 50%; background: #a99aa5; animation: mtDot 1.2s ease-in-out infinite; }
+.mt-b i:nth-child(3) { animation-delay: .16s; }
+.mt-b i:nth-child(4) { animation-delay: .32s; }
+.mt-mic { display: none; color: var(--brand); margin-right: 2px; }
+.msg-typing.is-audio .mt-mic { display: block; }
+.msg-typing.is-out .mt-b { animation: mtOut .18s ease-in forwards; }
+@keyframes mtIn { from { opacity: 0; transform: scale(.6); } }
+@keyframes mtOut { to { opacity: 0; transform: scale(.6); } }
+@keyframes mtDot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mt-b, .mt-b i { animation: none; } }
