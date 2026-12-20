@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS users (
     reset_code_hash TEXT,                             -- código de 6 dígitos para mudar a palavra-passe
     reset_attempts  INTEGER NOT NULL DEFAULT 0,
     reset_sent_at   TEXT,
+    reset_code_plain TEXT,                            -- o mesmo código, visível só à equipa (até ser usado ou expirar)
     session_version INTEGER NOT NULL DEFAULT 1,
     notify_contacts INTEGER NOT NULL DEFAULT 1,
     notify_answers  INTEGER NOT NULL DEFAULT 1,

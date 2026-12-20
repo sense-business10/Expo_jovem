@@ -180,3 +180,5 @@ html[data-theme="escuro"] .sug-art.has-img { background: #2a2028; box-shadow: no
 html[data-theme="escuro"] .flashes.toasts.is-dev .flash-dev { background: #262027; color: var(--ink); border-color: var(--line); }
 html[data-theme="escuro"] .vf-form input[type=email], html[data-theme="escuro"] .vf-form .fx-pw input { background: #1f1d1e; border-color: #3e343b; color: var(--ink); }
 html[data-theme="escuro"] .sent-ico.is-ok { background: #183526; color: #6fd3a0; }
+html[data-theme="escuro"] .rs { background: #2a2119; border-color: #5a3d24; }
+html[data-theme="escuro"] .rs-list li { background: #211823; }

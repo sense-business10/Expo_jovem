@@ -112,6 +112,10 @@ def index():
     from charts import line_chart, stacked
     db = get_db()
     week, fortnight = _since(7), _since(14)
+    resets = db.execute(
+        """SELECT id, full_name, email, phone, province, reset_code_plain AS code, reset_sent_at, reset_expires
+           FROM users WHERE reset_code_plain IS NOT NULL AND reset_expires >= ? ORDER BY reset_sent_at DESC""",
+        (datetime.utcnow().isoformat(timespec="seconds"),)).fetchall()
     counts = {
         "review": _count("SELECT COUNT(*) FROM projects WHERE status = 'em_revisao'"),
         "accounts": _count("SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao'"),
@@ -172,7 +176,7 @@ def index():
     return render_template(
         "admin/index.html", counts=counts, reach=reach, daily=daily, events=events, ev_max=ev_max,
         statuses=statuses, roles=roles, by_expo=by_expo, by_expo_max=max(list(by_expo.values()) + [1]),
-        recent=recent, days_to_fair=days_to_fair, today=date.today())
+        recent=recent, days_to_fair=days_to_fair, today=date.today(), resets=resets)
 
 
 # ---------------------------------------------------------------- Publicações

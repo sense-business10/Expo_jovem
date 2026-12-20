@@ -65,7 +65,7 @@ def _migrate(db):
         if col not in cols:
             db.execute(f"ALTER TABLE projects ADD COLUMN {col} TEXT")
     ucols = {r[1] for r in db.execute("PRAGMA table_info(users)").fetchall()}
-    for col, ddl in (("reset_code_hash", "TEXT"), ("reset_attempts", "INTEGER NOT NULL DEFAULT 0"), ("reset_sent_at", "TEXT"),
+    for col, ddl in (("reset_code_hash", "TEXT"), ("reset_attempts", "INTEGER NOT NULL DEFAULT 0"), ("reset_sent_at", "TEXT"), ("reset_code_plain", "TEXT"),
                      ("area", "TEXT"), ("municipality", "TEXT"), ("service", "TEXT"), ("service_photos", "TEXT"),
                      ("in_directory", "INTEGER NOT NULL DEFAULT 1"), ("profile_done", "INTEGER NOT NULL DEFAULT 1")):
         if ucols and col not in ucols:

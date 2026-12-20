@@ -190,6 +190,8 @@ def register_template_helpers(app):
                 "accounts": db.execute("SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao'").fetchone()[0],
                 "reported": db.execute("SELECT COUNT(*) FROM comments WHERE reported = 1").fetchone()[0]
                 + db.execute("SELECT COUNT(DISTINCT project_id) FROM post_reports WHERE status = 'aberta'").fetchone()[0],
+                "resets": db.execute("SELECT COUNT(*) FROM users WHERE reset_code_plain IS NOT NULL AND reset_expires >= ?",
+                                     (datetime.utcnow().isoformat(timespec="seconds"),)).fetchone()[0],
             }
             g.admin_counts["total"] = sum(g.admin_counts.values())
         return g.admin_counts
@@ -361,7 +363,7 @@ def register_template_helpers(app):
         if not value:
             return ""
         try:
-            then = datetime.strptime(str(value)[:19], "%Y-%m-%d %H:%M:%S")
+            then = datetime.strptime(str(value)[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S")
         except ValueError:
             try:
                 then = datetime.strptime(str(value)[:10], "%Y-%m-%d")

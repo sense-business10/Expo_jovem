@@ -247,6 +247,15 @@
     }, (bad ? 4000 : 2600) + i * 400);
   });
 
+  // Painel: copiar o código de recuperação
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-copy-code]"); if (!b) return;
+    var code = b.getAttribute("data-copy-code");
+    var done = function () { b.textContent = T("Copiado"); setTimeout(function () { b.textContent = T("Copiar"); }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () { window.prompt(T("Copia o código:"), code); });
+    else window.prompt(T("Copia o código:"), code);
+  });
+
   // Confirmação antes de ações irreversíveis: <form data-confirm="...">
   bindAll("form[data-confirm]", function (form) {
     form.addEventListener("submit", function (e) {

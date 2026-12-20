@@ -579,9 +579,11 @@ def _send_reset_code(user_id):
     code = f"{secrets.randbelow(1_000_000):06d}"
     token = secrets.token_urlsafe(32)
     expires = (datetime.utcnow() + timedelta(minutes=CODE_MINUTES)).isoformat(timespec="seconds")
+    # o código fica também visível à equipa (Painel › Pedidos de nova palavra-passe), que o dá à pessoa depois de
+    # confirmar que é mesmo ela — enquanto o envio de emails não estiver configurado
     db.execute("""UPDATE users SET reset_token = ?, reset_expires = ?, reset_code_hash = ?, reset_attempts = 0,
-                  reset_sent_at = ? WHERE id = ?""",
-               (token, expires, _code_hash(user_id, "r" + code), _now(), user_id))
+                  reset_sent_at = ?, reset_code_plain = ? WHERE id = ?""",
+               (token, expires, _code_hash(user_id, "r" + code), _now(), code, user_id))
     db.commit()
     log_action(user_id, "PASSWORD_RESET_REQUESTED", "")
     send_email(user["email"], f"{code} é o teu código para mudar a palavra-passe", _link("auth.reset_password", token=token),
@@ -601,7 +603,7 @@ def _set_new_password(user, password):
     db = get_db()
     # session_version + 1 termina todas as sessões abertas (2.5)
     db.execute("""UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL, reset_code_hash = NULL,
-                  reset_attempts = 0, session_version = session_version + 1 WHERE id = ?""",
+                  reset_code_plain = NULL, reset_attempts = 0, session_version = session_version + 1 WHERE id = ?""",
                (generate_password_hash(password), user["id"]))
     db.commit()
     clear_attempts(user["email"])
@@ -643,7 +645,7 @@ def reset_code():
                 errors["code"] = "Este código expirou. Pede um código novo."
             elif user and user["reset_code_hash"] and hmac.compare_digest(user["reset_code_hash"], _code_hash(user["id"], "r" + code)):
                 session["reset_ok"] = user["id"]
-                db.execute("UPDATE users SET reset_code_hash = NULL WHERE id = ?", (user["id"],))
+                db.execute("UPDATE users SET reset_code_hash = NULL, reset_code_plain = NULL WHERE id = ?", (user["id"],))
                 db.commit()
                 stage = "password"
             else:

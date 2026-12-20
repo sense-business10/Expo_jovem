@@ -22,6 +22,24 @@
   {% endfor %}
 </section>
 
+{# ---- Pedidos de nova palavra-passe: o código só aparece aqui (e no email), nunca a quem o pede ---- #}
+{% if resets %}
+<section class="adm-card rs" aria-labelledby="rs-h">
+  <div class="rs-head">
+    <h2 id="rs-h">Pedidos de nova palavra-passe <span class="rs-n">{{ resets|length }}</span></h2>
+    <p>Antes de dares o código, confirma que é mesmo a pessoa (por exemplo, liga para o telefone da conta ou pede-lhe dados que só ela sabe). Quem tem o código muda a palavra-passe da conta.</p>
+  </div>
+  <ul class="rs-list">
+    {% for r in resets %}
+    <li>
+      <span class="rs-who">{{ avatar_html(r.full_name) }}<span><b>{{ r.full_name }}</b><small>{{ r.email }}{% if r.phone %} · {{ r.phone }}{% endif %}</small><small>Pedido {{ (r.reset_sent_at|ago)|lower }} · válido 30 minutos</small></span></span>
+      <span class="rs-code"><b translate="no">{{ r.code[:3] }} {{ r.code[3:] }}</b><button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-copy-code="{{ r.code }}">Copiar</button></span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <div class="an-grid">
   {# ---- 1. Contas que entraram ---- #}
   <section class="adm-card an-reach" aria-labelledby="an-reach-h">

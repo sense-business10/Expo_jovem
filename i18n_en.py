@@ -749,6 +749,7 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "Copiado": "Copied", "Copiar": "Copy", "Copia o código:": "Copy the code:",
     "Escreve a área ou o que procuras…": "Type the field or what you're looking for…",
     "Guardado": "Saved", "Guardar": "Save", "Removido dos guardados": "Removed from saved", "Remover dos guardados": "Remove from saved", "Ver": "View", "Não foi possível guardar": "Couldn't save",
     "mais": "more", "Ver mais": "See more", "Ver menos": "See less",
