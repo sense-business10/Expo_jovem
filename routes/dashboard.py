@@ -72,9 +72,12 @@ def _account_ctx(user, db, tab):
         "contacts": len(ctx["contacts"]),
         "pending": sum(1 for c in ctx["contacts"] if c["status"] == "pendente"),
     }
-    tabs = ["publicacoes", "recebidos", "enviados", "gostos"] + (["membros"] if user["role"] == "instituicao" else [])
+    tabs = ["publicacoes", "guardados", "recebidos", "enviados", "gostos"] + (["membros"] if user["role"] == "instituicao" else [])
     ctx["tab"] = tab if tab in tabs else "publicacoes"
     ctx["tabs"] = tabs
+    ctx["saved"] = project_cards(
+        "p.status = 'aprovado' AND p.id IN (SELECT project_id FROM saved_posts WHERE user_id = ?)", (user["id"],),
+        order="(SELECT created_at FROM saved_posts s WHERE s.project_id = p.id AND s.user_id = %d) DESC" % user["id"])
     ctx["favorites"] = project_cards(
         "p.status = 'aprovado' AND p.id IN (SELECT project_id FROM likes WHERE user_id = ?)", (user["id"],))
     if user["role"] == "investidor":

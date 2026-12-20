@@ -26,12 +26,12 @@
       </dl>
     </div>
   </section>
-  {% if person.bio %}<p class="ps-bio" data-more="3">{{ person.bio }}</p>{% endif %}
+  {% if person.bio %}<p class="ps-bio" data-clamp="3">{{ person.bio }}</p>{% endif %}
   {% set sp = (person.service_photos or '').split(',')|select|list %}
   {% if person.service or sp %}
   <section class="ps-svc">
     <h2>Serviço</h2>
-    {% if person.service %}<p translate="no" data-more="4">{{ person.service }}</p>{% endif %}
+    {% if person.service %}<p translate="no" data-clamp="4">{{ person.service }}</p>{% endif %}
     {% if sp %}{% set urls = sp|map('dir_photo')|join('|') %}
     <div class="ps-svc-photos">{% for p in sp %}<button type="button" data-lightbox="{{ urls }}" data-index="{{ loop.index0 }}" aria-label="Ver foto {{ loop.index }}"><img src="{{ p|dir_photo }}" alt="" loading="lazy"></button>{% endfor %}</div>
     {% endif %}

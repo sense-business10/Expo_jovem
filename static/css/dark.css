@@ -1525,6 +1525,20 @@ html[data-theme="escuro"] .ps-av-btn { background: none; }
 @media (max-width: 560px) {
   html[data-theme="escuro"] body.reg-page .reg-cta { background: none; }
 }
+html[data-theme="escuro"] .post-save.is-on .b-on { color: var(--ink); }
+html[data-theme="escuro"] .ls-sec h3 { color: var(--muted); }
+html[data-theme="escuro"] .ls-sec h3 small { color: var(--brand); }
+html[data-theme="escuro"] .ls-people a, html[data-theme="escuro"] .ls-posts a { color: var(--ink); }
+html[data-theme="escuro"] .ls-people a:hover, html[data-theme="escuro"] .ls-posts a:hover, html[data-theme="escuro"] .ls-people a:active, html[data-theme="escuro"] .ls-posts a:active { background: var(--soft); color: var(--ink); }
+html[data-theme="escuro"] .ls-who small { color: var(--muted); }
+html[data-theme="escuro"] .ls mark { background: none; color: var(--ink); }
+html[data-theme="escuro"] .ls-chip mark { color: inherit; }
+html[data-theme="escuro"] .ls-chip { border: 1px solid var(--line); background: #1f1f1f; color: var(--ink-2); }
+html[data-theme="escuro"] .ls-chip:hover { border-color: var(--brand-200); color: var(--ink); }
+html[data-theme="escuro"] .ls-chip svg { color: var(--brand); }
+html[data-theme="escuro"] .ls-thumb { background: var(--brand-50); color: var(--brand); }
+html[data-theme="escuro"] .ls-none p { color: var(--muted); }
+html[data-theme="escuro"] .ls-all { background: var(--soft); color: var(--brand); }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }

@@ -37,7 +37,7 @@
     <h2 class="pf-name">{{ u.full_name }}</h2>
     <p class="pf-loc"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{{ ROLE_LABELS[u.role] }}{% if u.municipality %} · {{ u.municipality }}{% endif %}{% if u.province %}{{ ',' if u.municipality else ' ·' }} {{ u.province }}{% endif %}{% if u.status != 'ativa' %} {{ status_badge(u.status) }}{% endif %}</p>
     {% if u.area %}<p class="pf-area">{{ u.area }}</p>{% endif %}
-    {% if u.bio %}<p class="pf-bio" data-more="3">{{ u.bio }}</p>{% endif %}
+    {% if u.bio %}<p class="pf-bio" data-clamp="3">{{ u.bio }}</p>{% endif %}
     <a class="pf-edit" href="{{ url_for('dashboard.profile') }}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Editar perfil</a>
   </section>
   <dl class="pf-stats">
@@ -48,7 +48,7 @@
   {% if pending %}<div class="feed-notice">{{ pending }}</div>{% endif %}
 
   <nav class="pf-tabs" aria-label="Secções do perfil">
-    {% set labels = {'publicacoes': 'Publicações' if is_youth else 'Ofertas', 'recebidos': 'Recebidos', 'enviados': 'Enviados', 'gostos': 'Gostos', 'membros': 'Membros'} %}
+    {% set labels = {'publicacoes': 'Publicações' if is_youth else 'Ofertas', 'recebidos': 'Recebidos', 'enviados': 'Enviados', 'gostos': 'Gostos', 'membros': 'Membros', 'guardados': 'Guardados'} %}
     {% for t in tabs %}
     <a href="{{ url_for('dashboard.index', tab=t) }}" class="{{ 'on' if tab == t }}"{% if tab == t %} aria-current="page"{% endif %}>{{ labels[t] }}{% if t == 'recebidos' and totals.pending %}<i>{{ totals.pending }}</i>{% endif %}</a>
     {% endfor %}
@@ -57,7 +57,7 @@
 <div class="container pf-wrap">
   <h1 class="pf-page-h">{{ page_title }}</h1>
   {% endif %}
-  <p class="pf-tab-hint">{% if tab == 'recebidos' %}{{ 'Pedidos de contacto de investidores e organizações sobre as tuas publicações.' if is_youth else 'Candidaturas dos jovens às tuas oportunidades.' }}{% elif tab == 'enviados' %}{{ 'As tuas candidaturas a oportunidades.' if is_youth else 'Os contactos que pediste a projetos.' }}{% elif tab == 'gostos' %}Publicações de que gostaste, guardadas para veres mais tarde.{% endif %}</p>
+  <p class="pf-tab-hint">{% if tab == 'recebidos' %}{{ 'Pedidos de contacto de investidores e organizações sobre as tuas publicações.' if is_youth else 'Candidaturas dos jovens às tuas oportunidades.' }}{% elif tab == 'enviados' %}{{ 'As tuas candidaturas a oportunidades.' if is_youth else 'Os contactos que pediste a projetos.' }}{% elif tab == 'gostos' %}Publicações de que gostaste.{% elif tab == 'guardados' %}Só tu vês o que guardaste.{% endif %}</p>
 
   {% if tab == 'publicacoes' %}
   <section class="acct-sec" id="publicacoes">
@@ -143,6 +143,23 @@
 
   {% endif %}
 
+  {% if tab == 'guardados' %}
+  <section class="acct-sec">
+    {% if saved %}
+    <div class="pf-grid">
+      {% for p in saved %}
+      <a class="pf-tile x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}" data-pv="{{ p.id }}" title="{{ p.title }}">
+        {% if p.cover and p.cover|is_video %}<video src="{{ url_for('projects.media', name=p.cover) }}#t=0.1" muted playsinline preload="metadata"></video><span class="pf-tile-vid" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>
+        {% elif p.cover %}<img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% if (p.gallery or '').count(',') %}<span class="pf-tile-many" aria-hidden="true"></span>{% endif %}
+        {% else %}<span class="pf-tile-art"><span class="pf-tile-ico">{{ expo_icon(p.category, 20, 1.9) }}</span><b>{{ p.title }}</b></span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-soft"><b>Ainda não guardaste nada</b><p>Toca no <svg class="inline-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.8a1 1 0 0 1 1-1z"/></svg> de uma publicação para a guardares aqui e voltares a ela quando quiseres.</p><a class="btn btn-primary" href="{{ url_for('main.home') }}">Ver publicações</a></div>
+    {% endif %}
+  </section>
+  {% endif %}
   {% if tab == 'gostos' %}
   <section class="acct-sec">
     {% if favorites %}<div class="plist">{% for p in favorites %}{{ prow(p) }}{% endfor %}</div>

@@ -1,0 +1,58 @@
+{# Resultados da pesquisa ao vivo (Início) #}
+{% from "partials/macros.html" import expo_icon with context %}
+{% set any = people or areas or provinces or expos or posts %}
+<div class="ls" data-q="{{ raw }}">
+  {% if people %}
+  <section class="ls-sec" aria-label="Pessoas">
+    <h3>Pessoas <small>{{ n_people }}</small></h3>
+    <ul class="ls-people">
+      {% for u in people %}
+      <li><a href="{{ url_for('dashboard.index') if me and me.id == u.id else url_for('social.person', user_id=u.id) }}">
+        {{ avatar_html(u.full_name, u.avatar, 'avatar-md') }}
+        <span class="ls-who"><b translate="no">{{ mark(u.full_name, q) }}</b>
+          <small>{{ u.area or ROLE_LABELS[u.role] }}{% if u.province %} · {{ u.province }}{% endif %}</small></span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if areas or provinces %}
+  <section class="ls-sec" aria-label="Cursos, profissões e províncias">
+    <h3>Profissionais por área e província</h3>
+    <div class="ls-chips">
+      {% for a in areas %}<a class="ls-chip" href="{{ url_for('directory.index', categoria=a) if a in known_areas else url_for('directory.index', q=a) }}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/></svg><span>{{ mark(a, q) }}</span></a>{% endfor %}
+      {% for pv in provinces %}<a class="ls-chip" href="{{ url_for('directory.index', provincia=pv) }}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>{{ mark(pv, q) }}</span></a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if expos %}
+  <section class="ls-sec" aria-label="Expos">
+    <h3>Expos</h3>
+    <div class="ls-chips">
+      {% for k, name in expos %}<a class="ls-chip x-{{ k }}" href="{{ url_for('projects.expo', slug=k) }}">{{ expo_icon(k, 15, 2) }}<span>Expo {{ mark(name.replace('Expo ', '', 1), q) }}</span></a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if posts %}
+  <section class="ls-sec" aria-label="Publicações">
+    <h3>Publicações <small>{{ n_posts }}</small></h3>
+    <ul class="ls-posts">
+      {% for p in posts %}
+      <li><a href="{{ url_for('projects.detail', project_id=p.id) }}" class="x-{{ p.category }}">
+        <span class="ls-thumb">{% if p.cover and not p.cover|is_video %}<img src="{{ p.cover|media_url }}" alt="" loading="lazy">{% else %}{{ expo_icon(p.category, 18, 2) }}{% endif %}</span>
+        <span class="ls-who"><b translate="no">{{ mark(p.title, q) }}</b><small translate="no">{{ p.author_name }} · {{ EXPO_NAMES.get(p.category, '') }}</small></span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if not any %}
+  <div class="ls-none"><b>Nada começa por «{{ raw }}»</b><p>Experimenta outra letra ou outro nome.</p></div>
+  {% else %}
+  <a class="ls-all" href="{{ url_for('projects.explore', q=raw) }}">Ver todos os resultados de «{{ raw }}»</a>
+  {% endif %}
+</div>

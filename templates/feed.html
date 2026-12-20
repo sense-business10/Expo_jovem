@@ -31,6 +31,7 @@
           </div>
           <button type="button" class="hm-scancel" data-search-cancel>Cancelar</button>
         </form>
+        <div class="srp" id="srp" data-live-results="{{ url_for('search.live') }}" aria-live="polite" hidden></div>
 
         {% if staff %}
         <section class="st-day" aria-labelledby="day-h">

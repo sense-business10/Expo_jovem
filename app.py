@@ -47,9 +47,10 @@ def create_app(config_class=Config):
     from routes.chat import bp as chat_bp
     from routes.restore import bp as restore_bp
     from routes.directory import bp as directory_bp
+    from routes.search import bp as search_bp
 
     for bp in (main_bp, auth_bp, projects_bp, dashboard_bp, admin_bp, oauth_bp, social_bp, chat_bp, restore_bp,
-               directory_bp):
+               directory_bp, search_bp):
         app.register_blueprint(bp)
 
     @app.url_defaults
@@ -138,7 +139,7 @@ def register_template_helpers(app):
     app.jinja_env.filters["media_url"] = lambda name: url_for("projects.media", name=name)
     from constants import ALLOWED_VIDEO_EXT
     app.jinja_env.filters["is_video"] = lambda name: (name or "").rsplit(".", 1)[-1].lower() in ALLOWED_VIDEO_EXT
-    app.jinja_env.globals.update(unread_count=lambda: _unread_count(), user_likes=lambda: _user_likes(),
+    app.jinja_env.globals.update(unread_count=lambda: _unread_count(), user_likes=lambda: _user_likes(), user_saved=lambda: _user_saved(),
                                  user_following=lambda: _user_following(), chat_unread=lambda: _chat_unread())
 
     def _chat_unread():
@@ -167,6 +168,15 @@ def register_template_helpers(app):
             from db import get_db
             g.likes = {r[0] for r in get_db().execute("SELECT project_id FROM likes WHERE user_id = ?", (user["id"],))}
         return g.likes
+
+    def _user_saved():
+        user = current_user()
+        if not user:
+            return set()
+        if "saved" not in g:
+            from db import get_db
+            g.saved = {r[0] for r in get_db().execute("SELECT project_id FROM saved_posts WHERE user_id = ?", (user["id"],))}
+        return g.saved
 
     def _admin_counts():
         user = current_user()

@@ -609,6 +609,27 @@ def comment(project_id):
     return redirect(url_for("projects.detail", project_id=project_id) + f"#c{cur.lastrowid}")
 
 
+@bp.route("/projetos/<int:project_id>/guardar", methods=["POST"])
+@login_required
+def toggle_save(project_id):
+    """Guardar uma publicação para ver mais tarde (só tu vês o que guardaste)."""
+    verify_csrf()
+    user = current_user()
+    project = _load(project_id)
+    if not can_view_project(user, project):
+        abort(404)
+    db = get_db()
+    on = db.execute("SELECT 1 FROM saved_posts WHERE user_id = ? AND project_id = ?", (user["id"], project_id)).fetchone()
+    if on:
+        db.execute("DELETE FROM saved_posts WHERE user_id = ? AND project_id = ?", (user["id"], project_id))
+    else:
+        db.execute("INSERT OR IGNORE INTO saved_posts (user_id, project_id) VALUES (?, ?)", (user["id"], project_id))
+    db.commit()
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(saved=not on)
+    return redirect(safe_back(request.form.get("next"), url_for("projects.detail", project_id=project_id)))
+
+
 @bp.route("/projetos/<int:project_id>/ecra")
 def reel(project_id):
     """Uma publicação em ecrã inteiro (como no Instagram): foto ou vídeo a ocupar o ecrã, gostos, comentários e partilha."""

@@ -154,6 +154,13 @@ CREATE TABLE IF NOT EXISTS votes (
     PRIMARY KEY (user_id, category)
 );
 
+CREATE TABLE IF NOT EXISTS saved_posts (
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    project_id  INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, project_id)
+);
+
 CREATE TABLE IF NOT EXISTS settings (
     key     TEXT PRIMARY KEY,
     value   TEXT

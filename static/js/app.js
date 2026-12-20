@@ -572,6 +572,36 @@
         });
     });
   });
+  // Guardar publicações (fica em Perfil › Guardados)
+  bindAll("form[data-save]", function (form) {
+    form.addEventListener("submit", function (e) {
+      if (!window.fetch) return;
+      e.preventDefault();
+      var btn = form.querySelector(".post-save"), label = btn.querySelector(".post-n");
+      var id = form.action.match(/projetos\/(\d+)\//)[1];
+      var set = function (on) {
+        document.querySelectorAll('form[data-save][action*="/projetos/' + id + '/"] .post-save').forEach(function (b) {
+          b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on));
+          b.setAttribute("aria-label", T(on ? "Remover dos guardados" : "Guardar"));
+          var l = b.querySelector(".post-n"); if (l) l.textContent = T(on ? "Guardado" : "Guardar");
+        });
+      };
+      var was = btn.classList.contains("is-on");
+      set(!was);
+      if (!was) { btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
+      fetch(form.action, { method: "POST", body: new FormData(form), credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) {
+          if (r.redirected && r.url.indexOf("/login") !== -1) { window.location.href = r.url; return null; }
+          if (!r.ok) throw new Error(r.status); return r.json();
+        })
+        .then(function (d) {
+          if (!d) return;
+          set(d.saved);
+          toast(T(d.saved ? "Guardado" : "Removido dos guardados"), false, d.saved ? "/painel/?tab=guardados" : null, T("Ver"));
+        })
+        .catch(function () { set(was); toast(T("Não foi possível guardar"), true); });
+    });
+  });
   var copyLink = function (url, title) {
     if (navigator.share && !window.matchMedia("(pointer: fine)").matches) { navigator.share({ title: title || "Expo Jovem", url: url }).catch(function () {}); return; }
     if (navigator.clipboard) {
@@ -1197,10 +1227,29 @@
     var sSyncQ = function () { sClr.hidden = !sq.value; };
     sq.addEventListener("focus", function () { sForm2.classList.add("is-active"); });
     sq.addEventListener("blur", function () { if (!sq.value) sForm2.classList.remove("is-active"); });
-    sq.addEventListener("input", sSyncQ);
-    sClr.addEventListener("click", function () { sq.value = ""; sSyncQ(); sq.focus(); });
+    // ao vivo: a cada letra aparecem as pessoas, áreas, Expos e publicações que começam por ela
+    var srp = document.getElementById("srp"), hm = sForm2.closest(".hm") || document.body;
+    var srT = null, srCtl = null, srLast = "";
+    var srShow = function (on) { srp.hidden = !on; hm.classList.toggle("is-searching", on); };
+    var srRun = function () {
+      var v = sq.value.trim();
+      if (!srp) return;
+      if (!v) { srLast = ""; srShow(false); srp.innerHTML = ""; return; }
+      if (v === srLast) return;
+      srLast = v;
+      if (srCtl && srCtl.abort) srCtl.abort();
+      srCtl = window.AbortController ? new AbortController() : null;
+      srp.classList.add("is-loading"); srShow(true);
+      fetch(srp.getAttribute("data-live-results") + "?q=" + encodeURIComponent(v),
+            { credentials: "same-origin", headers: { "X-Requested-With": "fetch" }, signal: srCtl ? srCtl.signal : undefined })
+        .then(function (r) { return r.text(); })
+        .then(function (html) { if (sq.value.trim() !== v) return; srp.innerHTML = html; srp.classList.remove("is-loading"); })
+        .catch(function () {});
+    };
+    sq.addEventListener("input", function () { sSyncQ(); clearTimeout(srT); srT = setTimeout(srRun, 110); });
+    sClr.addEventListener("click", function () { sq.value = ""; sSyncQ(); srRun(); sq.focus(); });
     sForm2.querySelector("[data-search-cancel]").addEventListener("click", function () {
-      sq.value = ""; sSyncQ(); sq.blur(); sForm2.classList.remove("is-active");
+      sq.value = ""; sSyncQ(); srRun(); sq.blur(); sForm2.classList.remove("is-active");
     });
     sForm2.addEventListener("submit", function (e) { if (!sq.value.trim()) e.preventDefault(); });
   }
@@ -1390,9 +1439,9 @@
     var btn = el.__moreBtn;
     if (btn) btn.hidden = !over;
   };
-  bindAll("[data-more]", function (el) {
-    var style = el.getAttribute("data-more-style") || "fim";
-    el.style.setProperty("--more-lines", el.getAttribute("data-more") || "3");
+  bindAll("[data-clamp]", function (el) {
+    var style = el.getAttribute("data-clamp-style") || "fim";
+    el.style.setProperty("--more-lines", el.getAttribute("data-clamp") || "3");
     el.classList.add("more", "more-" + style);
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "more-btn"; btn.hidden = true;
     btn.setAttribute("aria-expanded", "false");
@@ -1413,9 +1462,9 @@
     moreCheck(el);
     requestAnimationFrame(function () { moreCheck(el); });
   });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll("[data-more]").forEach(moreCheck); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll("[data-clamp]").forEach(moreCheck); });
   var moreT = null;
-  window.addEventListener("resize", function () { clearTimeout(moreT); moreT = setTimeout(function () { document.querySelectorAll("[data-more]").forEach(moreCheck); }, 150); });
+  window.addEventListener("resize", function () { clearTimeout(moreT); moreT = setTimeout(function () { document.querySelectorAll("[data-clamp]").forEach(moreCheck); }, 150); });
 
   // ---------------------------------------------------------------- Publicação em ecrã inteiro (como no Instagram)
   // Tocar num quadrado do perfil ou num vídeo do Início abre a publicação por cima de tudo: a foto ou o vídeo ocupa o
@@ -1515,7 +1564,7 @@
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
         .then(function (html) {
           item.innerHTML = html; setup(item);
-          item.querySelectorAll("[data-more]").forEach(moreCheck);
+          item.querySelectorAll("[data-clamp]").forEach(moreCheck);
           if (active === item) activate(item, true);
         })
         .catch(function () { item.innerHTML = '<div class="pvw-gone">' + T("Esta publicação já não está disponível.") + "</div>"; });

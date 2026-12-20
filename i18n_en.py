@@ -3,6 +3,9 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    "Guardados": "Saved", "Guardar": "Save", "Guardado": "Saved", "Só tu vês o que guardaste.": "Only you can see what you've saved.",
+    "Ainda não guardaste nada": "You haven't saved anything yet", "Pessoas": "People", "Publicações": "Posts",
+    "Profissionais por área e província": "Professionals by field and province", "Experimenta outra letra ou outro nome.": "Try another letter or name.",
     "O teu talento merece ser visto": "Your talent deserves to be seen",
     "Ideias, projectos e oportunidades para os jovens de Angola, num só lugar.": "Ideas, projects and opportunities for Angola's youth, all in one place.",
     "Ver a foto de perfil de": "View the profile photo of",
@@ -662,6 +665,8 @@ CATALOG = {
 PATTERNS = [
     (r"(Bom dia|Boa tarde|Boa noite), (.+)", "{g}, {1}"),
     (r"Olá, (.+)!", "Hi, {0}!"),
+    (r"Ver todos os resultados de «(.+)»", "See all results for «{0}»"),
+    (r"Nada começa por «(.+)»", "Nothing starts with «{0}»"),
     (r"🎤 Mensagem de voz \((\d+:\d\d)\)", "🎤 Voice message ({0})"),
     (r"Email confirmado, (.+)", "Email confirmed, {0}"),
     (r"Mensagem para (.+)", "Message to {0}"),
@@ -743,6 +748,7 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "Guardado": "Saved", "Guardar": "Save", "Removido dos guardados": "Removed from saved", "Remover dos guardados": "Remove from saved", "Ver": "View", "Não foi possível guardar": "Couldn't save",
     "mais": "more", "Ver mais": "See more", "Ver menos": "See less",
     "Publicação": "Post", "Fechar": "Close", "Esta publicação já não está disponível.": "This post is no longer available.",
     "Usar": "Use",

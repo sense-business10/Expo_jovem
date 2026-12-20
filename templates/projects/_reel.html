@@ -1,5 +1,5 @@
 {# Uma publicação em ecrã inteiro (abre por cima da página, como no Instagram) #}
-{% from "partials/macros.html" import expo_icon with context %}
+{% from "partials/macros.html" import expo_icon, save_btn with context %}
 {% from "social/_follow.html" import follow_btn with context %}
 {%- set me = current_user -%}
 {%- set liked = p.id in user_likes() -%}
@@ -47,6 +47,7 @@
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3L10 14.5M21.5 3l-7 18-3.5-7.5L3.5 10z"/></svg>
       <span class="post-n">{{ 'Partilhar' }}</span>
     </button>
+    {{ save_btn(p, 'rv-btn') }}
     {% endif %}
     {% if has_video %}
     <button type="button" class="rv-btn rv-snd" data-rv-sound aria-label="Desligar o som" aria-pressed="true">
@@ -61,7 +62,7 @@
       <a class="rv-author" href="{{ person }}">{{ avatar_html(p.author_name, p.author_avatar) }}<b translate="no">{{ p.author_name }}</b></a>
       {% if not (me and (me.id == p.author_id or me.role == 'admin')) %}{{ follow_btn(p.author_id, 'is-sm rv-follow') }}{% endif %}
     </div>
-    <p class="rv-cap" data-more="2" data-more-style="abaixo"><b translate="no">{{ p.title }}</b> <span translate="no">{{ p.summary }}</span></p>
+    <p class="rv-cap" data-clamp="2" data-clamp-style="abaixo"><b translate="no">{{ p.title }}</b> <span translate="no">{{ p.summary }}</span></p>
     <a class="rv-open" href="{{ url }}">{{ expo_icon(p.category, 14, 2.2) }}Ver publicação</a>
   </div>
 </section>
