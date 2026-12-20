@@ -177,3 +177,6 @@ html[data-theme="escuro"] .wp-due { background: rgba(20, 14, 20, .85); color: #f
 html[data-theme="escuro"] a.sug, html[data-theme="escuro"] .sug, html[data-theme="escuro"] a.wp, html[data-theme="escuro"] .wp { color: var(--ink); }
 html[data-theme="escuro"] .sug-t { color: #fff; opacity: .62; }
 html[data-theme="escuro"] .sug-art.has-img { background: #2a2028; box-shadow: none; }
+html[data-theme="escuro"] .flashes.toasts.is-dev .flash-dev { background: #262027; color: var(--ink); border-color: var(--line); }
+html[data-theme="escuro"] .vf-form input[type=email], html[data-theme="escuro"] .vf-form .fx-pw input { background: #1f1d1e; border-color: #3e343b; color: var(--ink); }
+html[data-theme="escuro"] .sent-ico.is-ok { background: #183526; color: #6fd3a0; }

@@ -64,8 +64,8 @@
   {% if messages %}
   {% set dev = messages|selectattr(0, 'equalto', 'dev')|list %}
   {% set quick = messages|rejectattr(0, 'equalto', 'dev')|list %}
-  {% if dev %}<div class="flashes {{ extra_class }}" role="status">
-    {% for cat, msg in dev %}<div class="flash flash-dev"><span>{{ msg }}</span></div>{% endfor %}
+  {% if dev %}<div class="flashes toasts is-dev" role="status">
+    {% for cat, msg in dev %}<div class="flash flash-dev"><span>{{ msg }}</span><button type="button" class="close" aria-label="Fechar">×</button></div>{% endfor %}
   </div>{% endif %}
   {% if quick %}<div class="flashes toasts" role="status" aria-live="polite">
     {% for cat, msg in quick %}<div class="flash flash-{{ cat }}"><span>{{ msg }}</span></div>{% endfor %}

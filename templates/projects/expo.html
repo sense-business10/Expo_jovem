@@ -10,7 +10,7 @@
 {% set u = current_user %}
 <div class="xe">
   <header class="xe-head x-{{ slug }}">
-    <span class="xg-ico">{{ expo_icon(slug, 24, 1.9) }}</span>
+    <span class="xe-img"><img src="{{ url_for('static', filename='img/areas/' ~ slug ~ '.webp') }}" alt="" width="64" height="54" decoding="async"></span>
     <div>
       <h1>{{ expo.short }}</h1>
       <p>{{ total }} {{ 'publicação' if total == 1 else 'publicações' }} · {{ expo.desc }}</p>

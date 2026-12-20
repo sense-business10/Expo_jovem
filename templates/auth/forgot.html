@@ -1,16 +1,21 @@
 {% extends "auth/_layout.html" %}
-{% from "partials/macros.html" import csrf, icon %}
+{% from "partials/macros.html" import csrf %}
 {% block title %}Recuperar palavra-passe — Expo Jovem{% endblock %}
+{% block shell_class %}reg sent{% endblock %}
+{% block art %}{% endblock %}
 {% block auth %}
-<div class="sheet-head">
-  <h1>Recuperar acesso</h1>
-  <p>Escreve o email da tua conta. Enviamos um link válido durante 30 minutos.</p>
+<div class="sent-body vf">
+  <a class="vf-back" href="{{ url_for('auth.login') }}" aria-label="Voltar a entrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <span class="sent-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg></span>
+  <h1>Esqueceste a palavra-passe?</h1>
+  <p class="reg-lead">Escreve o email da tua conta. Enviamos-te um código de 6 dígitos para criares uma nova.</p>
+  <form method="post" class="vf-form" novalidate>
+    {{ csrf() }}
+    <label class="lx" for="email">Email</label>
+    <input type="email" id="email" name="email" value="{{ email }}" placeholder="nome@exemplo.ao" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required autofocus{{ finv('email', errors) }}>
+    {{ ferr('email', errors) }}
+    <button class="reg-btn" type="submit">Enviar código</button>
+  </form>
+  <p class="reg-note">Lembraste-te? <a href="{{ url_for('auth.login') }}">Voltar a entrar</a></p>
 </div>
-<form method="post" class="auth-form">
-  {{ csrf() }}
-  <label class="sr-only" for="email">Email</label>
-  <div class="input-icon">{{ icon('mail') }}<input type="email" id="email" name="email" placeholder="Escreve o teu email" required autofocus></div>
-  <button class="btn btn-primary btn-lg btn-block" type="submit">Enviar link</button>
-</form>
-<p class="auth-foot"><a href="{{ url_for('auth.login') }}">← Voltar a entrar</a></p>
 {% endblock %}

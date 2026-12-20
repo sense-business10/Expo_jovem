@@ -554,24 +554,106 @@ def logout():
 
 @bp.route("/recuperar", methods=["GET", "POST"])
 def forgot_password():
+    """Esqueci-me da palavra-passe: enviamos um código de 6 dígitos (como no registo) e um link, válidos 30 minutos."""
     if request.method == "POST":
         verify_csrf()
         email = clean(request.form.get("email"), 190).lower()
-        db = get_db()
-        user = db.execute("SELECT id FROM users WHERE email = ? AND status NOT IN ('eliminada','suspensa')",
-                          (email,)).fetchone()
+        if not valid_email(email):
+            return render_template("auth/forgot.html", errors={"email": "Escreve um email válido, por exemplo nome@exemplo.ao."},
+                                   email=email), 400
+        user = get_db().execute("SELECT id FROM users WHERE email = ? AND status NOT IN ('eliminada','suspensa')",
+                                (email,)).fetchone()
         if user:
-            token = secrets.token_urlsafe(32)
-            expires = (datetime.utcnow() + timedelta(minutes=30)).isoformat(timespec="seconds")
-            db.execute("UPDATE users SET reset_token = ?, reset_expires = ? WHERE id = ?", (token, expires, user["id"]))
-            db.commit()
-            log_action(user["id"], "PASSWORD_RESET_REQUESTED", "")
-            send_email(email, "Recuperar palavra-passe — Expo Jovem", _link("auth.reset_password", token=token),
-                       intro="Pediste para criar uma nova palavra-passe. O link é válido durante 30 minutos.",
-                       button="Criar nova palavra-passe")
-        flash("Se o email existir, enviámos instruções para recuperar a palavra-passe.", "info")
-        return redirect(url_for("auth.login"))
-    return render_template("auth/forgot.html")
+            _send_reset_code(user["id"])
+        session["reset_email"] = email
+        session.pop("reset_ok", None)
+        return redirect(url_for("auth.reset_code"))   # o mesmo ecrã exista ou não a conta (não revelar emails)
+    return render_template("auth/forgot.html", errors={}, email="")
+
+
+def _send_reset_code(user_id):
+    """Gera um código novo para mudar a palavra-passe e envia-o só por email.
+    Nunca aparece no ecrã: quem pede pode não ser o dono da conta."""
+    db = get_db()
+    user = db.execute("SELECT id, email FROM users WHERE id = ?", (user_id,)).fetchone()
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    token = secrets.token_urlsafe(32)
+    expires = (datetime.utcnow() + timedelta(minutes=CODE_MINUTES)).isoformat(timespec="seconds")
+    db.execute("""UPDATE users SET reset_token = ?, reset_expires = ?, reset_code_hash = ?, reset_attempts = 0,
+                  reset_sent_at = ? WHERE id = ?""",
+               (token, expires, _code_hash(user_id, "r" + code), _now(), user_id))
+    db.commit()
+    log_action(user_id, "PASSWORD_RESET_REQUESTED", "")
+    send_email(user["email"], f"{code} é o teu código para mudar a palavra-passe", _link("auth.reset_password", token=token),
+               intro="Pediste para criar uma nova palavra-passe. Escreve este código na app. "
+                     "Se não foste tu, ignora este email: a tua palavra-passe continua igual.",
+               button="Criar nova palavra-passe", code=code, heading="Recuperar a palavra-passe",
+               show_link=bool(current_app.debug or current_app.testing))
+
+
+def _reset_wait(user):
+    if not user or not user["reset_sent_at"]:
+        return 0
+    return max(0, RESEND_SECONDS - int((datetime.utcnow() - datetime.fromisoformat(user["reset_sent_at"])).total_seconds()))
+
+
+def _set_new_password(user, password):
+    db = get_db()
+    # session_version + 1 termina todas as sessões abertas (2.5)
+    db.execute("""UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL, reset_code_hash = NULL,
+                  reset_attempts = 0, session_version = session_version + 1 WHERE id = ?""",
+               (generate_password_hash(password), user["id"]))
+    db.commit()
+    clear_attempts(user["email"])
+    log_action(user["id"], "PASSWORD_RESET", "")
+
+
+@bp.route("/recuperar/codigo", methods=["GET", "POST"])
+def reset_code():
+    email = session.get("reset_email")
+    if not email:
+        return redirect(url_for("auth.forgot_password"))
+    db = get_db()
+    user = db.execute("SELECT * FROM users WHERE email = ? AND status NOT IN ('eliminada','suspensa')", (email,)).fetchone()
+    errors, stage = {}, ("password" if session.get("reset_ok") and user and session["reset_ok"] == user["id"] else "code")
+    notice = request.args.get("aviso", "")
+    if request.method == "POST":
+        verify_csrf()
+        action = request.form.get("action", "confirm")
+        if action == "resend":
+            if user and _reset_wait(user) == 0:
+                _send_reset_code(user["id"])
+            return redirect(url_for("auth.reset_code", aviso="reenviado"))
+        if action == "password" and stage == "password":
+            problems = password_problems(request.form.get("password", ""), None)
+            if problems:
+                errors["password"] = problems[0]
+            else:
+                _set_new_password(user, request.form["password"])
+                session.pop("reset_ok", None); session.pop("reset_email", None)
+                flash("Palavra-passe alterada. Já podes entrar com a nova.", "success")
+                return redirect(url_for("auth.login"))
+        elif action == "confirm":
+            code = re.sub(r"\D", "", request.form.get("code", ""))
+            if len(code) != 6:
+                errors["code"] = "Escreve os 6 dígitos do código."
+            elif user and user["reset_attempts"] >= MAX_CODE_ATTEMPTS:
+                errors["code"] = "Erraste o código demasiadas vezes. Pede um código novo."
+            elif user and (user["reset_expires"] or "") < _now():
+                errors["code"] = "Este código expirou. Pede um código novo."
+            elif user and user["reset_code_hash"] and hmac.compare_digest(user["reset_code_hash"], _code_hash(user["id"], "r" + code)):
+                session["reset_ok"] = user["id"]
+                db.execute("UPDATE users SET reset_code_hash = NULL WHERE id = ?", (user["id"],))
+                db.commit()
+                stage = "password"
+            else:
+                if user:
+                    db.execute("UPDATE users SET reset_attempts = reset_attempts + 1 WHERE id = ?", (user["id"],))
+                    db.commit()
+                errors["code"] = "Código incorreto. Confirma o código no email."
+            user = db.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone() if user else None
+    return render_template("auth/reset_code.html", email=email, errors=errors, stage=stage, notice=notice,
+                           wait=_reset_wait(user) if user else 0), (400 if errors else 200)
 
 
 @bp.route("/recuperar/<token>", methods=["GET", "POST"])
@@ -589,15 +671,7 @@ def reset_password(token):
             for prob in problems:
                 errs.setdefault("password2" if "coincidem" in prob else "password", prob)
             return render_template("auth/reset.html", errors=errs), 400
-        # session_version + 1 termina todas as sessões abertas (2.5)
-        db.execute(
-            """UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL,
-               session_version = session_version + 1 WHERE id = ?""",
-            (generate_password_hash(request.form["password"]), user["id"]),
-        )
-        db.commit()
-        clear_attempts(user["email"])
-        log_action(user["id"], "PASSWORD_RESET", "")
+        _set_new_password(user, request.form["password"])
         flash("Palavra-passe alterada. Inicia sessão com a nova palavra-passe.", "success")
         return redirect(url_for("auth.login"))
     return render_template("auth/reset.html")
