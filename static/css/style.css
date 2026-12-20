@@ -3858,3 +3858,13 @@ a.mention:active { background: rgba(168, 66, 123, .16); }
   .auth-shell.login .login-social a { height: 42px; }
   .auth-shell.login .login-foot { margin-top: 10px; }
 }
+
+/* ===== Login no telemóvel: ecrã fixo =====
+   A página inteira fica presa ao ecrã: não se pode puxar para cima nem para baixo, por isso nunca aparece
+   espaço em branco por baixo da folha. Se o ecrã for mesmo muito baixo, só o conteúdo desliza por dentro. */
+@media (max-width: 560px) {
+  html:has(body.login-page) { height: 100%; overflow: hidden; }
+  body.login-page { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body.login-page .auth-stage { position: absolute; inset: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; }
+  body.login-page .auth-shell { min-height: 100%; }
+}
