@@ -31,6 +31,15 @@ def init_db():
     db.commit()
 
 
+def _fill_image_sizes(db):
+    """Fotos publicadas antes de se guardar o tamanho: lê-o do ficheiro (0 = não deu para ler; não se tenta outra vez)."""
+    from imagesize import image_size
+    folder = Path(current_app.config["UPLOAD_FOLDER"])
+    for r in db.execute("SELECT id, stored_name FROM project_images WHERE width IS NULL AND kind = 'image'").fetchall():
+        size = image_size(folder / Path(r["stored_name"]).name) or (0, 0)
+        db.execute("UPDATE project_images SET width = ?, height = ? WHERE id = ?", (size[0], size[1], r["id"]))
+
+
 def _fill_areas(db):
     """Uma só vez: contas criadas antes de existir a área ficam com o curso ou profissão que escreveram no registo
     («Área de interesse») ou na apresentação. Não mexe em quem já tem área; cada pessoa pode mudar no perfil."""
@@ -60,6 +69,12 @@ def _migrate(db):
                      ("in_directory", "INTEGER NOT NULL DEFAULT 1"), ("profile_done", "INTEGER NOT NULL DEFAULT 1")):
         if ucols and col not in ucols:
             db.execute(f"ALTER TABLE users ADD COLUMN {col} {ddl}")  # registo simples e pesquisa de profissionais
+    icols = {r[1] for r in db.execute("PRAGMA table_info(project_images)").fetchall()}
+    if icols and "width" not in icols:
+        db.execute("ALTER TABLE project_images ADD COLUMN width INTEGER")
+        db.execute("ALTER TABLE project_images ADD COLUMN height INTEGER")
+    if icols:
+        _fill_image_sizes(db)
     if ucols:
         db.execute("CREATE INDEX IF NOT EXISTS idx_users_directory ON users(province, area)")
         _fill_areas(db)

@@ -4290,3 +4290,56 @@ html.avz-lock, html.avz-lock body { overflow: hidden; }
   .auth-shell.login .sheet-head h1 { margin-bottom: 8px; }
   .auth-shell.login .sheet-head p { font-size: .9rem; }
 }
+
+/* ===================================================== v57 criar conta no telemóvel: ecrã fixo, tudo à medida */
+.ap-opt.is-cut { display: none; }
+.ap-own { order: -1; }
+.ap-list { position: relative; }
+@media (max-width: 560px) {
+  html:has(body.reg-page) { height: 100%; overflow: hidden; }
+  body.reg-page { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body.reg-page .auth-stage { position: absolute; inset: 0; min-height: 0; overflow: hidden; }
+  body.reg-page .auth-shell, body.reg-page .auth-shell.reg { height: 100%; min-height: 0; }
+  body.reg-page .auth-shell.reg .auth-sheet { height: 100%; min-height: 0; overflow: hidden; }
+  body.reg-page form.reg { min-height: 0; }
+  body.reg-page .reg-top { flex: none; }
+  body.reg-page .reg-step:not([hidden]) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.reg-page .reg-step .reg-fields { display: flex; flex-direction: column; gap: 14px; }
+  body.reg-page .reg-step[data-step="3"] .reg-fields { flex: 1 1 auto; min-height: 0; }
+  body.reg-page .ap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+  body.reg-page .ap-list { flex: 1 1 auto; min-height: 0; overflow: hidden; align-content: flex-start; }
+  body.reg-page .reg-legal { flex: none; margin-top: 0; }
+  body.reg-page .reg-cta { flex: none; margin-top: 0; padding-top: 14px; position: static; background: none; }
+  body.reg-page .reg-foot { margin-top: 10px; }
+}
+@media (max-width: 560px) and (max-height: 760px) {
+  body.reg-page .reg-top { margin-bottom: 14px; }
+  body.reg-page .reg-step h1 { font-size: 1.42rem; }
+  body.reg-page .reg-lead { margin-bottom: 14px; font-size: .92rem; }
+  body.reg-page .reg-btn { height: 52px; }
+  body.reg-page .ap-opt { min-height: 36px; padding: 0 12px; font-size: .86rem; }
+  body.reg-page .reg-org { margin-top: 16px; padding: 12px; }
+}
+@media (max-width: 560px) {
+  body.reg-page .ap { overflow: hidden; }
+}
+/* teclado aberto (pouca altura): fica só o essencial — título, campo, sugestões e o botão */
+@media (max-width: 560px) and (max-height: 560px) {
+  body.reg-page .reg-top { margin-bottom: 8px; }
+  body.reg-page .reg-step h1 { font-size: 1.2rem; margin-bottom: 8px; }
+  body.reg-page .reg-lead, body.reg-page .reg-step .fx-help, body.reg-page .reg-legal, body.reg-page .reg-foot,
+  body.reg-page .ap-cap, body.reg-page .reg-step .fx > label, body.reg-page .reg-org, body.reg-page .reg-divider, body.reg-page .reg-social { display: none; }
+  body.reg-page .reg-cta { padding-top: 8px; }
+  body.reg-page .reg-btn { height: 48px; }
+  body.reg-page .reg-auth-sheet, body.reg-page .auth-shell.reg .auth-sheet { padding-bottom: 10px; }
+}
+
+
+/* ===================================================== v58 fotos inteiras no Início (como no Instagram)
+   A caixa da publicação toma a proporção da 1.ª foto (entre 4:5 em pé e 1,91:1 deitada) e a foto aparece inteira,
+   nunca cortada. Se sobrar espaço (foto muito alta ou muito larga), o fundo é a própria foto, desfocada. */
+.car.ar-80 { --ar: 0.8; } .car.ar-85 { --ar: 0.85; } .car.ar-90 { --ar: 0.9; } .car.ar-95 { --ar: 0.95; } .car.ar-100 { --ar: 1; } .car.ar-105 { --ar: 1.05; } .car.ar-110 { --ar: 1.1; } .car.ar-115 { --ar: 1.15; } .car.ar-120 { --ar: 1.2; } .car.ar-125 { --ar: 1.25; } .car.ar-130 { --ar: 1.3; } .car.ar-135 { --ar: 1.35; } .car.ar-140 { --ar: 1.4; } .car.ar-145 { --ar: 1.45; } .car.ar-150 { --ar: 1.5; } .car.ar-155 { --ar: 1.55; } .car.ar-160 { --ar: 1.6; } .car.ar-165 { --ar: 1.65; } .car.ar-170 { --ar: 1.7; } .car.ar-175 { --ar: 1.75; } .car.ar-180 { --ar: 1.8; } .car.ar-185 { --ar: 1.85; } .car.ar-190 { --ar: 1.9; } .car.ar-191 { --ar: 1.91; }
+.car-slide { aspect-ratio: var(--ar, 1); overflow: hidden; }
+.car-slide .car-img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; display: block; }
+.car-slide .car-bg { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(22px) saturate(1.15) brightness(.82); transform: scale(1.05); z-index: 0; pointer-events: none; }
+.car-slide.is-video video { object-fit: contain; }

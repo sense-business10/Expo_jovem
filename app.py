@@ -255,6 +255,17 @@ def register_template_helpers(app):
         return 1 <= len(base) <= 3
 
     app.jinja_env.filters["dir_photo"] = lambda name: url_for("directory.photo", name=name)
+    def ratio_class(dims):
+        """Classe com a proporção da 1.ª foto (entre 4:5 em pé e 1,91:1 deitada, como no Instagram)."""
+        try:
+            w, h = (int(x) for x in str(dims or "").split("x"))
+        except ValueError:
+            return ""
+        if not w or not h:
+            return ""
+        r = min(1.91, max(0.8, w / h))
+        return "ar-" + str(int(round(r * 20) * 5)) if r < 1.91 else "ar-191"
+    app.jinja_env.filters["ratio_class"] = ratio_class
     app.jinja_env.filters["clock"] = lambda secs: f"{max(0, int(secs or 0)) // 60}:{max(0, int(secs or 0)) % 60:02d}"
     app.jinja_env.filters["first_word"] = lambda s: (s or "").split()[0] if (s or "").split() else ""
 

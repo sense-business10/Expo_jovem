@@ -10,6 +10,7 @@ from flask import (Blueprint, abort, current_app, flash, jsonify, redirect, rend
 from constants import (CATEGORIES, EXPOS, ROLE_LABELS, LOOKING_FOR, MAX_IMAGES, OPPORTUNITY, PHASES, PROVINCES,
                        POST_REPORT_REASONS, ALLOWED_VIDEO_EXT, MAX_VIDEOS)
 from db import get_db, get_setting
+from imagesize import image_size
 from models import approved_institutions, get_project, project_cards, project_images, project_members
 from security import (can_edit_project, can_view_details, can_view_project, current_user, delete_upload,
                       is_member, log_action, role_required, login_required, safe_back, save_upload, send_email, verify_csrf, field_errors_later)
@@ -243,8 +244,10 @@ def _handle_files(project_id, existing_images):
             continue
         try:
             original, stored = save_upload(f, "video" if is_video else "image")
-            db.execute("INSERT INTO project_images (project_id, stored_name, original_name, position, kind) VALUES (?, ?, ?, ?, ?)",
-                       (project_id, stored, original, pos, "video" if is_video else "image"))
+            size = None if is_video else image_size(Path(current_app.config["UPLOAD_FOLDER"]) / stored)
+            db.execute("INSERT INTO project_images (project_id, stored_name, original_name, position, kind, width, height) "
+                       "VALUES (?, ?, ?, ?, ?, ?, ?)", (project_id, stored, original, pos, "video" if is_video else "image",
+                                                       size[0] if size else None, size[1] if size else None))
             pos += 1
             videos += is_video
         except ValueError as e:

@@ -1522,6 +1522,9 @@ html[data-theme="escuro"] .more-fim > .more-btn { background: linear-gradient(90
 html[data-theme="escuro"] .more-bloco + .more-btn { color: var(--brand); }
 html[data-theme="escuro"] .more-bloco + .more-btn b { color: inherit; }
 html[data-theme="escuro"] .ps-av-btn { background: none; }
+@media (max-width: 560px) {
+  html[data-theme="escuro"] body.reg-page .reg-cta { background: none; }
+}
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }

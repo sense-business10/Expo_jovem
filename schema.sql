@@ -110,7 +110,9 @@ CREATE TABLE IF NOT EXISTS project_images (
     stored_name     TEXT NOT NULL,
     original_name   TEXT NOT NULL,
     position        INTEGER NOT NULL DEFAULT 0,
-    kind            TEXT NOT NULL DEFAULT 'image'   -- image | video
+    kind            TEXT NOT NULL DEFAULT 'image',  -- image | video
+    width           INTEGER,                         -- tamanho real (para mostrar a foto inteira no Início)
+    height          INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS contact_requests (

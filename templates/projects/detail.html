@@ -32,7 +32,7 @@
 
     {# Fotos como foram publicadas: desliza para ver as outras, toca para ver em grande #}
     {% if images %}
-    {{ media_carousel(images|map(attribute='stored_name')|list, p.title) }}
+    {{ media_carousel(images|map(attribute='stored_name')|list, p.title, (images[0].width or 0) ~ 'x' ~ (images[0].height or 0)) }}
     {% elif video_id %}
     <div class="video pd-video"><iframe src="https://www.youtube-nocookie.com/embed/{{ video_id }}" title="Vídeo da publicação" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
     {% else %}

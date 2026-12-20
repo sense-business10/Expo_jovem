@@ -210,9 +210,10 @@
 {%- endmacro %}
 
 {# Fotos e vídeos de uma publicação: deslizam para o lado, com pontinhos (no máximo 5, como no Instagram) #}
-{% macro media_carousel(names, title='') -%}
+{% macro media_carousel(names, title='', dims='') -%}
 {%- set all = names|map('media_url')|join('|') -%}
-<div class="car" data-car>
+{%- set rc = dims|ratio_class -%}
+<div class="car{{ ' ' ~ rc if rc }}" data-car{% if not rc %} data-car-fit{% endif %}>
   <div class="car-track">
     {% for name in names %}
     {% if name|is_video %}
@@ -229,7 +230,8 @@
     </div>
     {% else %}
     <button type="button" class="car-slide" data-lightbox="{{ all }}" data-index="{{ loop.index0 }}" aria-label="Ver foto {{ loop.index }} de {{ names|length }}{{ ' de «' ~ title ~ '»' if title }}">
-      <img src="{{ name|media_url }}" alt=""{% if not loop.first %} loading="lazy"{% endif %}></button>
+      <img class="car-bg" src="{{ name|media_url }}" alt="" aria-hidden="true"{% if not loop.first %} loading="lazy"{% endif %}>
+      <img class="car-img" src="{{ name|media_url }}" alt=""{% if not loop.first %} loading="lazy"{% endif %}></button>
     {% endif %}
     {% endfor %}
   </div>
@@ -280,7 +282,7 @@
 <article class="post x-{{ p.category }}" id="p{{ p.id }}">
   {{ post_head(p) }}
   {% if p.cover %}
-  {{ media_carousel((p.gallery or p.cover).split(','), p.title) }}
+  {{ media_carousel((p.gallery or p.cover).split(','), p.title, p.cover_dims) }}
   {% else %}
   <a class="post-media" href="{{ url }}" aria-label="Abrir «{{ p.title }}»">
     <span class="post-art">

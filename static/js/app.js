@@ -759,7 +759,21 @@
       if (custom) own.textContent = T("Usar") + " «" + inp.value.trim() + "»";
       none.hidden = !(q && !shown && !custom);
       clear.hidden = !inp.value;
+      fit();
     };
+    // ecrã fixo (registo): mostra só as opções que cabem inteiras, sem precisar de deslizar
+    var list = box.querySelector(".ap-list");
+    var fit = function () {
+      opts.forEach(function (b) { b.classList.remove("is-cut"); });
+      if (list.scrollHeight <= list.clientHeight + 1) return;
+      var limit = list.clientHeight;
+      opts.forEach(function (b) { if (!b.hidden && b.offsetTop + b.offsetHeight > limit + 1) b.classList.add("is-cut"); });
+    };
+    var refit = function () { requestAnimationFrame(fit); };
+    window.addEventListener("resize", refit);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", refit);
+    var stepEl = box.closest(".reg-step");
+    if (stepEl && window.MutationObserver) new MutationObserver(refit).observe(stepEl, { attributes: true, attributeFilter: ["hidden"] });
     box.addEventListener("click", function (e) {
       var b = e.target.closest(".ap-opt");
       if (b) {
@@ -1215,6 +1229,18 @@
   }, { threshold: [0, 0.6] }) : null;
   bindAll("[data-car]", function (car) {
     var tr = car.querySelector(".car-track"), dots = car.querySelector(".car-dots");
+    // sem tamanho guardado (vídeo ou foto antiga): a caixa ajusta-se à 1.ª foto ou vídeo assim que carrega
+    if (car.hasAttribute("data-car-fit")) {
+      var first = tr.querySelector(".car-img, video");
+      var apply = function (w, h) { if (w && h) car.style.setProperty("--ar", String(Math.min(1.91, Math.max(0.8, w / h)))); };
+      if (first && first.tagName === "VIDEO") {
+        if (first.readyState >= 1) apply(first.videoWidth, first.videoHeight);
+        else first.addEventListener("loadedmetadata", function () { apply(first.videoWidth, first.videoHeight); }, { once: true });
+      } else if (first) {
+        if (first.complete && first.naturalWidth) apply(first.naturalWidth, first.naturalHeight);
+        else first.addEventListener("load", function () { apply(first.naturalWidth, first.naturalHeight); }, { once: true });
+      }
+    }
     var n = tr.children.length, cur = 0;
     if (dots) paintDots(dots, n, 0);
     tr.addEventListener("scroll", function () {

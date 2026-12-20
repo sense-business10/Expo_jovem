@@ -3,6 +3,7 @@
 {% from "auth/_area_pick.html" import area_pick with context %}
 {% block title %}Criar conta — Expo Jovem{% endblock %}
 {% block shell_class %}reg{% endblock %}
+{% block body_class %}auth-page reg-page{% endblock %}
 {% block art %}{% endblock %}
 {% block auth %}
 <form method="post" class="reg reg-simple" id="reg-form" novalidate data-start="{{ start or 1 }}">

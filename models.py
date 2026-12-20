@@ -4,6 +4,8 @@ from db import get_db
 CARD_SELECT = """
     SELECT p.*, u.full_name AS author_name, u.avatar AS author_avatar, u.status AS author_status,
            (SELECT stored_name FROM project_images i WHERE i.project_id = p.id ORDER BY position, id LIMIT 1) AS cover,
+           (SELECT COALESCE(width, 0) || 'x' || COALESCE(height, 0) FROM project_images i3 WHERE i3.project_id = p.id
+             ORDER BY position, id LIMIT 1) AS cover_dims,
            (SELECT group_concat(stored_name, ',') FROM (SELECT stored_name FROM project_images i2
              WHERE i2.project_id = p.id ORDER BY position, id)) AS gallery,
            (SELECT COUNT(*) FROM likes l WHERE l.project_id = p.id) AS like_count,
