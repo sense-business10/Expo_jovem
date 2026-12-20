@@ -17,8 +17,8 @@
     </a>
     <nav class="xg" aria-label="Áreas">
       {% for k, e in EXPOS.items() %}{% set n = expo_counts.get(k, 0) %}{% set nw = new_week.get(k, 0) %}
-      <a class="xg-card x-{{ k }}" href="{{ url_for('projects.expo', slug=k) }}">
-        <span class="xg-ico">{{ expo_icon(k, 22, 1.9) }}</span>
+      <a class="xg-card has-img x-{{ k }}" href="{{ url_for('projects.expo', slug=k) }}">
+        <img class="xg-img" src="{{ url_for('static', filename='img/areas/' ~ k ~ '-lg.webp') }}" alt="" width="480" height="360" decoding="async"{% if loop.index > 4 %} loading="lazy"{% endif %}>
         <b class="xg-name">{{ e.short }}</b>
         <span class="xg-n">{{ n }} {{ 'publicação' if n == 1 else 'publicações' }}</span>
         {% if nw %}<span class="xg-new">+{{ nw }}</span>{% endif %}
