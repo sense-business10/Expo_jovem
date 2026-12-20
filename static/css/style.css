@@ -4442,3 +4442,8 @@ html.avz-lock, html.avz-lock body { overflow: hidden; }
 .sug-t { font-size: .66rem; font-weight: 600; color: var(--ink); opacity: .58; letter-spacing: 0; }
 .sug:hover .sug-t { opacity: .85; }
 .hm-sug + .hm-search { margin-top: 12px; }
+/* mini cartões com fotografia de cada área */
+.sug-art.has-img { position: relative; overflow: hidden; background: #ddd5db; box-shadow: 0 2px 6px -3px rgba(31, 20, 32, .35); }
+.sug-art.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.sug-art.has-img::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); pointer-events: none; }
+.sug:hover .sug-art.has-img img { transform: scale(1.08); }

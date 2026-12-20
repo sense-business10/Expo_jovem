@@ -28,7 +28,7 @@
           <h2 id="sug-h" class="sr-only">Explora por área</h2>
           <div class="sug-row" data-hscroll>
             {% for k, e in EXPOS.items() %}
-            <a class="sug x-{{ k }}" href="{{ url_for('projects.expo', slug=k) }}"><span class="sug-art">{{ expo_art(k, 34) }}</span><span class="sug-t">{{ e.short }}</span></a>
+            <a class="sug x-{{ k }}" href="{{ url_for('projects.expo', slug=k) }}"><span class="sug-art has-img"><img src="{{ url_for('static', filename='img/areas/' ~ k ~ '.webp') }}" alt="" width="54" height="46" decoding="async"></span><span class="sug-t">{{ e.short }}</span></a>
             {% endfor %}
             <button type="button" class="sug sug-other" data-sug-other><span class="sug-art">{{ expo_art('outra', 34) }}</span><span class="sug-t">Outra</span></button>
           </div>
