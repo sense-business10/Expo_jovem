@@ -29,6 +29,9 @@ def create_app(config_class=Config):
     db.init_app(app)
     import i18n
     i18n.init_app(app)
+    if app.config.get("BEHIND_PROXY"):
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     with app.app_context():
         db.init_db()
         if app.config.get("DEMO_MODE"):
@@ -42,8 +45,9 @@ def create_app(config_class=Config):
     from routes.projects import bp as projects_bp
     from routes.social import bp as social_bp
     from routes.chat import bp as chat_bp
+    from routes.restore import bp as restore_bp
 
-    for bp in (main_bp, auth_bp, projects_bp, dashboard_bp, admin_bp, oauth_bp, social_bp, chat_bp):
+    for bp in (main_bp, auth_bp, projects_bp, dashboard_bp, admin_bp, oauth_bp, social_bp, chat_bp, restore_bp):
         app.register_blueprint(bp)
 
     @app.url_defaults

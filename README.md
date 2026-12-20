@@ -230,6 +230,23 @@ Sem `MAIL_SERVER` no `.env`, os emails (código de confirmação, autorização 
 
 ---
 
+## Pôr online com os dados reais (Railway)
+
+A versão da Vercel é só uma demonstração. Para a app funcionar online **exatamente como no computador** (contas, publicações, mensagens, fotos e vídeos guardados), usa um servidor com disco, como o **Railway**. O projeto já está preparado: `railway.json` (arranque com gunicorn), `requirements.txt` e `.python-version`.
+
+1. No Railway: **New Project → Deploy from GitHub repo → Expo_jovem**.
+2. Junta um **Volume** ao serviço com o caminho `/data`. A app deteta-o sozinha e guarda lá a base de dados e os ficheiros.
+3. Em **Variables**: `SECRET_KEY` (chave longa e aleatória), `SESSION_COOKIE_SECURE=true`, `BASE_URL` (o endereço público do Railway) e, só para o passo 5, `RESTORE_TOKEN` (outra chave longa).
+4. Em **Settings → Networking → Generate Domain**, cria o endereço público.
+5. **Levar os dados do computador:**
+   ```bash
+   flask --app app export-data        # cria expo_jovem_dados.zip (fica fora do Git)
+   ```
+   Abre `https://<o-teu-endereço>/restaurar`, escreve o `RESTORE_TOKEN`, escolhe o `.zip` e carrega em **Restaurar dados**. Os dados que estavam no servidor ficam guardados em `/data/copias/`.
+6. Apaga a variável `RESTORE_TOKEN`: a página `/restaurar` deixa de existir.
+
+Atualizações seguintes: `git push` para o ramo `main`, e o Railway publica sozinho, sem tocar nos dados do volume.
+
 ## Pôr em produção (resumo)
 
 1. No `.env`: `SECRET_KEY` longa e aleatória, `SESSION_COOKIE_SECURE=true`, `DEV_SHOW_EMAIL_LINKS=false`, `BASE_URL` com o domínio real e a configuração de email.

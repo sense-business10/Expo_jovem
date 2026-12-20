@@ -3821,3 +3821,13 @@ a.mention:active { background: rgba(168, 66, 123, .16); }
 .ch-reply-img[hidden] { display: none; }
 .ch-reply button { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--soft); color: var(--ink-2); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .ch-reply.is-in, .msg.is-flash .msg-b { animation: none; } .msg-col.is-back { transition: none; } }
+
+/* Restaurar dados no servidor */
+.restore-page { max-width: 520px; margin: 32px auto; padding: 0 18px; }
+.restore-page h1 { font-size: 1.4rem; margin: 0 0 8px; }
+.restore-form { display: grid; gap: 8px; margin-top: 18px; }
+.restore-form label { font-weight: 700; font-size: .9rem; margin-top: 6px; }
+.restore-form input[type="password"] { height: 46px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 14px; font: inherit; }
+.restore-form .btn { margin-top: 12px; }
+.restore-error { padding: 10px 14px; border-radius: 12px; background: #fde8ee; color: #9b1c3b; font-weight: 600; }
+.restore-note { margin-top: 18px; font-size: .85rem; }

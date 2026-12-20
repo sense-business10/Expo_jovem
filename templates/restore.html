@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Restaurar dados — Expo Jovem{% endblock %}
+{% block content %}
+<section class="restore-page">
+  <h1>Restaurar os dados da Expo Jovem</h1>
+  <p class="muted">Envia a cópia criada no computador com <code>flask --app app export-data</code>.
+    Os dados que estão agora neste servidor são substituídos (ficam guardados numa cópia à parte).</p>
+  {% if error %}<p class="restore-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="restore-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="rt">Chave de restauro</label>
+    <input id="rt" type="password" name="token" autocomplete="off" required>
+    <label for="rb">Ficheiro da cópia (.zip)</label>
+    <input id="rb" type="file" name="backup" accept=".zip,application/zip" required>
+    <button class="btn btn-primary" type="submit">Restaurar dados</button>
+  </form>
+  <p class="muted restore-note">Depois de restaurar, apaga a variável <code>RESTORE_TOKEN</code> no servidor: esta página deixa de existir.</p>
+</section>
+{% endblock %}

@@ -14,9 +14,19 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 
-# Na Vercel só a pasta /tmp aceita escrita (e é apagada de vez em quando): serve para a versão de demonstração.
+# Onde ficam a base de dados e os ficheiros enviados:
+# - DATA_DIR (ou o volume do Railway, que o Railway indica em RAILWAY_VOLUME_MOUNT_PATH): servidor com disco, dados reais
+# - Vercel: só a pasta /tmp aceita escrita e é apagada de vez em quando -> versão de demonstração
+# - no computador: a pasta instance/
 ON_VERCEL = bool(os.getenv("VERCEL"))
-DATA_DIR = Path("/tmp/expo_jovem") if ON_VERCEL else BASE_DIR / "instance"
+ON_RAILWAY = any(k.startswith("RAILWAY_") for k in os.environ)
+_DATA_ENV = os.getenv("DATA_DIR") or os.getenv("RAILWAY_VOLUME_MOUNT_PATH")
+if _DATA_ENV:
+    DATA_DIR = Path(_DATA_ENV)
+elif ON_VERCEL:
+    DATA_DIR = Path("/tmp/expo_jovem")
+else:
+    DATA_DIR = BASE_DIR / "instance"
 
 
 def _bool(name, default=False):
@@ -36,6 +46,10 @@ class Config:
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(DATA_DIR / "uploads"))
     # Demonstração: com a base de dados vazia, cria contas e publicações de exemplo (ligado por omissão na Vercel)
     DEMO_MODE = _bool("DEMO_MODE", ON_VERCEL)
+    # Atrás do proxy HTTPS do Railway/Vercel: confiar em X-Forwarded-Proto/For (endereço e esquema corretos)
+    BEHIND_PROXY = _bool("BEHIND_PROXY", ON_RAILWAY or ON_VERCEL)
+    # Restaurar uma cópia de segurança no servidor (página /restaurar). Só existe enquanto esta chave estiver definida.
+    RESTORE_TOKEN = os.getenv("RESTORE_TOKEN", "")
     MAX_CONTENT_LENGTH = 150 * 1024 * 1024  # pedido inteiro: fotos + 2 vídeos + PDF
     MAX_VIDEO_BYTES = 50 * 1024 * 1024
     MAX_IMAGE_BYTES = 4 * 1024 * 1024  # o telemóvel reduz as fotos antes de enviar; isto é o limite de segurança

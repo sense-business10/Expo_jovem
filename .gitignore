@@ -15,8 +15,9 @@ venv/
 __pycache__/
 *.pyc
 
-# Pacotes de atualização e registos
+# Pacotes de atualização, cópias de segurança (têm dados reais!) e registos
 *.tgz
+*.zip
 *.log
 
 # Sistema

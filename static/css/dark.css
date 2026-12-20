@@ -1414,6 +1414,8 @@ html[data-theme="escuro"] .ch-reply-n { color: #6b9891; }
 html[data-theme="escuro"] .ch-reply.is-me .ch-reply-n { color: var(--brand); }
 html[data-theme="escuro"] .ch-reply-t { color: var(--muted); }
 html[data-theme="escuro"] .ch-reply button { background: var(--soft); color: var(--ink-2); }
+html[data-theme="escuro"] .restore-form input[type="password"] { border: 1.5px solid var(--line); }
+html[data-theme="escuro"] .restore-error { background: #251218; color: #fe939f; }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }

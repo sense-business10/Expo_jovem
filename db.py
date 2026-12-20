@@ -135,6 +135,17 @@ def create_admin_command(email, name, password):
     click.echo(f"Admin {email} criado.")
 
 
+@click.command("export-data")
+@click.option("--out", default="expo_jovem_dados.zip", show_default=True, help="Ficheiro .zip a criar")
+def export_data_command(out):
+    """Cria uma cópia de segurança (.zip) com a base de dados e as fotos/vídeos, para levar para o servidor."""
+    import os
+    n = export_backup(out)
+    size = os.path.getsize(out) / (1024 * 1024)
+    click.echo(f"Cópia criada: {out} ({size:.1f} MB, base de dados + {n} ficheiros).")
+    click.echo("Guarda-a em sítio seguro: tem os dados das contas. Nunca a envies para o GitHub.")
+
+
 @click.command("seed-demo")
 def seed_demo_command():
     """Cria contas e projetos de demonstração (só para desenvolvimento)."""
@@ -240,6 +251,108 @@ def seed_demo():
     return True
 
 
+BACKUP_DB_NAME = "expo_jovem.sqlite"
+
+
+def export_backup(out_path):
+    """Junta a base de dados (cópia consistente) e os ficheiros enviados num só .zip."""
+    import tempfile
+    import zipfile
+    from pathlib import Path
+    db_path = Path(current_app.config["DATABASE"])
+    up_path = Path(current_app.config["UPLOAD_FOLDER"])
+    with tempfile.TemporaryDirectory() as tmp:
+        snap = Path(tmp) / BACKUP_DB_NAME
+        src = sqlite3.connect(str(db_path))
+        dst = sqlite3.connect(str(snap))
+        with dst:
+            src.backup(dst)  # cópia segura mesmo com a app a correr
+        src.close()
+        dst.close()
+        n = 0
+        with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(snap, BACKUP_DB_NAME)
+            if up_path.exists():
+                for f in sorted(up_path.iterdir()):
+                    if f.is_file() and not f.name.startswith("."):
+                        z.write(f, f"uploads/{f.name}", compress_type=zipfile.ZIP_STORED)
+                        n += 1
+    return n
+
+
+def restore_backup(zip_file):
+    """Substitui a base de dados e os ficheiros por os de uma cópia (.zip de export-data).
+
+    Valida tudo antes de mexer: só aceita a base de dados e ficheiros soltos em uploads/,
+    sem caminhos estranhos, e confirma que a base de dados está íntegra. Os dados que lá
+    estavam ficam guardados em copias/<data>. Devolve (contas, publicações, ficheiros).
+    """
+    import re
+    import shutil
+    import tempfile
+    import zipfile
+    from datetime import datetime
+    from pathlib import Path
+    max_total = 1024 * 1024 * 1024  # 1 GB descomprimido
+    name_ok = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,150}$")
+    try:
+        z = zipfile.ZipFile(zip_file)
+    except zipfile.BadZipFile:
+        raise ValueError("O ficheiro não é um .zip válido.")
+    with z:
+        infos = [i for i in z.infolist() if not i.is_dir()]
+        names = {i.filename for i in infos}
+        if BACKUP_DB_NAME not in names:
+            raise ValueError("O .zip não tem a base de dados da Expo Jovem.")
+        if sum(i.file_size for i in infos) > max_total:
+            raise ValueError("A cópia é demasiado grande.")
+        for i in infos:
+            if i.filename == BACKUP_DB_NAME:
+                continue
+            parts = i.filename.split("/")
+            if len(parts) != 2 or parts[0] != "uploads" or not name_ok.match(parts[1]):
+                raise ValueError("O .zip tem ficheiros que não pertencem a uma cópia da Expo Jovem.")
+        with tempfile.TemporaryDirectory(dir=str(Path(current_app.config["DATABASE"]).parent)) as tmp:
+            tmp = Path(tmp)
+            new_db = tmp / BACKUP_DB_NAME
+            new_up = tmp / "uploads"
+            new_up.mkdir()
+            with z.open(BACKUP_DB_NAME) as src, open(new_db, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            for i in infos:
+                if i.filename != BACKUP_DB_NAME:
+                    with z.open(i) as src, open(new_up / i.filename.split("/")[1], "wb") as dst:
+                        shutil.copyfileobj(src, dst)
+            try:
+                chk = sqlite3.connect(str(new_db))
+                ok = chk.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+                counts = (chk.execute("SELECT COUNT(*) FROM users").fetchone()[0],
+                          chk.execute("SELECT COUNT(*) FROM projects").fetchone()[0])
+                chk.close()
+            except sqlite3.DatabaseError:
+                ok = False
+            if not ok:
+                raise ValueError("A base de dados dentro do .zip está danificada.")
+            # Troca: guarda o que existe e põe a cópia no lugar
+            close_db()
+            db_path = Path(current_app.config["DATABASE"])
+            up_path = Path(current_app.config["UPLOAD_FOLDER"])
+            old = db_path.parent / "copias" / datetime.now().strftime("antes-de-restaurar-%Y%m%d-%H%M%S")
+            old.mkdir(parents=True, exist_ok=True)
+            for extra in ("-wal", "-shm"):
+                side = Path(str(db_path) + extra)
+                if side.exists():
+                    shutil.move(str(side), str(old / side.name))
+            if db_path.exists():
+                shutil.move(str(db_path), str(old / db_path.name))
+            if up_path.exists():
+                shutil.move(str(up_path), str(old / "uploads"))
+            shutil.move(str(new_db), str(db_path))
+            shutil.move(str(new_up), str(up_path))
+    init_db()  # acrescenta tabelas/colunas novas, se a cópia for de uma versão anterior
+    return counts[0], counts[1], len(infos) - 1
+
+
 def _backup_and_reset():
     """Guarda a base de dados e as imagens atuais em instance/copias/<data> e começa vazio."""
     import shutil
@@ -315,3 +428,4 @@ def init_app(app):
     app.cli.add_command(init_db_command)
     app.cli.add_command(create_admin_command)
     app.cli.add_command(seed_demo_command)
+    app.cli.add_command(export_data_command)
