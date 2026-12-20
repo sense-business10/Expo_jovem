@@ -3831,3 +3831,30 @@ a.mention:active { background: rgba(168, 66, 123, .16); }
 .restore-form .btn { margin-top: 12px; }
 .restore-error { padding: 10px 14px; border-radius: 12px; background: #fde8ee; color: #9b1c3b; font-weight: 600; }
 .restore-note { margin-top: 18px; font-size: .85rem; }
+
+/* ===== Login no navegador do telemóvel (Safari / Chrome): ecrã justo, sem "saltos" nem espaço vazio =====
+   No Expo Go a app ocupa o ecrã inteiro. No navegador, a barra de endereço muda a altura visível:
+   usa-se a altura real do momento (dvh) e o fundo passa a ser o da folha, para nunca aparecer um vazio escuro. */
+@media (max-width: 560px) {
+  html:has(body.auth-page) { background: #fff; overscroll-behavior-y: none; }
+  body.auth-page { background: #fff; overscroll-behavior-y: none; }
+  .auth-page .auth-stage, .auth-page .auth-shell, .auth-page .auth-shell.wide { min-height: 100svh; min-height: 100dvh; }
+}
+/* ecrãs com barra do navegador: a foto aproveita todo o espaço que sobra por cima do formulário */
+@media (max-width: 560px) and (max-height: 800px) {
+  .auth-shell.login .auth-art { height: clamp(150px, calc(100svh - 470px), 250px); height: clamp(150px, calc(100dvh - 470px), 250px); }
+}
+/* telemóveis muito baixos com barra do navegador (ex.: iPhone SE no Safari): aperta para caber sem deslizar */
+@media (max-width: 560px) and (max-height: 620px) {
+  .auth-shell.login .auth-art, .auth-art.auth-photo { height: 104px; min-height: 0; }
+  .auth-shell.login .sheet-handle { margin-bottom: 10px; }
+  .auth-shell.login .sheet-head { margin-bottom: 8px; }
+  .auth-shell.login .sheet-head h1 { font-size: 1.3rem; }
+  .auth-shell.login .auth-sheet .field-x input { height: 46px; }
+  .login-form .lx { margin-top: 2px; font-size: .8rem; }
+  .login-form .login-row { margin-top: 4px; }
+  .login-form .login-btn { height: 46px; margin-top: 6px; }
+  .auth-shell.login .login-divider { margin: 10px 0 8px; }
+  .auth-shell.login .login-social a { height: 42px; }
+  .auth-shell.login .login-foot { margin-top: 10px; }
+}

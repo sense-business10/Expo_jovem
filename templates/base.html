@@ -8,6 +8,12 @@
   <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
   <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  {# Adicionar ao ecrã principal: abre em ecrã inteiro, como uma app (sem a barra do navegador) #}
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Expo Jovem">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="{{ '#ffffff' if ui_theme == 'claro' else '#17101a' }}" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="{{ 'dark' if ui_theme == 'escuro' else ('light dark' if ui_theme == 'auto' else 'light') }}">

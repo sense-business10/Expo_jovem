@@ -1416,6 +1416,10 @@ html[data-theme="escuro"] .ch-reply-t { color: var(--muted); }
 html[data-theme="escuro"] .ch-reply button { background: var(--soft); color: var(--ink-2); }
 html[data-theme="escuro"] .restore-form input[type="password"] { border: 1.5px solid var(--line); }
 html[data-theme="escuro"] .restore-error { background: #251218; color: #fe939f; }
+@media (max-width: 560px) {
+  html[data-theme="escuro"]:has(body.auth-page) { background: #1f1f1f; }
+  html[data-theme="escuro"] body.auth-page { background: #1f1f1f; }
+}
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }
@@ -1549,4 +1553,8 @@ html[data-theme="escuro"] .ch-reply { background: #262027; box-shadow: none; }
 html[data-theme="escuro"] .ch-reply-in { border-left-color: #4fc2b3; }
 html[data-theme="escuro"] .ch-reply.is-me .ch-reply-in { border-left-color: #f07bbd; }
 html[data-theme="escuro"] .ch-reply button { background: #31282f; color: #d9ccd5; }
+/* login no navegador do telemóvel: fundo igual à folha escura, sem vazio claro */
+@media (max-width: 560px) {
+  html[data-theme="escuro"]:has(body.auth-page), html[data-theme="escuro"] body.auth-page { background: #1f1f1f; }
+}
 
