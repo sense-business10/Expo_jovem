@@ -31,6 +31,23 @@ def init_db():
     db.commit()
 
 
+def _fill_areas(db):
+    """Uma só vez: contas criadas antes de existir a área ficam com o curso ou profissão que escreveram no registo
+    («Área de interesse») ou na apresentação. Não mexe em quem já tem área; cada pessoa pode mudar no perfil."""
+    from areas import infer_area
+    if db.execute("SELECT 1 FROM settings WHERE key = 'areas_v1'").fetchone():
+        return
+    rows = db.execute("""SELECT id, interest_area, bio FROM users WHERE role IN ('jovem', 'investidor')
+                         AND status != 'eliminada' AND COALESCE(area, '') = ''""").fetchall()
+    for r in rows:
+        area = infer_area(r["interest_area"] or "", r["bio"] or "")
+        if area:
+            db.execute("UPDATE users SET area = ? WHERE id = ?", (area, r["id"]))
+            db.execute("INSERT INTO audit_log (user_id, action, details) VALUES (?, 'AREA_AUTO', ?)",
+                       (r["id"], f"Área preenchida a partir do registo: {area}"))
+    db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('areas_v1', ?)", (str(len(rows)),))
+
+
 def _migrate(db):
     """Atualiza bases de dados criadas pela primeira versão (sem perder dados)."""
     from constants import LEGACY_CATEGORIES
@@ -45,6 +62,7 @@ def _migrate(db):
             db.execute(f"ALTER TABLE users ADD COLUMN {col} {ddl}")  # registo simples e pesquisa de profissionais
     if ucols:
         db.execute("CREATE INDEX IF NOT EXISTS idx_users_directory ON users(province, area)")
+        _fill_areas(db)
     mcols = {r[1] for r in db.execute("PRAGMA table_info(messages)").fetchall()}
     if mcols and "project_id" not in mcols:
         db.execute("ALTER TABLE messages ADD COLUMN project_id INTEGER")  # publicação partilhada numa conversa
