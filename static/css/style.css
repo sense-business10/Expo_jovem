@@ -4235,3 +4235,58 @@ html.avz-lock, html.avz-lock body { overflow: hidden; }
 .avz-img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-touch-callout: none; }
 .avz-name { position: fixed; left: 0; right: 0; margin: 0; text-align: center; color: #fff; font-weight: 700; font-size: 1.05rem; text-shadow: 0 2px 12px rgba(0, 0, 0, .4); pointer-events: none; }
 .pf-av-pick img, .ps-av-btn img { -webkit-touch-callout: none; }
+
+/* ===================================================== v56 login no telemóvel: foto 40 % · folha 60 % */
+@media (max-width: 560px) {
+  body.login-page .auth-shell.login { display: flex; flex-direction: column; min-height: 100%; }
+  .auth-shell.login .auth-art, .auth-shell.login .auth-art.auth-photo { flex: none; height: 40vh; height: 40svh; height: 40dvh; min-height: 0; max-height: none; }
+  .auth-shell.login .auth-sheet { flex: 1 0 auto; min-height: 60vh; min-height: calc(60dvh + 26px); margin-top: -26px; display: flex; flex-direction: column;
+    padding: 10px 22px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 26px 26px 0 0; }
+  .auth-shell.login .sheet-handle { margin-bottom: 10px; }
+  .auth-shell.login .sheet-head { margin-bottom: 12px; }
+  .auth-shell.login .sheet-head h1 { font-size: 1.36rem; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 4px; }
+  .auth-shell.login .sheet-head p { font-size: .86rem; line-height: 1.4; margin: 0; }
+  .auth-shell.login .login-form { gap: 9px; }
+  .auth-shell.login .login-form .lx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .auth-shell.login .auth-sheet .field-x input { height: 48px; }
+  .auth-shell.login .login-row { margin: 0 2px 2px; }
+  .auth-shell.login .login-btn { height: 48px; margin-top: 2px; }
+  .auth-shell.login .login-divider { margin: 12px 0 10px; }
+  .auth-shell.login .login-social a { height: 44px; }
+  .auth-shell.login .login-foot { margin-top: 12px; }
+  .auth-shell.login .login-skip { display: none; }
+}
+@media (max-width: 560px) and (max-height: 700px) {
+  .auth-shell.login .sheet-head p { display: none; }
+  .auth-shell.login .auth-sheet .field-x input { height: 44px; }
+  .auth-shell.login .login-btn { height: 44px; }
+  .auth-shell.login .login-social a { height: 40px; }
+  .auth-shell.login .login-divider { margin: 8px 0 8px; }
+  .auth-shell.login .login-foot { margin-top: 8px; }
+}
+@media (max-width: 560px) and (min-height: 701px) { .auth-shell.login .sheet-head p { display: block; } }
+@media (max-width: 560px) and (min-height: 780px) {
+  .auth-shell.login .sheet-head { margin-bottom: 16px; }
+  .auth-shell.login .login-form { gap: 11px; }
+  .auth-shell.login .auth-sheet .field-x input, .auth-shell.login .login-btn { height: 50px; }
+  .auth-shell.login .login-social a { height: 46px; }
+  .auth-shell.login .login-divider { margin: 16px 0 12px; }
+  .auth-shell.login .login-foot { margin-top: 16px; }
+  .auth-shell.login .login-skip { display: block; margin-top: 10px; }
+}
+/* folha do login: o conteúdo distribui-se pela altura toda. Quatro blocos (slogan · formulário · Google/Apple ·
+   «Criar conta») com o espaço que sobra repartido por igual entre eles, em vez de ficar tudo encostado ao topo */
+.lg-top, .lg-alt, .lg-end { min-width: 0; }
+@media (max-width: 560px) {
+  .auth-shell.login .auth-sheet { justify-content: space-between; }
+  .auth-shell.login .sheet-head { margin-bottom: 0; }
+  .auth-shell.login .lg-alt .login-divider { margin-top: 0; }
+  .auth-shell.login .lg-end .login-foot { margin-top: 0; }
+  .auth-shell.login .lg-top { padding-bottom: 6px; }
+}
+@media (max-width: 560px) and (min-height: 701px) {
+  .auth-shell.login .auth-sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .auth-shell.login .sheet-handle { margin-bottom: 14px; }
+  .auth-shell.login .sheet-head h1 { margin-bottom: 8px; }
+  .auth-shell.login .sheet-head p { font-size: .9rem; }
+}

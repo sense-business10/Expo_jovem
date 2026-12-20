@@ -3,6 +3,8 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    "O teu talento merece ser visto": "Your talent deserves to be seen",
+    "Ideias, projectos e oportunidades para os jovens de Angola, num só lugar.": "Ideas, projects and opportunities for Angola's youth, all in one place.",
     "Ver a foto de perfil de": "View the profile photo of",
     "Ver publicação": "View post", "Ver em ecrã inteiro": "View full screen",
     "Cria a tua conta": "Create your account", "São só 3 passos. Começa pelo teu email.": "Just 3 steps. Start with your email.",
