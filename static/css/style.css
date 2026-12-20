@@ -4429,3 +4429,16 @@ html.avz-lock, html.avz-lock body { overflow: hidden; }
 .wp-t svg { flex: none; }
 .wp small { color: var(--muted); font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: reduce) { .sug-art, .sug-art .ea, .wp-img img, .wp-art .ea { transition: none; } }
+
+/* mini cartões mais pequenos e discretos (não empurram a pesquisa); deslizam para o lado */
+.hm-sug { margin-top: 14px; position: relative; }
+.sug-row { gap: 10px; padding: 0 16px 2px; cursor: grab; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.sug-row.is-end { -webkit-mask-image: none; mask-image: none; }
+.sug-row.is-drag { cursor: grabbing; scroll-snap-type: none; }
+.sug-row.is-drag .sug { pointer-events: none; }
+.sug { min-width: 54px; gap: 4px; }
+.sug-art { width: 54px; height: 46px; border-radius: 14px; }
+.sug-t { font-size: .66rem; font-weight: 600; color: var(--ink); opacity: .58; letter-spacing: 0; }
+.sug:hover .sug-t { opacity: .85; }
+.hm-sug + .hm-search { margin-top: 12px; }

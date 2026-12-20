@@ -1252,6 +1252,23 @@
       sq.value = ""; sSyncQ(); srRun(); sq.blur(); sForm2.classList.remove("is-active");
     });
     sForm2.addEventListener("submit", function (e) { if (!sq.value.trim()) e.preventDefault(); });
+    // fila das áreas: desliza com o dedo, com o rato (arrastar) e com a roda; o esbatido à direita mostra que há mais
+    document.querySelectorAll("[data-hscroll]").forEach(function (row) {
+      var edge = function () { row.classList.toggle("is-end", row.scrollLeft + row.clientWidth >= row.scrollWidth - 4); };
+      row.addEventListener("scroll", edge, { passive: true }); window.addEventListener("resize", edge); edge();
+      row.addEventListener("wheel", function (e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) { row.scrollLeft += e.deltaY; e.preventDefault(); }
+      }, { passive: false });
+      var dr = null;
+      row.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") return; dr = { x: e.clientX, l: row.scrollLeft, moved: false }; });
+      window.addEventListener("pointermove", function (e) {
+        if (!dr) return;
+        var dx = e.clientX - dr.x;
+        if (Math.abs(dx) > 4) { dr.moved = true; row.classList.add("is-drag"); }
+        row.scrollLeft = dr.l - dx;
+      });
+      window.addEventListener("pointerup", function () { if (!dr) return; setTimeout(function () { row.classList.remove("is-drag"); }, 0); dr = null; });
+    });
     // «Outra»: a área não está nos cartões — escreve-se o que se procura
     var other = document.querySelector("[data-sug-other]");
     if (other) other.addEventListener("click", function () {
