@@ -3,6 +3,7 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    "Ver a foto de perfil de": "View the profile photo of",
     "Ver publicação": "View post", "Ver em ecrã inteiro": "View full screen",
     "Cria a tua conta": "Create your account", "São só 3 passos. Começa pelo teu email.": "Just 3 steps. Start with your email.",
     "Enviamos-te um código para confirmar que é teu.": "We'll send you a code to confirm it's yours.",

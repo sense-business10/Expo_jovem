@@ -1251,6 +1251,110 @@
     });
   });
 
+  // ---------------------------------------------------------------- Foto de perfil em grande (como no Instagram)
+  // Tocar na foto de outra pessoa (ou manter carregado na tua) faz a foto sair do sítio e crescer até ao centro,
+  // com o fundo escurecido e desfocado. Tocar fora, deslizar para baixo ou voltar atrás devolve-a ao lugar.
+  (function () {
+    var ov = null, fig = null, bg = null, cap = null, src = null, busy = false, pushed = false;
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var build = function () {
+      ov = document.createElement("div"); ov.className = "avz"; ov.hidden = true;
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+      ov.innerHTML = '<div class="avz-bg"></div><figure class="avz-fig"><img class="avz-img" alt="" draggable="false"></figure><p class="avz-name"></p>';
+      document.body.appendChild(ov);
+      fig = ov.querySelector(".avz-fig"); bg = ov.querySelector(".avz-bg"); cap = ov.querySelector(".avz-name");
+      var drag = null;
+      ov.addEventListener("pointerdown", function (e) { if (busy) return; drag = { y: e.clientY, dy: 0, id: e.pointerId }; try { ov.setPointerCapture(e.pointerId); } catch (x) { /* ok */ } });
+      ov.addEventListener("pointermove", function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag.dy = Math.max(-40, e.clientY - drag.y);
+        var k = Math.min(1, Math.abs(drag.dy) / 380);
+        fig.style.transform = "translateY(" + drag.dy + "px) scale(" + (1 - k * 0.25) + ")";
+        bg.style.opacity = String(1 - k); cap.style.opacity = String(Math.max(0, 1 - k * 5));
+      });
+      var up = function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var d = drag; drag = null;
+        if (Math.abs(d.dy) < 8 || d.dy > 90) { close(true); return; }   // um toque ou deslizar para baixo fecha
+        fig.animate([{ transform: fig.style.transform }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,1.3,.4,1)" });
+        fig.style.transform = ""; bg.style.opacity = ""; cap.style.opacity = "";
+      };
+      ov.addEventListener("pointerup", up); ov.addEventListener("pointercancel", up);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ov && !ov.hidden) close(true); });
+      window.addEventListener("popstate", function () { if (ov && !ov.hidden) { pushed = false; close(false); } });
+    };
+    var spot = function () {
+      var s = Math.round(Math.min(window.innerWidth * 0.8, window.innerHeight * 0.52, 360));
+      return { s: s, x: (window.innerWidth - s) / 2, y: (window.innerHeight - s) / 2 - 24 };
+    };
+    var fromTransform = function (el, t) {
+      var r = el.getBoundingClientRect();
+      return "translate(" + (r.left + r.width / 2 - (t.x + t.s / 2)) + "px," + (r.top + r.height / 2 - (t.y + t.s / 2)) + "px) scale(" + (r.width / t.s) + ")";
+    };
+    var show = function (el) {
+      if (busy || (ov && !ov.hidden)) return;
+      if (!ov) build();
+      src = el; busy = true;
+      var t = spot();
+      fig.style.left = t.x + "px"; fig.style.top = t.y + "px"; fig.style.width = fig.style.height = t.s + "px";
+      fig.style.transform = ""; bg.style.opacity = ""; cap.style.opacity = "";
+      fig.querySelector("img").src = el.getAttribute("data-avatar-view");
+      cap.textContent = el.getAttribute("data-avatar-name") || "";
+      cap.style.top = (t.y + t.s + 22) + "px";
+      ov.setAttribute("aria-label", cap.textContent);
+      ov.hidden = false; document.documentElement.classList.add("avz-lock");
+      var ring = el.querySelector(".pf-avatar") || el;
+      ring.classList.add("avz-from");
+      var start = fromTransform(ring, t);
+      var end = function () { busy = false; };
+      if (calm) { ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }).onfinish = end; }
+      else {
+        bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+        cap.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: 140, easing: "ease-out", fill: "backwards" });
+        fig.animate([{ transform: start, borderRadius: "50%" }, { transform: "none", borderRadius: "50%" }],
+          { duration: 460, easing: "cubic-bezier(.18,1.28,.32,1)" }).onfinish = end;
+      }
+      try { history.pushState({ avz: 1 }, ""); pushed = true; } catch (x) { pushed = false; }
+    };
+    var close = function (goBack) {
+      if (!ov || ov.hidden) return;
+      if (goBack && pushed) { pushed = false; history.back(); return; }   // o popstate fecha
+      var ring = src && (src.querySelector(".pf-avatar") || src);
+      var t = spot();
+      var finish = function () {
+        ov.hidden = true; document.documentElement.classList.remove("avz-lock");
+        if (ring) ring.classList.remove("avz-from");
+        fig.style.transform = ""; bg.style.opacity = ""; cap.style.opacity = ""; busy = false;
+      };
+      busy = true;
+      if (calm || !ring) { ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140 }).onfinish = finish; return; }
+      var now = fig.style.transform || "none";
+      bg.animate([{ opacity: getComputedStyle(bg).opacity }, { opacity: 0 }], { duration: 230, easing: "ease-in", fill: "forwards" });
+      cap.animate([{ opacity: getComputedStyle(cap).opacity }, { opacity: 0 }], { duration: 120, fill: "forwards" });
+      fig.animate([{ transform: now }, { transform: fromTransform(ring, t) }], { duration: 300, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" })
+        .onfinish = function () { fig.getAnimations().forEach(function (a) { a.cancel(); }); bg.getAnimations().forEach(function (a) { a.cancel(); });
+          cap.getAnimations().forEach(function (a) { a.cancel(); }); finish(); };
+    };
+    // tocar (perfil de outra pessoa)
+    document.addEventListener("click", function (e) {
+      var el = e.target.closest && e.target.closest("[data-avatar-view]");
+      if (!el || el.hasAttribute("data-avatar-hold")) return;
+      e.preventDefault(); show(el);
+    });
+    // manter carregado (no teu perfil, onde tocar serve para trocar a foto)
+    var holdT = null, held = false;
+    document.addEventListener("pointerdown", function (e) {
+      var el = e.target.closest && e.target.closest("[data-avatar-hold]"); if (!el) return;
+      held = false; clearTimeout(holdT);
+      holdT = setTimeout(function () { held = true; if (navigator.vibrate) { try { navigator.vibrate(10); } catch (x) { /* ok */ } } show(el); }, 420);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { document.addEventListener(ev, function () { clearTimeout(holdT); }); });
+    document.addEventListener("click", function (e) {
+      if (held && e.target.closest && e.target.closest("[data-avatar-hold], .pf-av-pick")) { e.preventDefault(); e.stopPropagation(); held = false; }
+    }, true);
+    document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("[data-avatar-hold]")) e.preventDefault(); });
+  })();
+
   // ---------------------------------------------------------------- «… mais»: textos longos mostram só as primeiras linhas
   // fim: «… mais» no fim da última linha (como no Instagram) · abaixo: «mais» por baixo · bloco: «Ver mais / Ver menos» com esbatido
   var moreCheck = function (el) {

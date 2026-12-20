@@ -9,7 +9,12 @@
 <div class="container ps-wrap">
   <div class="ps-cover{{ ' has-cover' if person.cover }}">{% if person.cover %}<img src="{{ url_for('projects.avatar', name=person.cover) }}" alt="">{% endif %}</div>
   <section class="ps-id">
-    <span class="pf-avatar ps-avatar{{ ' has-photo' if person.avatar }}">{% if person.avatar %}<img src="{{ url_for('projects.avatar', name=person.avatar) }}" alt="">{% else %}{{ person.full_name|initials }}{% endif %}</span>
+    {% if person.avatar %}
+    <button type="button" class="ps-av-btn" data-avatar-view="{{ url_for('projects.avatar', name=person.avatar) }}" data-avatar-name="{{ person.full_name }}" aria-label="Ver a foto de perfil de {{ person.full_name }}">
+      <span class="pf-avatar ps-avatar has-photo"><img src="{{ url_for('projects.avatar', name=person.avatar) }}" alt=""></span></button>
+    {% else %}
+    <span class="pf-avatar ps-avatar">{{ person.full_name|initials }}</span>
+    {% endif %}
     <div class="ps-main">
       <h1 class="ps-name">{{ person.full_name }}</h1>
       {% if person.area %}<p class="ps-area">{{ person.area }}</p>{% endif %}
