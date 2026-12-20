@@ -184,6 +184,7 @@ function AppShell() {
           pullToRefreshEnabled
           setSupportMultipleWindows={false}
           allowsInlineMediaPlayback
+          mediaCapturePermissionGrantType="grant"
           hideKeyboardAccessoryView
           automaticallyAdjustContentInsets={false}
           contentInsetAdjustmentBehavior="never"

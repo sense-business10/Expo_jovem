@@ -1420,6 +1420,42 @@ html[data-theme="escuro"] .restore-error { background: #251218; color: #fe939f; 
   html[data-theme="escuro"]:has(body.auth-page) { background: #1f1f1f; }
   html[data-theme="escuro"] body.auth-page { background: #1f1f1f; }
 }
+html[data-theme="escuro"] .vn-play { background: transparent; color: #ac96a5; }
+html[data-theme="escuro"] .msg.is-mine .vn-play { color: var(--brand-700); }
+html[data-theme="escuro"] .vn-wave i { background: rgba(45, 34, 46, 0.2); }
+html[data-theme="escuro"] .vn-wave i.on { background: #7b6775; }
+html[data-theme="escuro"] .vn.is-started .vn-wave i.on, html[data-theme="escuro"] .msg.is-mine .vn.is-started .vn-wave i.on { background: var(--brand); }
+html[data-theme="escuro"] .msg.is-mine .vn-wave i { background: rgba(121, 42, 86, 0.24); }
+html[data-theme="escuro"] .msg.is-mine .vn-wave i.on { background: var(--brand-700); }
+html[data-theme="escuro"] .vn-dot { background: #7b6775; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+html[data-theme="escuro"] .msg.is-mine .vn-dot { background: var(--brand-700); }
+html[data-theme="escuro"] .vn.is-started .vn-dot { background: var(--brand); }
+html[data-theme="escuro"] .vn-wave:focus-visible { box-shadow: 0 0 0 2px var(--brand-200); }
+html[data-theme="escuro"] .vn-time { color: var(--muted); }
+html[data-theme="escuro"] .vn-mic { background: var(--brand); color: #ffffff; box-shadow: 0 0 0 2px #1f1f1f; }
+html[data-theme="escuro"] .msg.is-mine .vn-mic { box-shadow: 0 0 0 2px #240c1c; }
+html[data-theme="escuro"] .vn-rate { background: rgba(45, 34, 46, 0.72); color: #ffffff; }
+html[data-theme="escuro"] .msg.is-pending .vn-wave i { background: rgba(121, 42, 86, 0.2); }
+html[data-theme="escuro"] .ch-mic, html[data-theme="escuro"] .ch-rec-send { background: var(--brand); color: #ffffff; }
+html[data-theme="escuro"] .ch-mic::before { background: var(--brand); }
+html[data-theme="escuro"] .ch-rec { background: #1f1f1f; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); }
+html[data-theme="escuro"] .ch-compose.is-hold .ch-mic { box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.6); }
+html[data-theme="escuro"] .ch-rec-del, html[data-theme="escuro"] .ch-rec-stop, html[data-theme="escuro"] .ch-rec-play { background: transparent; color: var(--muted); }
+html[data-theme="escuro"] .ch-rec-del:hover { color: #ff8a86; background: rgba(217, 54, 62, 0.08); }
+html[data-theme="escuro"] .ch-rec-stop { color: #ff8a86; }
+html[data-theme="escuro"] .ch-rec-play { color: var(--brand); }
+html[data-theme="escuro"] .ch-rec-dot { background: #e5484d; }
+html[data-theme="escuro"] .ch-rec-time { color: var(--ink); }
+html[data-theme="escuro"] .ch-rec-live i { background: var(--brand); }
+html[data-theme="escuro"] .ch-rec-slide { color: var(--muted); background: linear-gradient(90deg, var(--muted) 40%, #3d2d3f 50%, var(--muted) 60%) 0 0 / 300% 100%; }
+html[data-theme="escuro"] .ch-rec-slide svg { stroke: var(--muted); }
+html[data-theme="escuro"] .ch-rec-wave i.on { background: var(--brand); }
+html[data-theme="escuro"] .ch-compose.is-review .ch-rec-time { color: var(--muted); }
+html[data-theme="escuro"] .ch-lock { background: #1f1f1f; color: var(--muted); box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.6); }
+html[data-theme="escuro"] .ch-lock.is-near { color: var(--brand); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="escuro"] .ch-rec-slide { background: none; }
+}
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }
@@ -1557,4 +1593,19 @@ html[data-theme="escuro"] .ch-reply button { background: #31282f; color: #d9ccd5
 @media (max-width: 560px) {
   html[data-theme="escuro"]:has(body.auth-page), html[data-theme="escuro"] body.auth-page { background: #1f1f1f; }
 }
+/* mensagens de voz */
+html[data-theme="escuro"] .vn-play { color: #d9ccd5; }
+html[data-theme="escuro"] .msg.is-mine .vn-play { color: #fbe1f0; }
+html[data-theme="escuro"] .vn-wave i { background: rgba(255, 255, 255, .22); }
+html[data-theme="escuro"] .vn-wave i.on, html[data-theme="escuro"] .vn-dot { background: #d9ccd5; }
+html[data-theme="escuro"] .msg.is-mine .vn-wave i { background: rgba(255, 255, 255, .25); }
+html[data-theme="escuro"] .msg.is-mine .vn-wave i.on, html[data-theme="escuro"] .msg.is-mine .vn-dot { background: #fbe1f0; }
+html[data-theme="escuro"] .vn.is-started .vn-wave i.on, html[data-theme="escuro"] .vn.is-started .vn-dot { background: #f07bbd; }
+html[data-theme="escuro"] .vn-mic { box-shadow: 0 0 0 2px #262027; }
+html[data-theme="escuro"] .msg.is-mine .vn-mic { box-shadow: 0 0 0 2px #5b2448; }
+html[data-theme="escuro"] .vn-rate { background: rgba(255, 255, 255, .2); }
+html[data-theme="escuro"] .ch-rec, html[data-theme="escuro"] .ch-lock { background: #262027; box-shadow: none; }
+html[data-theme="escuro"] .ch-rec-live i, html[data-theme="escuro"] .ch-rec-wave i.on { background: #f07bbd; }
+html[data-theme="escuro"] .ch-rec-play { color: #f07bbd; }
+html[data-theme="escuro"] .ch-lock.is-near { color: #f07bbd; }
 

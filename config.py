@@ -54,6 +54,7 @@ class Config:
     MAX_VIDEO_BYTES = 50 * 1024 * 1024
     MAX_IMAGE_BYTES = 4 * 1024 * 1024  # o telemóvel reduz as fotos antes de enviar; isto é o limite de segurança
     MAX_PDF_BYTES = 5 * 1024 * 1024
+    MAX_AUDIO_BYTES = 12 * 1024 * 1024  # mensagens de voz (até 5 minutos)
 
     # --- Negócio ---
     APP_NAME = "Expo Jovem"

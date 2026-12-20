@@ -32,7 +32,7 @@
 {%- else -%}
 {%- set mine = m.sender_id == u.id -%}
 {%- set big = (not m.deleted) and (not m.file_kind) and (m.body|emoji_only) -%}
-<div class="msg {{ 'is-mine' if mine else 'is-theirs' }}{{ ' is-share' if m.kind == 'post' and not m.deleted }}{{ ' is-poll' if m.kind == 'poll' and not m.deleted }}{{ ' is-big' if big }}{{ ' is-heart' if big and m.body.strip() in ('❤️', '❤', '😍', '🥰') }}{{ ' is-deleted' if m.deleted }}" id="m{{ m.id }}" data-mid="{{ m.id }}" data-day="{{ m.created_at|chat_day }}" data-sender="{{ m.sender_id }}" data-qname="{{ m.full_name or '' }}" data-qtext="{{ m.snippet }}"{% if m.file_kind == 'image' and not m.deleted %} data-qimg="{{ url_for('chat.file', name=m.file_stored) }}"{% endif %}>
+<div class="msg {{ 'is-mine' if mine else 'is-theirs' }}{{ ' is-share' if m.kind == 'post' and not m.deleted }}{{ ' is-poll' if m.kind == 'poll' and not m.deleted }}{{ ' is-big' if big }}{{ ' is-heart' if big and m.body.strip() in ('❤️', '❤', '😍', '🥰') }}{{ ' is-deleted' if m.deleted }}{{ ' is-voice' if m.file_kind == 'audio' and not m.deleted }}" id="m{{ m.id }}" data-mid="{{ m.id }}" data-day="{{ m.created_at|chat_day }}" data-sender="{{ m.sender_id }}" data-qname="{{ m.full_name or '' }}" data-qtext="{{ m.snippet }}"{% if m.file_kind == 'image' and not m.deleted %} data-qimg="{{ url_for('chat.file', name=m.file_stored) }}"{% endif %}>
   {% if conv.kind == 'group' and not mine %}<span class="msg-av" aria-hidden="true">{{ avatar_html(m.full_name or '?', m.avatar) }}</span>{% endif %}
   <div class="msg-col">
     <div class="msg-b">
@@ -69,6 +69,23 @@
       {% else %}
         {% if m.file_kind == 'image' %}
         <button type="button" class="msg-img" data-lightbox="{{ url_for('chat.file', name=m.file_stored) }}" aria-label="Ver foto"><img src="{{ url_for('chat.file', name=m.file_stored) }}" alt="" loading="lazy"></button>
+        {% elif m.file_kind == 'audio' %}
+        {# Mensagem de voz: tocar, onda (toca para saltar), duração e velocidade 1× / 1,5× / 2× #}
+        <div class="vn" data-vn="{{ url_for('chat.file', name=m.file_stored) }}" data-secs="{{ m.audio_secs or 0 }}" data-wave="{{ m.audio_wave or '' }}">
+          <button type="button" class="vn-play" aria-label="Ouvir mensagem de voz">
+            <svg class="vn-i-play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.3-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>
+            <svg class="vn-i-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.3" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.3" fill="currentColor"/></svg>
+            <span class="vn-spin" aria-hidden="true"></span>
+          </button>
+          <div class="vn-mid">
+            <div class="vn-wave" role="slider" tabindex="0" aria-label="Posição da mensagem de voz" aria-valuemin="0" aria-valuemax="{{ m.audio_secs or 0 }}" aria-valuenow="0"><span class="vn-dot" aria-hidden="true"></span></div>
+            <span class="vn-time">{{ m.audio_secs|clock }}</span>
+          </div>
+          <span class="vn-side">
+            <span class="vn-av" aria-hidden="true">{{ avatar_html(m.full_name or '?', m.avatar) }}<i class="vn-mic"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.6a1 1 0 0 0-2 0 4 4 0 0 1-8 0 1 1 0 0 0-2 0 6 6 0 0 0 5 5.9V19H9.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2H13v-1.7a6 6 0 0 0 5-5.9z"/></svg></i></span>
+            <button type="button" class="vn-rate" aria-label="Velocidade">1×</button>
+          </span>
+        </div>
         {% elif m.file_kind == 'pdf' %}
         <a class="msg-pdf" href="{{ url_for('chat.file', name=m.file_stored) }}" target="_blank" rel="noopener">
           <span class="msg-pdf-ico" aria-hidden="true">PDF</span><span class="msg-pdf-n" translate="no">{{ m.file_original }}</span></a>

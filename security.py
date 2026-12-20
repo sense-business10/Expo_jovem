@@ -11,7 +11,7 @@ from uuid import uuid4
 from flask import abort, current_app, flash, g, redirect, request, session, url_for
 from werkzeug.utils import secure_filename
 
-from constants import ALLOWED_IMAGE_EXT, ALLOWED_PDF_EXT, ALLOWED_VIDEO_EXT
+from constants import ALLOWED_AUDIO_EXT, ALLOWED_IMAGE_EXT, ALLOWED_PDF_EXT, ALLOWED_VIDEO_EXT
 from db import get_db
 
 
@@ -162,6 +162,8 @@ def _looks_like(file_storage, kind):
         return head.startswith(b"%PDF")
     if kind == "video":
         return head[4:8] == b"ftyp" or head.startswith(b"\x1a\x45\xdf\xa3")
+    if kind == "audio":  # MP4/M4A (Safari, Chrome), WebM (Chrome, Android) ou Ogg (Firefox)
+        return head[4:8] == b"ftyp" or head.startswith(b"\x1a\x45\xdf\xa3") or head.startswith(b"OggS")
     return (head.startswith(b"\xff\xd8\xff") or head.startswith(b"\x89PNG")
             or (head[:4] == b"RIFF" and head[8:12] == b"WEBP"))
 
@@ -172,8 +174,9 @@ def save_upload(file_storage, kind):
         raise ValueError("Nenhum ficheiro enviado.")
     original = secure_filename(file_storage.filename) or "ficheiro"
     ext = _ext(original)
-    allowed = {"pdf": ALLOWED_PDF_EXT, "video": ALLOWED_VIDEO_EXT}.get(kind, ALLOWED_IMAGE_EXT)
-    limit = current_app.config[{"pdf": "MAX_PDF_BYTES", "video": "MAX_VIDEO_BYTES"}.get(kind, "MAX_IMAGE_BYTES")]
+    allowed = {"pdf": ALLOWED_PDF_EXT, "video": ALLOWED_VIDEO_EXT, "audio": ALLOWED_AUDIO_EXT}.get(kind, ALLOWED_IMAGE_EXT)
+    limit = current_app.config[{"pdf": "MAX_PDF_BYTES", "video": "MAX_VIDEO_BYTES",
+                                "audio": "MAX_AUDIO_BYTES"}.get(kind, "MAX_IMAGE_BYTES")]
     if ext not in allowed:
         raise ValueError(f"Tipo de ficheiro não permitido ({original}).")
     if _size(file_storage) > limit:
@@ -269,9 +272,9 @@ def security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: blob:; "
+        "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; "
         "font-src 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com; "
         "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     )

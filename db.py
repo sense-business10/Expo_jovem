@@ -45,6 +45,9 @@ def _migrate(db):
         db.execute("ALTER TABLE messages ADD COLUMN poll_multi INTEGER NOT NULL DEFAULT 0")  # sondagens
     if mcols and "reply_to" not in mcols:
         db.execute("ALTER TABLE messages ADD COLUMN reply_to INTEGER")  # responder a uma mensagem
+    if mcols and "audio_secs" not in mcols:
+        db.execute("ALTER TABLE messages ADD COLUMN audio_secs INTEGER")  # mensagens de voz
+        db.execute("ALTER TABLE messages ADD COLUMN audio_wave TEXT")
     ccols = {r[1] for r in db.execute("PRAGMA table_info(conversations)").fetchall()}
     if ccols and "photo" not in ccols:
         db.execute("ALTER TABLE conversations ADD COLUMN photo TEXT")  # foto do grupo

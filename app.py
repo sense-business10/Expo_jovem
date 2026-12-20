@@ -234,6 +234,7 @@ def register_template_helpers(app):
         base = [c for c in t if not c.isspace() and c not in "\ufe0f\u200d" and not ("\U0001F3FB" <= c <= "\U0001F3FF")]
         return 1 <= len(base) <= 3
 
+    app.jinja_env.filters["clock"] = lambda secs: f"{max(0, int(secs or 0)) // 60}:{max(0, int(secs or 0)) % 60:02d}"
     app.jinja_env.filters["first_word"] = lambda s: (s or "").split()[0] if (s or "").split() else ""
 
     # ---- @menções: o nome de quem foi mencionado aparece em rosa forte e abre o perfil

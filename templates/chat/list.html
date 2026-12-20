@@ -36,7 +36,7 @@
             {%- elif c.lm_deleted %}Mensagem apagada
             {%- elif c.lm_kind == 'poll' %}{% if c.kind == 'group' and c.lm_sender != u.id %}{{ (c.lm_name or '').split()[0] }}: {% endif %}📊 <span translate="no">{{ c.lm_body }}</span>
             {%- elif c.lm_kind == 'post' %}{{ 'Partilhaste uma publicação' if c.lm_sender == u.id else ((c.lm_name or '').split()[0] ~ ' partilhou uma publicação' if c.kind == 'group' else 'Partilhou uma publicação') }}
-            {%- elif c.lm_id %}{% if c.kind == 'group' and c.lm_sender != u.id %}{{ (c.lm_name or '').split()[0] }}: {% endif %}{% if c.lm_file == 'image' %}📷 Foto {% elif c.lm_file == 'pdf' %}📄 Documento {% endif %}{{ c.lm_body }}
+            {%- elif c.lm_id %}{% if c.kind == 'group' and c.lm_sender != u.id %}{{ (c.lm_name or '').split()[0] }}: {% endif %}{% if c.lm_file == 'image' %}📷 Foto {% elif c.lm_file == 'pdf' %}📄 Documento {% elif c.lm_file == 'audio' %}🎤 Mensagem de voz ({{ c.lm_secs|clock }}) {% endif %}{{ c.lm_body }}
             {%- else %}{{ c.n_members }} membros{% endif -%}
           </span>
           {% if c.unread %}<i class="cl-n">{{ c.unread }}</i>{% endif %}

@@ -3,6 +3,11 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    "Mensagem de voz": "Voice message", "Desliza para cancelar": "Slide to cancel", "Apagar gravação": "Delete recording",
+    "Parar e ouvir": "Stop and listen", "Ouvir gravação": "Play recording", "Enviar mensagem de voz": "Send voice message",
+    "Ouvir mensagem de voz": "Play voice message", "Velocidade": "Speed", "Posição da mensagem de voz": "Voice message position",
+    "Mensagem de voz: carrega e mantém para gravar, ou toca para gravar sem as mãos": "Voice message: hold to record, or tap to record hands-free",
+    "A gravação é demasiado curta.": "The recording is too short.", "Não foi possível enviar a mensagem de voz.": "Couldn't send the voice message.",
     # ---------------------------------------------------------------- navegação e geral
     "Início": "Home", "Expos": "Expos", "Publicar": "Post", "Perfil": "Profile", "Conta": "Account", "Gestão": "Manage",
     "Entrar": "Sign in", "Sair": "Sign out", "Sair da conta": "Sign out", "Menu": "Menu", "Abrir menu": "Open menu",
@@ -624,6 +629,7 @@ CATALOG = {
 PATTERNS = [
     (r"(Bom dia|Boa tarde|Boa noite), (.+)", "{g}, {1}"),
     (r"Olá, (.+)!", "Hi, {0}!"),
+    (r"🎤 Mensagem de voz \((\d+:\d\d)\)", "🎤 Voice message ({0})"),
     (r"Email confirmado, (.+)", "Email confirmed, {0}"),
     (r"Mensagem para (.+)", "Message to {0}"),
     (r"Suspender a conta de (.+)\? (?:A pessoa deixa|Deixa) de conseguir entrar até reativares\.", "Suspend {0}'s account? They won't be able to sign in until you reactivate it."),
@@ -704,6 +710,11 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "Ouvir mensagem de voz": "Play voice message", "Pausar": "Pause", "1,5×": "1.5×",
+    "Não foi possível tocar a mensagem de voz.": "Couldn't play the voice message.",
+    "Permite o acesso ao microfone para gravar mensagens de voz.": "Allow microphone access to record voice messages.",
+    "Não foi possível usar o microfone.": "Couldn't use the microphone.", "Não foi possível gravar.": "Couldn't record.",
+    "Mantém carregado para gravar e larga para enviar.": "Hold to record, release to send.",
     "Reenviar código": "Resend code", "Tens de aceitar para continuar.": "You need to accept to continue.",
     "Escolhe uma opção.": "Choose an option.", "Escolhe um ficheiro.": "Choose a file.", "Indica a data.": "Enter the date.",
     "Preenche este campo.": "Fill in this field.", "Escreve um email válido, por exemplo nome@exemplo.ao.": "Enter a valid email, for example name@example.ao.",

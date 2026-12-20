@@ -203,7 +203,29 @@ def _snippet(m):
         return "📷 " + (body or "Foto")
     if m["file_kind"] == "pdf":
         return "📄 " + (body or m["file_original"] or "Documento")
+    if m["file_kind"] == "audio":
+        return "🎤 Mensagem de voz (" + _clock(m.get("audio_secs")) + ")"
     return body[:140] + ("…" if len(body) > 140 else "")
+
+
+def _clock(secs):
+    secs = max(0, int(secs or 0))
+    return f"{secs // 60}:{secs % 60:02d}"
+
+
+def _wave(raw):
+    """Forma da onda enviada pelo navegador: até 64 números de 0 a 100, separados por vírgulas."""
+    vals = []
+    for part in (raw or "").split(",")[:64]:
+        try:
+            vals.append(min(100, max(0, int(part))))
+        except ValueError:
+            return None
+    return ",".join(map(str, vals)) if len(vals) >= 8 else None
+
+
+AUDIO_EXT = {"audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "m4a", "audio/webm": "webm", "audio/ogg": "ogg",
+             "video/mp4": "m4a", "video/webm": "webm"}
 
 
 def _replies(ids):
@@ -214,7 +236,7 @@ def _replies(ids):
     out = {}
     for r in get_db().execute(
             f"""SELECT m.id, m.conversation_id, m.sender_id, m.kind, m.body, m.file_kind, m.file_stored, m.file_original,
-                       m.deleted, u.full_name FROM messages m LEFT JOIN users u ON u.id = m.sender_id WHERE m.id IN ({q})""",
+                       m.audio_secs, m.deleted, u.full_name FROM messages m LEFT JOIN users u ON u.id = m.sender_id WHERE m.id IN ({q})""",
             tuple(ids)):
         d = dict(r)
         d["text"] = _snippet(d)
@@ -306,7 +328,7 @@ def index():
         """SELECT c.*, cm.accepted, cm.last_read_id, cm.role AS my_role,
                   (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id AND m.id > cm.last_read_id
                      AND (m.sender_id IS NULL OR m.sender_id != cm.user_id) AND m.kind IN ('text', 'post', 'poll')) AS unread,
-                  lm.id AS lm_id, lm.body AS lm_body, lm.kind AS lm_kind, lm.sender_id AS lm_sender, lm.file_kind AS lm_file,
+                  lm.id AS lm_id, lm.body AS lm_body, lm.kind AS lm_kind, lm.sender_id AS lm_sender, lm.file_kind AS lm_file, lm.audio_secs AS lm_secs,
                   lm.deleted AS lm_deleted, lm.created_at AS lm_at, lu.full_name AS lm_name, lm.project_id AS lm_post
            FROM conversation_members cm JOIN conversations c ON c.id = cm.conversation_id
            LEFT JOIN messages lm ON lm.id = (SELECT MAX(id) FROM messages WHERE conversation_id = c.id)
@@ -515,8 +537,23 @@ def send(conv_id):
     body = (request.form.get("body") or "").strip()[:4000]
     body = re.sub(r"\n{3,}", "\n\n", body)
     f = request.files.get("file")
+    voice = request.files.get("audio")
     stored = original = fkind = None
-    if f and f.filename:
+    secs = wave = None
+    if voice and voice.filename:
+        # mensagem de voz: o navegador grava em MP4 (Safari, Chrome) ou WebM/Ogg (Android, Firefox)
+        secs = request.form.get("secs", type=int)
+        wave = _wave(request.form.get("wave"))
+        if not secs or not 1 <= secs <= 600:
+            return _json(error="A gravação é demasiado curta."), 400
+        mime = (voice.mimetype or "").split(";")[0].strip().lower()
+        voice.filename = "voz." + AUDIO_EXT.get(mime, "webm")
+        fkind, body = "audio", ""
+        try:
+            original, stored = save_upload(voice, "audio")
+        except ValueError:
+            return _json(error="Não foi possível enviar a mensagem de voz."), 400
+    elif f and f.filename:
         fkind = "pdf" if f.filename.lower().endswith(".pdf") else "image"
         try:
             original, stored = save_upload(f, fkind)
@@ -526,6 +563,8 @@ def send(conv_id):
         return _json(error="Escreve uma mensagem."), 400
     db = get_db()
     mid = post_message(conv_id, user, body, file=(stored, original, fkind))
+    if fkind == "audio":
+        db.execute("UPDATE messages SET audio_secs = ?, audio_wave = ? WHERE id = ?", (secs, wave, mid))
     reply_to = request.form.get("reply_to", type=int)
     if reply_to and db.execute("SELECT 1 FROM messages WHERE id = ? AND conversation_id = ? AND kind != 'system'",
                                (reply_to, conv_id)).fetchone():
@@ -696,7 +735,7 @@ def delete_message(msg_id):
         abort(404)
     delete_upload(m["file_stored"])
     db.execute("UPDATE messages SET deleted = 1, body = '', file_stored = NULL, file_original = NULL, file_kind = NULL, "
-               "project_id = NULL WHERE id = ?", (msg_id,))
+               "project_id = NULL, audio_secs = NULL, audio_wave = NULL WHERE id = ?", (msg_id,))
     db.execute("DELETE FROM message_reactions WHERE message_id = ?", (msg_id,))
     db.execute("DELETE FROM poll_votes WHERE message_id = ?", (msg_id,))
     db.execute("DELETE FROM poll_options WHERE message_id = ?", (msg_id,))
@@ -878,7 +917,10 @@ def file(name):
                          (Path(name).name,)).fetchone()
     if not m or not _member(m["conversation_id"], user["id"]):
         abort(404)
-    resp = send_from_directory(current_app.config["UPLOAD_FOLDER"], Path(name).name, max_age=3600)
+    mime = None
+    if m["file_kind"] == "audio":
+        mime = {"m4a": "audio/mp4", "ogg": "audio/ogg"}.get(Path(name).suffix.lstrip(".").lower(), "audio/webm")
+    resp = send_from_directory(current_app.config["UPLOAD_FOLDER"], Path(name).name, max_age=3600, mimetype=mime)
     if m["file_kind"] == "pdf":
         resp.headers["Content-Disposition"] = f'inline; filename="{m["file_original"] or "documento.pdf"}"'
     resp.headers["Cache-Control"] = "private, max-age=3600"

@@ -135,3 +135,18 @@ html[data-theme="escuro"] .ch-reply button { background: #31282f; color: #d9ccd5
 @media (max-width: 560px) {
   html[data-theme="escuro"]:has(body.auth-page), html[data-theme="escuro"] body.auth-page { background: #1f1f1f; }
 }
+/* mensagens de voz */
+html[data-theme="escuro"] .vn-play { color: #d9ccd5; }
+html[data-theme="escuro"] .msg.is-mine .vn-play { color: #fbe1f0; }
+html[data-theme="escuro"] .vn-wave i { background: rgba(255, 255, 255, .22); }
+html[data-theme="escuro"] .vn-wave i.on, html[data-theme="escuro"] .vn-dot { background: #d9ccd5; }
+html[data-theme="escuro"] .msg.is-mine .vn-wave i { background: rgba(255, 255, 255, .25); }
+html[data-theme="escuro"] .msg.is-mine .vn-wave i.on, html[data-theme="escuro"] .msg.is-mine .vn-dot { background: #fbe1f0; }
+html[data-theme="escuro"] .vn.is-started .vn-wave i.on, html[data-theme="escuro"] .vn.is-started .vn-dot { background: #f07bbd; }
+html[data-theme="escuro"] .vn-mic { box-shadow: 0 0 0 2px #262027; }
+html[data-theme="escuro"] .msg.is-mine .vn-mic { box-shadow: 0 0 0 2px #5b2448; }
+html[data-theme="escuro"] .vn-rate { background: rgba(255, 255, 255, .2); }
+html[data-theme="escuro"] .ch-rec, html[data-theme="escuro"] .ch-lock { background: #262027; box-shadow: none; }
+html[data-theme="escuro"] .ch-rec-live i, html[data-theme="escuro"] .ch-rec-wave i.on { background: #f07bbd; }
+html[data-theme="escuro"] .ch-rec-play { color: #f07bbd; }
+html[data-theme="escuro"] .ch-lock.is-near { color: #f07bbd; }

@@ -127,6 +127,7 @@ ALLOWED_PDF_EXT = {"pdf"}
 MAX_IMAGES = 10  # fotos e vídeos por publicação
 MAX_VIDEOS = 2
 ALLOWED_VIDEO_EXT = {"mp4", "mov", "m4v", "webm"}
+ALLOWED_AUDIO_EXT = {"m4a", "webm", "ogg"}  # mensagens de voz gravadas no navegador
 
 
 # Motivos para denunciar uma publicação
