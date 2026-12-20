@@ -80,7 +80,7 @@
     {# Legenda: título e texto, como foram escritos #}
     <div class="pd-cap">
       <p translate="no"><b>{{ p.title }}</b></p>
-      <div class="pd-text" translate="no">{{ p.summary|mentions|nl2br }}</div>
+      <div class="pd-text" translate="no" data-more="8" data-more-style="bloco">{{ p.summary|mentions|nl2br }}</div>
     </div>
 
     {# Etiquetas curtas por baixo do texto #}
@@ -116,7 +116,7 @@
       <summary><span>{{ 'Mais sobre a oportunidade' if opp else 'Detalhes para investidores' }}</span>{% if not can_details %}<small>protegido</small>{% endif %}<i aria-hidden="true"></i></summary>
       <div class="pd-more-in">
         {% if can_details %}
-          {% if p.description %}<div class="pd-text" translate="no">{{ p.description|mentions|nl2br }}</div>{% endif %}
+          {% if p.description %}<div class="pd-text" translate="no" data-more="10" data-more-style="bloco">{{ p.description|mentions|nl2br }}</div>{% endif %}
           {% if p.pdf_stored %}<a class="btn btn-outline btn-block mt-2" href="{{ url_for('projects.plan_pdf', project_id=p.id) }}">Descarregar plano de negócio (PDF)</a>{% endif %}
         {% else %}
           <p class="pd-lock">Para proteger as ideias dos jovens, os detalhes e o plano de negócio só são mostrados a investidores verificados ou depois de o autor aceitar um pedido de contacto.

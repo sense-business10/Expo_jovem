@@ -843,7 +843,7 @@
         .then(function (html) {
           var tpl = document.createElement("template"); tpl.innerHTML = html;
           var grid = document.querySelector("[data-dir-results]");
-          more.remove(); grid.appendChild(tpl.content);
+          more.remove(); grid.appendChild(tpl.content); rebind(grid);
         }).catch(function () { more.disabled = false; more.classList.remove("is-loading"); });
     });
   }
@@ -1251,6 +1251,42 @@
     });
   });
 
+  // ---------------------------------------------------------------- «… mais»: textos longos mostram só as primeiras linhas
+  // fim: «… mais» no fim da última linha (como no Instagram) · abaixo: «mais» por baixo · bloco: «Ver mais / Ver menos» com esbatido
+  var moreCheck = function (el) {
+    if (el.classList.contains("is-open") || !el.offsetParent) return;
+    var over = el.scrollHeight - el.clientHeight > 3;
+    el.classList.toggle("has-more", over);
+    var btn = el.__moreBtn;
+    if (btn) btn.hidden = !over;
+  };
+  bindAll("[data-more]", function (el) {
+    var style = el.getAttribute("data-more-style") || "fim";
+    el.style.setProperty("--more-lines", el.getAttribute("data-more") || "3");
+    el.classList.add("more", "more-" + style);
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "more-btn"; btn.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    if (style === "fim") btn.innerHTML = '<span aria-hidden="true">… </span><b></b>';
+    else btn.innerHTML = "<b></b>";
+    var label = btn.querySelector("b");
+    label.textContent = style === "bloco" ? T("Ver mais") : T("mais");
+    if (style === "fim") el.appendChild(btn); else el.parentNode.insertBefore(btn, el.nextSibling);
+    el.__moreBtn = btn;
+    btn.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var open = !el.classList.contains("is-open");
+      el.classList.toggle("is-open", open); btn.setAttribute("aria-expanded", String(open));
+      if (style === "bloco") { label.textContent = open ? T("Ver menos") : T("Ver mais"); btn.classList.toggle("is-open", open);
+        if (!open) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+      else btn.hidden = true;
+    });
+    moreCheck(el);
+    requestAnimationFrame(function () { moreCheck(el); });
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll("[data-more]").forEach(moreCheck); });
+  var moreT = null;
+  window.addEventListener("resize", function () { clearTimeout(moreT); moreT = setTimeout(function () { document.querySelectorAll("[data-more]").forEach(moreCheck); }, 150); });
+
   // ---------------------------------------------------------------- Publicação em ecrã inteiro (como no Instagram)
   // Tocar num quadrado do perfil ou num vídeo do Início abre a publicação por cima de tudo: a foto ou o vídeo ocupa o
   // ecrã, com gostos, comentários e partilha ao lado. Desliza para cima para a seguinte; a seta de voltar fecha.
@@ -1288,8 +1324,7 @@
       scroller.addEventListener("click", function (e) {
         var snd = e.target.closest("[data-rv-sound]");
         if (snd) { muted = !muted; applyMute(); var v = active && currentVideo(active); if (v && v.paused) playV(v); return; }
-        var cap = e.target.closest("[data-rv-cap]");
-        if (cap) { var open = !cap.classList.contains("is-open"); cap.classList.toggle("is-open", open); cap.setAttribute("aria-expanded", String(open)); }
+
       });
       document.addEventListener("keydown", function (e) {
         if (!pv || pv.hidden) return;
@@ -1350,6 +1385,7 @@
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
         .then(function (html) {
           item.innerHTML = html; setup(item);
+          item.querySelectorAll("[data-more]").forEach(moreCheck);
           if (active === item) activate(item, true);
         })
         .catch(function () { item.innerHTML = '<div class="pvw-gone">' + T("Esta publicação já não está disponível.") + "</div>"; });

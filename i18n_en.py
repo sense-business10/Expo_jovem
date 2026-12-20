@@ -740,6 +740,7 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "mais": "more", "Ver mais": "See more", "Ver menos": "See less",
     "Publicação": "Post", "Fechar": "Close", "Esta publicação já não está disponível.": "This post is no longer available.",
     "Usar": "Use",
     "a escrever…": "typing…", "a gravar áudio…": "recording audio…", " está a escrever…": " is typing…",

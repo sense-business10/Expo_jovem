@@ -4192,3 +4192,33 @@ html.pvw-lock, html.pvw-lock body { overflow: hidden; overscroll-behavior: none;
 .rv-open:hover { color: #fff; }
 @media (min-width: 821px) { .pvw-x { left: 18px; top: 18px; } }
 @media (prefers-reduced-motion: reduce) { .rv-heart.is-pop { animation-duration: .01s; } .pvw { transition: none; } }
+
+/* ===================================================== v54 «… mais» em textos longos */
+.post, .dc { --more-bg: #fff; }
+.pf-bio, .ps-bio { --more-bg: var(--bg); }
+.ps-svc { --more-bg: #fff; }
+.more { position: relative; }
+.more:not(.is-open).more-fim, .more:not(.is-open).more-abaixo { display: -webkit-box; -webkit-line-clamp: var(--more-lines, 3); -webkit-box-orient: vertical; overflow: hidden; }
+.more:not(.is-open).more-bloco { max-height: calc(var(--more-lines, 8) * 1.55em); overflow: hidden; }
+.more.more-bloco.has-more:not(.is-open)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3.2em; pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--more-bg, var(--bg))); }
+.more-btn { border: 0; padding: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.more-btn[hidden] { display: none; }
+.more-btn b { font-weight: 600; }
+.more-btn:hover b { color: var(--ink); }
+/* «… mais» no fim da última linha */
+.more-fim > .more-btn { position: absolute; right: 0; bottom: 0; line-height: inherit; padding-left: 2.4em; background: linear-gradient(90deg, transparent, var(--more-bg, #fff) 2.1em); }
+.more-fim.is-open > .more-btn { display: none; }
+/* «mais» por baixo (publicação em ecrã inteiro) */
+.rv .more-btn { display: block; margin-top: 2px; color: rgba(255, 255, 255, .82); text-shadow: 0 1px 8px rgba(0, 0, 0, .45); font-size: .9rem; }
+.rv-cap.is-open { max-height: 38vh; overflow-y: auto; }
+/* «Ver mais / Ver menos» por baixo, nas páginas das publicações */
+.more-bloco + .more-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--brand); font-weight: 700; font-size: .92rem; }
+.more-bloco + .more-btn[hidden] { display: none; }
+.more-bloco + .more-btn::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.more-bloco + .more-btn.is-open::after { transform: translateY(2px) rotate(-135deg); }
+.more-bloco + .more-btn b { font-weight: 700; color: inherit; }
+.pd-more { --more-bg: var(--surface, #fff); }
+.pd-cap { --more-bg: var(--bg); }
+.more.is-open { display: block; -webkit-line-clamp: unset; max-height: none; overflow: visible; }
+.rv-cap.more.is-open { max-height: 38vh; overflow-y: auto; }

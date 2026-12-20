@@ -7,7 +7,7 @@
       <span class="dc-area">{{ r.area }}</span>
       <small class="dc-loc"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{{ r.municipality ~ ', ' if r.municipality }}{{ r.province }}</small></span>
   </a>
-  {% if r.service %}<p class="dc-svc" translate="no">{{ r.service }}</p>{% endif %}
+  {% if r.service %}<p class="dc-svc" translate="no" data-more="3">{{ r.service }}</p>{% endif %}
   {% if r.photos %}{% set urls = r.photos|map('dir_photo')|join('|') %}
   <div class="dc-photos n-{{ [r.photos|length, 3]|min }}">
     {% for p in r.photos[:3] %}<button type="button" class="dc-ph" data-lightbox="{{ urls }}" data-index="{{ loop.index0 }}" aria-label="Ver foto {{ loop.index }} do trabalho"><img src="{{ p|dir_photo }}" alt="" loading="lazy">{% if loop.last and r.photos|length > 3 %}<span class="dc-more">+{{ r.photos|length - 3 }}</span>{% endif %}</button>{% endfor %}

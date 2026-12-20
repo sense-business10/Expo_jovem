@@ -61,7 +61,7 @@
       <a class="rv-author" href="{{ person }}">{{ avatar_html(p.author_name, p.author_avatar) }}<b translate="no">{{ p.author_name }}</b></a>
       {% if not (me and (me.id == p.author_id or me.role == 'admin')) %}{{ follow_btn(p.author_id, 'is-sm rv-follow') }}{% endif %}
     </div>
-    <button type="button" class="rv-cap" data-rv-cap aria-expanded="false"><b translate="no">{{ p.title }}</b> <span translate="no">{{ p.summary }}</span></button>
+    <p class="rv-cap" data-more="2" data-more-style="abaixo"><b translate="no">{{ p.title }}</b> <span translate="no">{{ p.summary }}</span></p>
     <a class="rv-open" href="{{ url }}">{{ expo_icon(p.category, 14, 2.2) }}Ver publicação</a>
   </div>
 </section>

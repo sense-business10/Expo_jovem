@@ -318,7 +318,7 @@
   {% if p.like_count %}
   <p class="post-likes">Gostos: <b>{{ p.last_liker if p.last_liker else '' }}</b>{% if p.like_count > 1 %} e <b>{{ 'outra pessoa' if p.like_count == 2 else 'outras ' ~ (p.like_count - 1) ~ ' pessoas' }}</b>{% endif %}</p>
   {% endif %}
-  <p class="post-cap" translate="no"><a href="{{ url }}"><b>{{ p.title }}</b></a> {{ p.summary|mentions }}</p>
+  <p class="post-cap" translate="no" data-more="2"><a href="{{ url }}"><b>{{ p.title }}</b></a> {{ p.summary|mentions }}</p>
   <p class="post-time">{{ (p.approved_at or p.created_at)|ago }}{% if p.category == 'oportunidades' and p.deadline %} · <span class="post-dl">{{ p.deadline|deadline_label }}</span>{% endif %}</p>
 </article>
 {%- endmacro %}
