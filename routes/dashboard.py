@@ -5,7 +5,8 @@ from datetime import datetime
 from flask import Blueprint, Response, current_app, abort, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from constants import OCCUPATIONS, PROVINCES
+from areas import clean_place, match_area
+from constants import AREA_GROUPS, OCCUPATIONS, POPULAR_AREAS, PROVINCES
 from db import get_db
 from models import notifications, project_cards
 from security import (current_user, delete_upload, log_action, login_required, pending_message, save_upload,
@@ -188,12 +189,20 @@ def profile():
             errors["occupation"] = "Escolhe uma ocupação da lista."
         if errors:
             investor = db.execute("SELECT * FROM investor_profiles WHERE user_id = ?", (user["id"],)).fetchone()
-            return render_template("dashboard/profile.html", investor=investor, errors=errors, form=form), 400
+            return render_template("dashboard/profile.html", investor=investor, errors=errors, form=form, **_svc_ctx(user)), 400
         else:
             db.execute(
                 "UPDATE users SET full_name = ?, phone = ?, province = ?, occupation = ?, interest_area = ?, bio = ? WHERE id = ?",
-                (name, phone, form["province"], occupation, clean(form.get("interest_area"), 120),
+                (name, phone, form["province"], occupation,
+                 clean(form.get("interest_area"), 120) if user["role"] != "jovem" else user["interest_area"],
                  clean(form.get("bio"), 600), user["id"]))
+            if user["role"] == "jovem":
+                problem = _save_service(user, form, db)
+                if problem:
+                    db.rollback()
+                    investor = None
+                    return render_template("dashboard/profile.html", investor=investor, errors=problem, form=form,
+                                           **_svc_ctx(user)), 400
             if user["role"] == "investidor":
                 db.execute("UPDATE investor_profiles SET position = ?, sectors = ? WHERE user_id = ?",
                            (clean(form.get("position"), 100), clean(form.get("sectors"), 200), user["id"]))
@@ -207,7 +216,7 @@ def profile():
                 except ValueError as exc:
                     db.commit()
                     investor = db.execute("SELECT * FROM investor_profiles WHERE user_id = ?", (user["id"],)).fetchone()
-                    return render_template("dashboard/profile.html", investor=investor, form=form,
+                    return render_template("dashboard/profile.html", investor=investor, form=form, **_svc_ctx(user),
                                            errors={"avatar": str(exc) + " Escolhe uma foto JPG, PNG ou WebP."}), 400
                 else:
                     db.execute("UPDATE users SET avatar = ? WHERE id = ?", (stored, user["id"]))
@@ -222,7 +231,7 @@ def profile():
                 except ValueError as exc:
                     db.commit()
                     investor = db.execute("SELECT * FROM investor_profiles WHERE user_id = ?", (user["id"],)).fetchone()
-                    return render_template("dashboard/profile.html", investor=investor, form=form,
+                    return render_template("dashboard/profile.html", investor=investor, form=form, **_svc_ctx(user),
                                            errors={"cover": str(exc) + " Escolhe uma foto JPG, PNG ou WebP."}), 400
                 else:
                     db.execute("UPDATE users SET cover = ? WHERE id = ?", (stored_cover, user["id"]))
@@ -233,7 +242,41 @@ def profile():
             # volta ao perfil, onde se vê o que mudou
             return redirect(url_for("dashboard.index"))
     investor = db.execute("SELECT * FROM investor_profiles WHERE user_id = ?", (user["id"],)).fetchone()
-    return render_template("dashboard/profile.html", investor=investor)
+    return render_template("dashboard/profile.html", investor=investor, **_svc_ctx(user))
+
+
+def _svc_ctx(user):
+    age = age_from(user["birth_date"])
+    return {"area_groups": AREA_GROUPS, "popular_areas": POPULAR_AREAS,
+            "svc_photos": [p for p in (user["service_photos"] or "").split(",") if p],
+            "is_minor": age is not None and age < 18}
+
+
+def _save_service(user, form, db):
+    """Área, município, serviço e fotos do trabalho (pesquisa de profissionais). Devolve um erro ou None."""
+    area = match_area(form.get("area")) or None
+    keep = [p for p in (user["service_photos"] or "").split(",") if p]
+    drop = set(form.getlist("remove_photo"))
+    new = [f for f in request.files.getlist("service_photos") if f and f.filename][:max(0, 6 - len(keep) + len(drop & set(keep)))]
+    stored = []
+    for f in new:
+        try:
+            stored.append(save_upload(f, "image")[1])
+        except ValueError as exc:
+            for st in stored:
+                delete_upload(st)
+            return {"service_photos": str(exc) + " Usa fotos JPG, PNG ou WebP."}
+    for p in keep:
+        if p in drop:
+            delete_upload(p)
+    photos = ([p for p in keep if p not in drop] + stored)[:6]
+    age = age_from(user["birth_date"])
+    listed = 1 if form.get("in_directory") == "on" and (age is None or age >= 18) else 0
+    db.execute("""UPDATE users SET area = ?, interest_area = ?, municipality = ?, service = ?, service_photos = ?,
+                  in_directory = ? WHERE id = ?""",
+               (area, area, clean_place(form.get("municipality")) or None, clean(form.get("service"), 300) or None,
+                ",".join(photos) or None, listed, user["id"]))
+    return None
 
 
 @bp.route("/palavra-passe", methods=["POST"])
@@ -278,9 +321,12 @@ def delete_account():
     # Projetos deixam de aparecer logo; dados pessoais anonimizados (2.6)
     db.execute("UPDATE projects SET status = 'arquivado' WHERE author_id = ?", (user["id"],))
     delete_upload(user["avatar"])
+    for p in (user["service_photos"] or "").split(","):
+        if p:
+            delete_upload(p)
     db.execute(
         """UPDATE users SET status = 'eliminada', deleted_at = CURRENT_TIMESTAMP, phone = NULL, bio = NULL, avatar = NULL,
-               session_version = session_version + 1 WHERE id = ?""", (user["id"],))
+               service = NULL, service_photos = NULL, in_directory = 0, session_version = session_version + 1 WHERE id = ?""", (user["id"],))
     db.execute("DELETE FROM oauth_accounts WHERE user_id = ?", (user["id"],))
     db.commit()
     log_action(user["id"], "ACCOUNT_DELETE", "")

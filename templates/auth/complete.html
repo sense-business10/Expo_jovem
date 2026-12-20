@@ -1,0 +1,62 @@
+{% extends "auth/_layout.html" %}
+{% from "partials/macros.html" import csrf, select_options with context %}
+{% from "auth/_area_pick.html" import area_pick with context %}
+{% block title %}Completa o teu perfil — Expo Jovem{% endblock %}
+{% block shell_class %}reg{% endblock %}
+{% block art %}{% endblock %}
+{% block auth %}
+<form method="post" class="reg reg-complete" id="complete-form" enctype="multipart/form-data" novalidate>
+  {{ csrf() }}
+  <div class="reg-top">
+    <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Jovem" width="30" height="30">
+    <span class="reg-done"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Conta criada</span>
+  </div>
+  <h1>Falta só o teu perfil</h1>
+  <p class="reg-lead">Diz-nos quem és e onde estás. Demora um minuto.</p>
+
+  <div class="reg-fields">
+    <div class="fx"><label for="full_name">Nome e apelido</label>
+      <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" maxlength="120" autocomplete="name" autocapitalize="words" placeholder="Ex.: Ana Kiluange" minlength="3" required{{ finv('full_name', errors) }}>{{ ferr('full_name', errors) }}</div>
+    <div class="fx"><label for="birth_date">Data de nascimento</label>
+      <input type="date" id="birth_date" name="birth_date" value="{{ form.birth_date }}" required aria-describedby="birth-help"{{ finv('birth_date', errors) }}>{{ ferr('birth_date', errors) }}
+      <small class="fx-help" id="birth-help">Não aparece no perfil. A Expo Jovem é para quem tem entre 14 e 35 anos.</small></div>
+    <div id="guardian-fields" class="guardian hidden">
+      <p><b>Tens menos de 18 anos.</b> O teu encarregado de educação recebe um email para autorizar a conta.</p>
+      <div class="fx"><label for="guardian_name">Nome do encarregado</label>
+        <input type="text" id="guardian_name" name="guardian_name" value="{{ form.guardian_name }}" maxlength="120"{{ finv('guardian_name', errors) }}>{{ ferr('guardian_name', errors) }}</div>
+      <div class="fx"><label for="guardian_contact">Email do encarregado</label>
+        <input type="email" id="guardian_contact" name="guardian_contact" value="{{ form.guardian_contact }}" maxlength="190" inputmode="email" autocapitalize="off"{{ finv('guardian_contact', errors) }}>{{ ferr('guardian_contact', errors) }}</div>
+    </div>
+    <div class="fx-row">
+      <div class="fx"><label for="province">Província</label>
+        <select id="province" name="province" required data-muni-province{{ finv('province', errors) }}>{{ select_options(provinces, form.province, 'Escolher') }}</select>{{ ferr('province', errors) }}</div>
+      <div class="fx"><label for="municipality">Município</label>
+        <input type="text" id="municipality" name="municipality" value="{{ form.municipality }}" maxlength="80" minlength="2" required autocapitalize="words" list="muni-list" placeholder="Ex.: Chitato" data-muni{{ finv('municipality', errors) }}>{{ ferr('municipality', errors) }}
+        <datalist id="muni-list"></datalist></div>
+    </div>
+    {{ area_pick(form.area, errors, area_groups, popular_areas) }}
+  </div>
+
+  <section class="reg-extra">
+    <h2>O teu serviço <span class="opt">opcional</span></h2>
+    <p class="reg-note">Aparece na pesquisa de profissionais: quem procura vê o teu nome, o que fazes e fotos do teu trabalho.</p>
+    <div class="fx"><label for="service">O que fazes ou ofereces</label>
+      <textarea id="service" name="service" rows="3" maxlength="300" data-max="300" placeholder="Ex.: Instalações eléctricas residenciais e industriais. Disponível para trabalhar na Lunda Norte.">{{ form.service }}</textarea></div>
+    <div class="fx" data-photos="6">
+      <span class="fx-lab">Fotos do teu trabalho <span class="opt">até 6</span></span>
+      <div class="sp-grid" data-photos-grid>
+        <label class="sp-add"><input type="file" name="service_photos" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" data-photos-input>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></label>
+      </div>
+      {{ ferr('service_photos', errors) }}
+    </div>
+    <label class="terms" id="dir-field"><input type="checkbox" name="in_directory" {{ 'checked' if (form.in_directory == 'on' or request.method == 'GET') }}>
+      <span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+      <span>Aparecer na pesquisa de profissionais e fornecedores</span></label>
+  </section>
+
+  <div class="reg-cta">
+    <button type="submit" class="reg-btn">Guardar e entrar</button>
+  </div>
+</form>
+{% endblock %}

@@ -19,18 +19,20 @@
 
   <!-- 1 · Quem és -->
   <section class="reg-step" data-step="1">
-    <h1>Cria a tua conta</h1>
-    <p class="reg-lead">Primeiro, diz-nos como vais usar a Expo Jovem.</p>
+    <h1>{{ 'Conta de organização' if org_only else 'Cria a tua conta' }}</h1>
+    <p class="reg-lead">{{ 'Para investidores, empresas, universidades, escolas e ONG.' if org_only else 'Primeiro, diz-nos como vais usar a Expo Jovem.' }}</p>
     <fieldset class="kind-pick">
       <legend class="sr-only">Tipo de conta</legend>
+      {% if not org_only %}
       <label class="kind">
         <input type="radio" name="tipo" value="jovem" {{ 'checked' if t in ('jovem', '') }} required>
         <span class="kind-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span>
         <span class="kind-txt"><b>Sou jovem</b><small>Quero mostrar uma ideia, projeto ou talento e candidatar-me a oportunidades.</small></span>
         <span class="kind-tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
       </label>
+      {% endif %}
       <label class="kind">
-        <input type="radio" name="tipo" value="investidor" {{ 'checked' if t == 'investidor' }}>
+        <input type="radio" name="tipo" value="investidor" {{ 'checked' if t == 'investidor' or (org_only and not t) }}>
         <span class="kind-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M3 12.5h18"/></svg></span>
         <span class="kind-txt"><b>Sou investidor ou empresa</b><small>Procuro projetos para apoiar e quero publicar financiamento.</small></span>
         <span class="kind-tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
@@ -43,6 +45,7 @@
       </label>
     </fieldset>
     {{ ferr('tipo', errors) }}
+    {% if org_only %}<p class="reg-note"><a href="{{ url_for('auth.register') }}">Não és organização? Cria a tua conta em 3 passos.</a></p>{% endif %}
     <p class="reg-note">É grátis. Contas de investidor e de organização são confirmadas pela equipa em até 48 horas.</p>
     {% if social %}
     <p class="soc-note">{{ social_logo(social.p, 18) }}<span>A criar conta com <b>{{ social.label }}</b> · {{ social.email }}</span></p>

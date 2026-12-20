@@ -12,7 +12,8 @@
     <span class="pf-avatar ps-avatar{{ ' has-photo' if person.avatar }}">{% if person.avatar %}<img src="{{ url_for('projects.avatar', name=person.avatar) }}" alt="">{% else %}{{ person.full_name|initials }}{% endif %}</span>
     <div class="ps-main">
       <h1 class="ps-name">{{ person.full_name }}</h1>
-      <p class="ps-loc">{{ ROLE_LABELS[person.role] }}{% if person.province %} · {{ person.province }}{% endif %}</p>
+      {% if person.area %}<p class="ps-area">{{ person.area }}</p>{% endif %}
+      <p class="ps-loc">{% if not person.area %}{{ ROLE_LABELS[person.role] }} · {% endif %}{% if person.municipality %}{{ person.municipality }}, {% endif %}{{ person.province or '' }}</p>
       <dl class="ps-stats">
         <div><dd>{{ posts|length }}</dd><dt>{{ 'publicação' if posts|length == 1 else 'publicações' }}</dt></div>
         <a href="{{ url_for('social.people', user_id=person.id, kind='seguidores') }}"><dd data-followers="{{ person.id }}">{{ counts.followers }}</dd><dt>{{ 'seguidor' if counts.followers == 1 else 'seguidores' }}</dt></a>
@@ -21,6 +22,16 @@
     </div>
   </section>
   {% if person.bio %}<p class="ps-bio">{{ person.bio }}</p>{% endif %}
+  {% set sp = (person.service_photos or '').split(',')|select|list %}
+  {% if person.service or sp %}
+  <section class="ps-svc">
+    <h2>Serviço</h2>
+    {% if person.service %}<p translate="no">{{ person.service }}</p>{% endif %}
+    {% if sp %}{% set urls = sp|map('dir_photo')|join('|') %}
+    <div class="ps-svc-photos">{% for p in sp %}<button type="button" data-lightbox="{{ urls }}" data-index="{{ loop.index0 }}" aria-label="Ver foto {{ loop.index }}"><img src="{{ p|dir_photo }}" alt="" loading="lazy"></button>{% endfor %}</div>
+    {% endif %}
+  </section>
+  {% endif %}
   <div class="ps-actions">
     {{ follow_btn(person.id, 'is-lg') }}
     {% if follows_me %}<span class="ps-tag">Segue-te</span>{% endif %}
@@ -29,7 +40,7 @@
   {% if posts %}
   <div class="pf-grid ps-grid">
     {% for p in posts %}
-    <a class="pf-tile x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}" title="{{ p.title }}">
+    <a class="pf-tile x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}"{% if p.status == 'aprovado' %} data-pv="{{ p.id }}"{% endif %} title="{{ p.title }}">
       {% if p.cover and p.cover|is_video %}<video src="{{ url_for('projects.media', name=p.cover) }}#t=0.1" muted playsinline preload="metadata"></video><span class="pf-tile-vid" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>{% if (p.gallery or '').count(',') %}<span class="pf-tile-many" aria-hidden="true"></span>{% endif %}
       {% elif p.cover %}<img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% if (p.gallery or '').count(',') %}<span class="pf-tile-many" aria-hidden="true"></span>{% endif %}
       {% else %}<span class="pf-tile-art"><span class="pf-tile-ico">{{ expo_icon(p.category, 20, 1.9) }}</span><b>{{ p.title }}</b></span>{% endif %}

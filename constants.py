@@ -138,3 +138,50 @@ POST_REPORT_REASONS = {
     "copia": "Copia o trabalho de outra pessoa",
     "outro": "Outro motivo",
 }
+
+
+# Áreas (cursos e profissões) escolhidas no registo e usadas na pesquisa de profissionais e fornecedores.
+# Agrupadas por categoria de serviço; quem não encontra a sua área pode escrevê-la.
+AREA_GROUPS = {
+    "Técnicos e construção": [
+        "Electricista", "Canalizador", "Pedreiro", "Carpinteiro", "Serralheiro", "Soldador", "Pintor de construção",
+        "Mecânico auto", "Mecânico industrial", "Técnico de frio e climatização", "Técnico de electrónica",
+        "Operador de máquinas pesadas", "Técnico de minas", "Topógrafo",
+    ],
+    "Engenharia e arquitectura": [
+        "Engenharia Civil", "Engenharia Electrotécnica", "Engenharia Mecânica", "Engenharia de Minas",
+        "Engenharia de Petróleos", "Engenharia Química", "Engenharia Informática", "Engenharia Agronómica",
+        "Engenharia do Ambiente", "Arquitectura",
+    ],
+    "Tecnologia e criatividade": [
+        "Programação e desenvolvimento", "Redes e telecomunicações", "Suporte informático", "Ciência de dados",
+        "Design gráfico", "Marketing digital", "Fotografia e vídeo",
+    ],
+    "Saúde": [
+        "Medicina", "Enfermagem", "Análises clínicas", "Farmácia", "Psicologia", "Fisioterapia", "Nutrição",
+        "Medicina dentária",
+    ],
+    "Gestão, finanças e direito": [
+        "Gestão de empresas", "Contabilidade e finanças", "Economia", "Recursos humanos",
+        "Secretariado e administração", "Logística", "Comércio e vendas", "Direito",
+    ],
+    "Educação, comunicação e social": [
+        "Ensino e explicações", "Ciências da educação", "Serviço social", "Sociologia", "Línguas e tradução",
+        "Jornalismo e comunicação", "Relações públicas",
+    ],
+    "Serviços e fornecedores": [
+        "Catering e restauração", "Cozinha e pastelaria", "Transporte de pessoas", "Transporte de mercadorias",
+        "Motorista", "Gráfica e impressão", "Limpeza", "Segurança privada", "Eventos e decoração",
+        "Moda e costura", "Cabeleireiro e estética", "Hotelaria e turismo",
+    ],
+    "Agricultura, mar e ambiente": [
+        "Agricultura", "Agropecuária", "Pescas", "Veterinária", "Geologia", "Ambiente",
+    ],
+    "Artes, cultura e desporto": [
+        "Música", "Artes plásticas", "Dança", "Teatro e cinema", "Artesanato", "Desporto",
+    ],
+}
+AREAS = [a for group in AREA_GROUPS.values() for a in group]
+AREA_GROUP_OF = {a: g for g, items in AREA_GROUPS.items() for a in items}
+POPULAR_AREAS = ["Electricista", "Engenharia Informática", "Catering e restauração", "Enfermagem", "Contabilidade e finanças",
+                 "Gráfica e impressão", "Transporte de mercadorias", "Design gráfico", "Direito", "Agricultura"]

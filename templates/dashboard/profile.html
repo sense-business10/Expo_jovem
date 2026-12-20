@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import csrf, select_options with context %}
+{% from "auth/_area_pick.html" import area_pick with context %}
 {% block title %}Dados pessoais — Expo Jovem{% endblock %}
 {% block app_title %}Dados pessoais{% endblock %}
 {% block app_back %}{{ url_for('dashboard.settings') }}{% endblock %}
@@ -51,7 +52,7 @@
           <input type="tel" id="phone" name="phone" value="{{ f.phone or '' }}" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="Ex.: +244 912 000 000"{{ finv('phone', errors) }}>{{ ferr('phone', errors) }}
           <small class="fx-help">Só é mostrado a quem aceitares contacto.</small></div>
         <div class="fx"><label for="province">Província</label>
-          <select id="province" name="province"{{ finv('province', errors) }}>{{ select_options(PROVINCES, f.province) }}</select>{{ ferr('province', errors) }}</div>
+          <select id="province" name="province" data-muni-province{{ finv('province', errors) }}>{{ select_options(PROVINCES, f.province) }}</select>{{ ferr('province', errors) }}</div>
       </section>
 
       <section class="set-card">
@@ -67,8 +68,10 @@
           {{ ferr('occupation', errors) }}
         </fieldset>
         {% endif %}
+        {% if u.role != 'jovem' %}
         <div class="fx"><label for="interest_area">Área de interesse <span class="opt">opcional</span></label>
           <input type="text" id="interest_area" name="interest_area" value="{{ f.interest_area or '' }}" maxlength="120" placeholder="Ex.: agricultura, tecnologia, moda"></div>
+        {% endif %}
         {% if u.role == 'investidor' and investor %}
         <div class="fx"><label for="position">Cargo</label>
           <input type="text" id="position" name="position" value="{{ investor.position or '' }}" maxlength="100"></div>
@@ -78,6 +81,39 @@
         <div class="fx"><label for="bio">Apresentação <span class="opt">opcional</span></label>
           <textarea id="bio" name="bio" rows="4" maxlength="600" data-max="600" placeholder="Duas ou três frases sobre ti e o que estás a construir.">{{ f.bio or '' }}</textarea></div>
       </section>
+
+      {% if u.role == 'jovem' %}
+      <section class="set-card" id="servico">
+        <h2 class="set-title">O teu serviço</h2>
+        <p class="set-note">Aparece na pesquisa de <a href="{{ url_for('directory.index') }}">Profissionais e fornecedores</a>: quem procura vê o teu nome, a tua área, o que fazes e fotos do teu trabalho.</p>
+        {{ area_pick(f.area or (u.interest_area if not form else ''), errors, area_groups, popular_areas) }}
+        <div class="fx"><label for="municipality">Município <span class="opt">onde estás ou trabalhas</span></label>
+          <input type="text" id="municipality" name="municipality" value="{{ f.municipality or '' }}" maxlength="80" autocapitalize="words" list="muni-list" placeholder="Ex.: Chitato" data-muni>
+          <datalist id="muni-list"></datalist></div>
+        <div class="fx"><label for="service">O que fazes ou ofereces <span class="opt">opcional</span></label>
+          <textarea id="service" name="service" rows="3" maxlength="300" data-max="300" placeholder="Ex.: Instalações eléctricas residenciais e industriais. Disponível para trabalhar na Lunda Norte.">{{ f.service or '' }}</textarea></div>
+        <div class="fx" data-photos="6">
+          <span class="fx-lab">Fotos do teu trabalho <span class="opt">até 6</span></span>
+          <div class="sp-grid" data-photos-grid>
+            {% for p in svc_photos %}
+            <span class="sp-item" data-kept><img src="{{ p|dir_photo }}" alt="">
+              <label class="sp-x" aria-label="Tirar esta foto"><input type="checkbox" name="remove_photo" value="{{ p }}" class="sr-only" data-photo-remove>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></label></span>
+            {% endfor %}
+            <label class="sp-add"><input type="file" name="service_photos" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" data-photos-input>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></label>
+          </div>
+          {{ ferr('service_photos', errors) }}
+        </div>
+        {% if is_minor %}
+        <p class="set-note">Como tens menos de 18 anos, o teu perfil não aparece na pesquisa de profissionais.</p>
+        {% else %}
+        <label class="terms"><input type="checkbox" name="in_directory" {{ 'checked' if (form.in_directory == 'on' if form else u.in_directory) }}>
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+          <span>Aparecer na pesquisa de profissionais e fornecedores</span></label>
+        {% endif %}
+      </section>
+      {% endif %}
 
       <div class="st-save">
         <button class="reg-btn" type="submit">Guardar alterações</button>

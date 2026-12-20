@@ -38,6 +38,13 @@ def _migrate(db):
     for col in ("subtype", "deadline", "apply_url"):
         if col not in cols:
             db.execute(f"ALTER TABLE projects ADD COLUMN {col} TEXT")
+    ucols = {r[1] for r in db.execute("PRAGMA table_info(users)").fetchall()}
+    for col, ddl in (("area", "TEXT"), ("municipality", "TEXT"), ("service", "TEXT"), ("service_photos", "TEXT"),
+                     ("in_directory", "INTEGER NOT NULL DEFAULT 1"), ("profile_done", "INTEGER NOT NULL DEFAULT 1")):
+        if ucols and col not in ucols:
+            db.execute(f"ALTER TABLE users ADD COLUMN {col} {ddl}")  # registo simples e pesquisa de profissionais
+    if ucols:
+        db.execute("CREATE INDEX IF NOT EXISTS idx_users_directory ON users(province, area)")
     mcols = {r[1] for r in db.execute("PRAGMA table_info(messages)").fetchall()}
     if mcols and "project_id" not in mcols:
         db.execute("ALTER TABLE messages ADD COLUMN project_id INTEGER")  # publicação partilhada numa conversa

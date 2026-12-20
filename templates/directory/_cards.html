@@ -1,0 +1,24 @@
+{# Cartões da pesquisa: nome, área, onde está, o serviço e fotos do trabalho #}
+{% for r in rows %}
+<article class="dc">
+  <a class="dc-head" href="{{ url_for('social.person', user_id=r.id) }}">
+    {{ avatar_html(r.full_name, r.avatar, 'avatar-md') }}
+    <span class="dc-who"><b translate="no">{{ r.full_name }}</b>
+      <span class="dc-area">{{ r.area }}</span>
+      <small class="dc-loc"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{{ r.municipality ~ ', ' if r.municipality }}{{ r.province }}</small></span>
+  </a>
+  {% if r.service %}<p class="dc-svc" translate="no">{{ r.service }}</p>{% endif %}
+  {% if r.photos %}{% set urls = r.photos|map('dir_photo')|join('|') %}
+  <div class="dc-photos n-{{ [r.photos|length, 3]|min }}">
+    {% for p in r.photos[:3] %}<button type="button" class="dc-ph" data-lightbox="{{ urls }}" data-index="{{ loop.index0 }}" aria-label="Ver foto {{ loop.index }} do trabalho"><img src="{{ p|dir_photo }}" alt="" loading="lazy">{% if loop.last and r.photos|length > 3 %}<span class="dc-more">+{{ r.photos|length - 3 }}</span>{% endif %}</button>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="dc-act">
+    {% if not me or me.id != r.id %}
+    <a class="dc-msg" href="{{ url_for('chat.direct', user_id=r.id) if me else url_for('auth.login', next=url_for('chat.direct', user_id=r.id)) }}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg>Enviar mensagem</a>
+    {% else %}<a class="dc-msg is-me" href="{{ url_for('dashboard.profile') }}">Editar o meu serviço</a>{% endif %}
+    <a class="dc-see" href="{{ url_for('social.person', user_id=r.id) }}">Ver perfil</a>
+  </div>
+</article>
+{% endfor %}
+{% if more %}<button type="button" class="dc-load" data-dir-more="{{ next_offset }}">Ver mais</button>{% endif %}

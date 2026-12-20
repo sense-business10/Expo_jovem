@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Profissionais e fornecedores — Expo Jovem{% endblock %}
+{% block app_title %}Profissionais{% endblock %}
+{% block body_class %}page-directory{% endblock %}
+{% block content %}
+<div class="container dir-wrap">
+  <header class="dir-head">
+    <h1>Profissionais e fornecedores</h1>
+    <p>Escolhe a província, o município e o serviço. Encontra quem está disponível na região e fala diretamente.</p>
+  </header>
+
+  <form class="dir-filters" method="get" action="{{ url_for('directory.index') }}" data-dir-form role="search">
+    <div class="dir-q">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <label class="sr-only" for="dir-q">Procurar</label>
+      <input type="search" id="dir-q" name="q" value="{{ sel.q }}" maxlength="60" placeholder="Procurar por nome ou serviço" enterkeyhint="search">
+    </div>
+    <div class="dir-selects">
+      <label class="dir-sel"><span>Província</span>
+        <select name="provincia" data-dir-province>
+          <option value="">Todas</option>
+          {% for p in provinces %}<option value="{{ p }}" {{ 'selected' if sel.provincia == p }}>{{ p }}</option>{% endfor %}
+        </select></label>
+      <label class="dir-sel"><span>Município</span>
+        <select name="municipio" data-dir-muni {{ 'disabled' if not sel.provincia }}>
+          <option value="">{{ 'Todos' if sel.provincia else 'Escolhe a província' }}</option>
+          {% for m in municipalities %}<option value="{{ m.name }}" {{ 'selected' if sel.municipio|lower == m.name|lower }}>{{ m.name }} ({{ m.n }})</option>{% endfor %}
+        </select></label>
+      <label class="dir-sel is-wide"><span>Categoria de serviço</span>
+        <select name="categoria">
+          <option value="">Todas as categorias</option>
+          {% for g, items in groups.items() %}
+          <optgroup label="{{ g }}">
+            <option value="g:{{ g }}" {{ 'selected' if sel.categoria == 'g:' ~ g }}>Todos em {{ g }}</option>
+            {% for a in items %}<option value="{{ a }}" {{ 'selected' if sel.categoria == a }}>{{ a }}</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+          <option value="outras" {{ 'selected' if sel.categoria == 'outras' }}>Outras áreas</option>
+        </select></label>
+    </div>
+    <button class="dir-go" type="submit">Procurar</button>
+  </form>
+
+  <p class="dir-count" aria-live="polite"><span><b>{{ total }}</b> {{ 'profissional encontrado' if total == 1 else 'profissionais encontrados' }}{% if sel.municipio %} em {{ sel.municipio }}{% elif sel.provincia %} em {{ sel.provincia }}{% endif %}</span>
+    {% if sel.provincia or sel.categoria or sel.q %}<a class="dir-reset" href="{{ url_for('directory.index') }}">Limpar filtros</a>{% endif %}</p>
+
+  {% if rows %}
+  <div class="dc-grid" data-dir-results>{% include "directory/_cards.html" %}</div>
+  {% else %}
+  <div class="empty-soft dir-empty">
+    <b>Ainda ninguém {{ 'nesta região' if sel.provincia else 'com estes filtros' }}</b>
+    <p>{% if sel.municipio %}Experimenta procurar em toda a província de {{ sel.provincia }}.{% elif sel.categoria %}Experimenta outra categoria ou outra província.{% else %}Quando os profissionais completarem o perfil, aparecem aqui.{% endif %}</p>
+  </div>
+  {% endif %}
+
+  {% if not me %}
+  <aside class="dir-join">
+    <b>És profissional ou tens um negócio?</b>
+    <p>Cria conta em 3 passos e aparece nesta pesquisa.</p>
+    <a class="reg-btn" href="{{ url_for('auth.register') }}">Criar conta</a>
+  </aside>
+  {% elif me.role == 'jovem' and not (me.service and me.in_directory) %}
+  <aside class="dir-join">
+    <b>Queres aparecer aqui?</b>
+    <p>Descreve o teu serviço e põe fotos do teu trabalho no perfil.</p>
+    <a class="reg-btn" href="{{ url_for('dashboard.profile') }}#servico">Mostrar o meu serviço</a>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

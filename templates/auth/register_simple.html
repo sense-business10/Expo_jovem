@@ -1,0 +1,84 @@
+{% extends "auth/_layout.html" %}
+{% from "partials/macros.html" import csrf, social_logo with context %}
+{% from "auth/_area_pick.html" import area_pick with context %}
+{% block title %}Criar conta — Expo Jovem{% endblock %}
+{% block shell_class %}reg{% endblock %}
+{% block art %}{% endblock %}
+{% block auth %}
+<form method="post" class="reg reg-simple" id="reg-form" novalidate data-start="{{ start or 1 }}">
+  {{ csrf() }}
+  <div class="reg-top">
+    <a class="reg-icon-btn" id="reg-exit" href="{{ url_for('auth.login') }}" aria-label="Voltar ao início de sessão">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <button type="button" class="reg-icon-btn" id="reg-back" aria-label="Passo anterior" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Jovem" width="30" height="30">
+    <div class="reg-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+    <span class="reg-count" id="reg-count" aria-live="polite">1 de 3</span>
+  </div>
+
+  <!-- 1 · Email -->
+  <section class="reg-step" data-step="1">
+    <h1>Cria a tua conta</h1>
+    <p class="reg-lead">São só 3 passos. Começa pelo teu email.</p>
+    <div class="reg-fields">
+      <div class="fx">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="190" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nome@exemplo.ao" required{{ finv('email', errors) }}>{{ ferr('email', errors) }}
+        <small class="fx-help">Enviamos-te um código para confirmar que é teu.</small>
+      </div>
+    </div>
+    {% if social_ready('google') or social_ready('apple') %}
+    {% set g_ok, a_ok = social_ready('google'), social_ready('apple') %}
+    <div class="login-divider reg-divider">ou cria a conta com</div>
+    <div class="login-social reg-social{{ ' is-one' if not (g_ok and a_ok) }}">
+      {% if g_ok %}<a href="{{ url_for('oauth.start', provider='google') }}" aria-label="Criar conta com Google" data-social>{{ social_logo('google') }}<span>Google</span></a>{% endif %}
+      {% if a_ok %}<a href="{{ url_for('oauth.start', provider='apple') }}" aria-label="Criar conta com Apple" data-social>{{ social_logo('apple') }}<span>Apple</span></a>{% endif %}
+    </div>
+    {% endif %}
+    <a class="reg-org" href="{{ url_for('auth.register', conta='organizacao') }}">
+      <span class="reg-org-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M3 12.5h18"/></svg></span>
+      <span><b>És investidor, empresa ou organização?</b><small>Cria uma conta de organização</small></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </section>
+
+  <!-- 2 · Palavra-passe -->
+  <section class="reg-step" data-step="2">
+    <h1>Escolhe uma palavra-passe</h1>
+    <p class="reg-lead">Vais usá-la com o teu email para entrar.</p>
+    <div class="reg-fields">
+      <div class="fx">
+        <label for="password">Palavra-passe</label>
+        <div class="fx-pw">
+          <input type="password" id="password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-rules"{{ finv('password', errors) }}>
+          <button type="button" class="eye" data-toggle-password="password" aria-label="Mostrar palavra-passe" aria-pressed="false">
+            <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            <svg class="eye-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>{{ ferr('password', errors) }}
+        <ul class="pw-rules" id="pw-rules">
+          <li data-rule="len">Pelo menos 10 caracteres</li>
+          <li data-rule="mix">Letras e números</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Área -->
+  <section class="reg-step" data-step="3">
+    <h1>Qual é a tua área?</h1>
+    <p class="reg-lead">O teu curso ou profissão. É assim que empresas e pessoas te encontram.</p>
+    <div class="reg-fields">
+      {{ area_pick(form.area, errors, area_groups, popular_areas) }}
+      <p class="reg-legal">Ao criar conta, aceitas os <a href="{{ url_for('main.terms') }}" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="{{ url_for('main.privacy') }}" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+    </div>
+  </section>
+
+  <div class="reg-cta">
+    <button type="button" class="reg-btn" id="reg-next">Continuar</button>
+    <button type="submit" class="reg-btn" id="reg-submit">Criar conta</button>
+    <p class="reg-foot">Já tens conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+  </div>
+</form>
+{% endblock %}

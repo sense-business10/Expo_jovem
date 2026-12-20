@@ -606,6 +606,23 @@ def comment(project_id):
     return redirect(url_for("projects.detail", project_id=project_id) + f"#c{cur.lastrowid}")
 
 
+@bp.route("/projetos/<int:project_id>/ecra")
+def reel(project_id):
+    """Uma publicação em ecrã inteiro (como no Instagram): foto ou vídeo a ocupar o ecrã, gostos, comentários e partilha."""
+    user = current_user()
+    project = _load(project_id)
+    if not can_view_project(user, project):
+        abort(404)
+    card = get_project(project_id)
+    if not card:
+        abort(404)
+    db = get_db()
+    if project["status"] == "aprovado" and not (user and is_member(user["id"], project_id)):
+        db.execute("UPDATE projects SET views = views + 1 WHERE id = ?", (project_id,))
+        db.commit()
+    return render_template("projects/_reel.html", p=card)
+
+
 @bp.route("/projetos/<int:project_id>/comentarios")
 def comments_json(project_id):
     """Comentários para a folha que abre no feed (o mesmo desenho da página da publicação)."""

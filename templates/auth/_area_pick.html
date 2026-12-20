@@ -1,0 +1,20 @@
+{# Escolher o curso ou profissão: escrever filtra a lista; tocar escolhe; pode-se usar o que se escreveu #}
+{% macro area_pick(value, errors, groups, popular, label='Curso ou profissão') -%}
+<div class="fx ap" data-area-pick>
+  <label for="area">{{ label }}</label>
+  <div class="ap-box">
+    <svg class="ap-ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+    <input type="text" id="area" name="area" value="{{ value or '' }}" maxlength="80" minlength="2" required autocomplete="off" autocapitalize="sentences"
+      placeholder="Ex.: Electricista, Enfermagem" aria-describedby="area-help" aria-controls="ap-list" aria-autocomplete="list"{{ finv('area', errors) }}>
+    <button type="button" class="ap-clear" data-ap-clear aria-label="Apagar" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  </div>
+  {{ ferr('area', errors) }}
+  <small class="fx-help" id="area-help">Não encontras? Escreve a tua e toca em «Usar».</small>
+  <div class="ap-list" id="ap-list" role="listbox" aria-label="Cursos e profissões">
+    <span class="ap-cap" data-ap-cap>Mais escolhidas</span>
+    {% for g, items in groups.items() %}{% for a in items %}<button type="button" role="option" class="ap-opt{{ ' is-pop' if a in popular }}" data-area="{{ a }}" data-group="{{ g }}" aria-selected="{{ 'true' if value == a else 'false' }}">{{ a }}</button>{% endfor %}{% endfor %}
+    <button type="button" class="ap-opt ap-own" data-ap-own hidden></button>
+    <span class="ap-none" data-ap-none hidden>Sem resultados.</span>
+  </div>
+</div>
+{%- endmacro %}

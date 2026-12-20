@@ -10,6 +10,11 @@
       <h1>Expos</h1>
       <p>Escolhe uma área para ver as publicações.</p>
     </header>
+    <a class="dir-cta" href="{{ url_for('directory.index') }}">
+      <span class="dir-cta-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5 1.5 0 2.9.5 4 1.4"/><circle cx="17.5" cy="15.5" r="3"/><path d="M21.5 19.5l-1.8-1.8"/></svg></span>
+      <span class="dir-cta-txt"><b>Profissionais e fornecedores</b><small>Electricistas, catering, impressão, transporte… por província e município.</small></span>
+      <svg class="dir-cta-go" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
     <nav class="xg" aria-label="Áreas">
       {% for k, e in EXPOS.items() %}{% set n = expo_counts.get(k, 0) %}{% set nw = new_week.get(k, 0) %}
       <a class="xg-card x-{{ k }}" href="{{ url_for('projects.expo', slug=k) }}">

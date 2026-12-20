@@ -8,11 +8,12 @@ from datetime import datetime, timedelta
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from constants import INSTITUTION_TYPES, OCCUPATIONS, PROVINCES
+from areas import clean_place, match_area, name_from_email
+from constants import AREA_GROUPS, INSTITUTION_TYPES, OCCUPATIONS, POPULAR_AREAS, PROVINCES
 from db import get_db
 from models import approved_institutions
-from security import (clear_attempts, current_user, field_errors_later, log_action, login_user,
-                      record_failed_attempt, send_email, too_many_attempts, verify_csrf)
+from security import (clear_attempts, current_user, delete_upload, field_errors_later, log_action, login_required,
+                      login_user, record_failed_attempt, save_upload, send_email, too_many_attempts, verify_csrf)
 from utils import age_from, clean, password_problems, valid_email, valid_phone
 
 bp = Blueprint("auth", __name__)
@@ -31,6 +32,12 @@ def register():
         return redirect(url_for("dashboard.index"))
     tipo = request.values.get("tipo", "")
     social = pending_signup()
+    # Registo simples (email → palavra-passe → área). Investidores, organizações e entradas com Google/Apple
+    # continuam no formulário completo.
+    legacy_youth = request.method == "POST" and tipo == "jovem" and request.form.get("full_name")  # página antiga aberta
+    if (not social and not legacy_youth and tipo not in ("investidor", "instituicao")
+            and request.values.get("conta") != "organizacao"):
+        return _register_simple()
     if social and request.method == "GET" and request.args.get("via") is None:
         social = None  # abriu o registo normal: esquece a entrada com Google/Apple que ficou a meio
         session.pop("oauth_signup", None)
@@ -48,7 +55,8 @@ def register():
             # volta ao primeiro passo com erro; a palavra-passe nunca é devolvida, por isso o passo 2 aparece sempre que falta
             start = 1 if "tipo" in errors else 2
             return render_template("auth/register.html", tipo=tipo, form=form, start=start, errors=errors,
-                                   institutions=approved_institutions(), social=social), 400
+                                   institutions=approved_institutions(), social=social,
+                                   org_only=not social and tipo != "jovem"), 400
         email = clean(form.get("email"), 190).lower()
         if social:
             db = get_db()
@@ -85,7 +93,138 @@ def register():
     if social and not form:
         form = {"full_name": social["name"], "email": social["email"]}
     return render_template("auth/register.html", tipo=tipo, form=form, start=start,
-                           institutions=approved_institutions(), social=social)
+                           institutions=approved_institutions(), social=social, org_only=not social)
+
+
+def _area_ctx():
+    return {"area_groups": AREA_GROUPS, "popular_areas": POPULAR_AREAS}
+
+
+def _register_simple():
+    """Criar conta em 3 passos: 1) email, 2) palavra-passe, 3) curso ou profissão. O resto pede-se depois."""
+    form = request.form
+    if request.method == "POST":
+        verify_csrf()
+        errors = {}
+        email = clean(form.get("email"), 190).lower()
+        if not valid_email(email):
+            errors["email"] = "Escreve um email válido, por exemplo nome@exemplo.ao."
+        for prob in password_problems(form.get("password", ""), None):
+            errors.setdefault("password", prob)
+        area = match_area(form.get("area"))
+        if len(area) < 2:
+            errors["area"] = "Escolhe o teu curso ou profissão (ou escreve-o)."
+        if errors:
+            start = 1 if "email" in errors else (2 if "password" in errors else 3)
+            return render_template("auth/register_simple.html", form=form, errors=errors, start=start, **_area_ctx()), 400
+        db = get_db()
+        if db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
+            # Não revelar que o email já tem conta (enumeração — 2.7)
+            send_email(email, "Já tens conta na Expo Jovem", _link("auth.forgot_password"),
+                       intro="Alguém tentou criar uma conta nova com este email, mas ele já está registado. "
+                             "Se foste tu e não te lembras da palavra-passe, cria uma nova aqui.",
+                       button="Recuperar palavra-passe")
+            session["verify_uid"] = None
+        else:
+            uid = db.execute(
+                """INSERT INTO users (full_name, email, password_hash, role, status, area, interest_area, profile_done,
+                                      email_token)
+                   VALUES (?, ?, ?, 'jovem', 'pendente_email', ?, ?, 0, ?)""",
+                (name_from_email(email), email, generate_password_hash(form["password"]), area, area,
+                 secrets.token_urlsafe(32))).lastrowid
+            db.commit()
+            log_action(uid, "REGISTER", f"Nova conta (registo simples) · {area}")
+            _send_code(uid)
+            session["verify_uid"] = uid
+        session["reg_email"] = email
+        return redirect(url_for("auth.verify_email"))
+    return render_template("auth/register_simple.html", form=form, errors={}, start=1, **_area_ctx())
+
+
+def _ask_guardian(user):
+    """Menor de 18: pede autorização ao encarregado por email."""
+    guardian = get_db().execute("SELECT * FROM guardians WHERE user_id = ?", (user["id"],)).fetchone()
+    send_email(guardian["contact"], f"Autorização para {user['full_name']} — Expo Jovem",
+               _link("auth.guardian_approve", token=guardian["token"]),
+               intro=f"{user['full_name']} criou conta na Expo Jovem, a plataforma onde jovens angolanos partilham "
+                     "ideias e se candidatam a oportunidades. Como tem menos de 18 anos, precisa da tua autorização "
+                     "antes de publicar.",
+               button="Ver e autorizar", show_link=False)
+
+
+@bp.route("/completar-perfil", methods=["GET", "POST"])
+@login_required
+def complete_profile():
+    """Logo depois do registo simples: nome, idade e onde trabalha; o serviço e as fotos são opcionais."""
+    user = current_user()
+    if user["profile_done"]:
+        return redirect(url_for("main.home"))
+    cfg = current_app.config
+    form = request.form if request.method == "POST" else {
+        "full_name": "" if user["full_name"] == "Novo membro" else user["full_name"], "area": user["area"] or ""}
+    errors = {}
+    if request.method == "POST":
+        verify_csrf()
+        name = clean(form.get("full_name"), 120)
+        if len(name) < 3 or " " not in name:
+            errors["full_name"] = "Escreve o nome e o apelido, como queres que apareça."
+        age = age_from(form.get("birth_date"))
+        minor = False
+        if age is None:
+            errors["birth_date"] = "Indica a data de nascimento."
+        elif age < cfg["MIN_AGE"]:
+            errors["birth_date"] = f"A idade mínima para usar a Expo Jovem é {cfg['MIN_AGE']} anos."
+        elif age > cfg["MAX_AGE"]:
+            errors["birth_date"] = (f"A Expo Jovem é para jovens até {cfg['MAX_AGE']} anos. "
+                                    "Se representas uma empresa ou organização, cria uma conta de organização.")
+        elif age < 18:
+            minor = True
+            if len(clean(form.get("guardian_name"), 120)) < 3:
+                errors["guardian_name"] = "Indica o nome do encarregado de educação."
+            if not valid_email(clean(form.get("guardian_contact"), 190)):
+                errors["guardian_contact"] = "Indica o email do encarregado de educação."
+        if form.get("province") not in PROVINCES:
+            errors["province"] = "Escolhe a província."
+        municipality = clean_place(form.get("municipality"))
+        if len(municipality) < 2:
+            errors["municipality"] = "Escreve o município onde estás ou trabalhas."
+        area = match_area(form.get("area"))
+        if len(area) < 2:
+            errors["area"] = "Escolhe o teu curso ou profissão."
+        service = clean(form.get("service"), 300)
+        photos = [f for f in request.files.getlist("service_photos") if f and f.filename][:6]
+        stored = []
+        if not errors:
+            for f in photos:
+                try:
+                    stored.append(save_upload(f, "image")[1])
+                except ValueError as exc:
+                    for st in stored:
+                        delete_upload(st)
+                    errors["service_photos"] = str(exc) + " Usa fotos JPG, PNG ou WebP."
+                    break
+        if errors:
+            return render_template("auth/complete.html", form=form, errors=errors, provinces=PROVINCES,
+                                   **_area_ctx()), 400
+        db = get_db()
+        db.execute("""UPDATE users SET full_name = ?, birth_date = ?, province = ?, municipality = ?, area = ?,
+                      interest_area = ?, service = ?, service_photos = ?, in_directory = ?, profile_done = 1
+                      WHERE id = ?""",
+                   (name, form.get("birth_date"), form["province"], municipality, area, area, service or None,
+                    ",".join(stored) or None, 0 if minor or form.get("in_directory") != "on" else 1, user["id"]))
+        if minor:
+            db.execute("INSERT OR REPLACE INTO guardians (user_id, name, contact, token) VALUES (?, ?, ?, ?)",
+                       (user["id"], clean(form.get("guardian_name"), 120),
+                        clean(form.get("guardian_contact"), 190).lower(), secrets.token_urlsafe(32)))
+            db.execute("UPDATE users SET status = 'pendente_encarregado' WHERE id = ? AND status = 'ativa'", (user["id"],))
+        db.commit()
+        log_action(user["id"], "PROFILE_COMPLETED", area)
+        fresh = db.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+        if minor:
+            _ask_guardian(fresh)
+            return render_template("auth/pending.html", state="pendente_encarregado", name=name.split()[0])
+        return redirect(url_for("auth.welcome"))
+    return render_template("auth/complete.html", form=form, errors=errors, provinces=PROVINCES, **_area_ctx())
 
 
 @bp.route("/registar/enviado")
@@ -160,7 +299,10 @@ def _after_activation(user, new_status):
     session.pop("verify_uid", None)
     session.pop("reg_email", None)
     if new_status == "ativa":
-        login_user(get_db().execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone())
+        fresh = get_db().execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+        login_user(fresh)
+        if not fresh["profile_done"]:
+            return redirect(url_for("auth.complete_profile"))
         return redirect(url_for("auth.welcome"))
     return render_template("auth/pending.html", state=new_status, name=user["full_name"].split()[0])
 

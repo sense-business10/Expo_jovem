@@ -296,6 +296,7 @@
       var b = new Date(v), t = new Date();
       var age = t.getFullYear() - b.getFullYear() - ((t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) ? 1 : 0);
       guardian.classList.toggle("hidden", age >= 18);
+      var dirF = document.getElementById("dir-field"); if (dirF) dirF.hidden = age < 18;
       guardian.querySelectorAll("input").forEach(function (i) { i.required = age < 18; });
     };
     birth.addEventListener("change", check);
@@ -422,7 +423,12 @@
       btnSubmit.classList.add("is-loading"); btnSubmit.setAttribute("aria-busy", "true");
     });
 
-    var pw = reg.querySelector("#password");
+    // Enter num passo que não é o último avança (não envia o formulário a meio)
+    reg.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || current === steps.length || e.target.tagName === "TEXTAREA" || e.target.tagName === "BUTTON") return;
+      e.preventDefault(); btnNext.click();
+    });
+    var pw = reg.querySelector("#password") || document.createElement("input");
     var rules = reg.querySelectorAll(".pw-rules li");
     var checkPw = function () {
       var v = pw.value;
@@ -729,6 +735,118 @@
     if (!canSetFiles) return;
     var dt = new DataTransfer(); files.forEach(function (f) { dt.items.add(f); }); input.files = dt.files;
   };
+
+
+  // ---------------------------------------------------------------- Curso ou profissão (registo e perfil)
+  var fold = function (t) { return (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); };
+  document.querySelectorAll("[data-area-pick]").forEach(function (box) {
+    var inp = box.querySelector("input[name=area]"), opts = Array.prototype.slice.call(box.querySelectorAll(".ap-opt[data-area]"));
+    var own = box.querySelector("[data-ap-own]"), none = box.querySelector("[data-ap-none]"), cap = box.querySelector("[data-ap-cap]");
+    var clear = box.querySelector("[data-ap-clear]");
+    var render = function () {
+      var q = fold(inp.value), shown = 0, exact = false;
+      opts.forEach(function (b) {
+        var name = b.getAttribute("data-area"), f = fold(name), on;
+        if (f === q) exact = true;
+        if (!q) on = b.classList.contains("is-pop") || b.getAttribute("aria-selected") === "true";
+        else on = shown < 12 && (f.indexOf(q) !== -1 || fold(b.getAttribute("data-group")).indexOf(q) !== -1);
+        b.hidden = !on; if (on) shown++;
+        b.setAttribute("aria-selected", f === q && q ? "true" : "false");
+      });
+      cap.hidden = !!q;
+      var custom = q.length >= 2 && !exact;
+      own.hidden = !custom;
+      if (custom) own.textContent = T("Usar") + " «" + inp.value.trim() + "»";
+      none.hidden = !(q && !shown && !custom);
+      clear.hidden = !inp.value;
+    };
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest(".ap-opt");
+      if (b) {
+        inp.value = b.hasAttribute("data-ap-own") ? inp.value.trim() : b.getAttribute("data-area");
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        render(); box.classList.add("is-picked"); setTimeout(function () { box.classList.remove("is-picked"); }, 400);
+        return;
+      }
+      if (e.target.closest("[data-ap-clear]")) { inp.value = ""; render(); inp.focus(); }
+    });
+    inp.addEventListener("input", render);
+    render();
+  });
+
+  // ---------------------------------------------------------------- Municípios: sugere os que já existem na província
+  var muni = document.querySelector("input[data-muni]"), muniProv = document.querySelector("[data-muni-province]");
+  if (muni && muniProv && window.fetch) {
+    var dl = document.getElementById(muni.getAttribute("list"));
+    var loadMuni = function () {
+      if (!muniProv.value || !dl) return;
+      fetch("/profissionais/municipios?todos=1&provincia=" + encodeURIComponent(muniProv.value), { credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : { municipios: [] }; })
+        .then(function (d) {
+          dl.innerHTML = "";
+          (d.municipios || []).forEach(function (m) { var o = document.createElement("option"); o.value = m.name; dl.appendChild(o); });
+        }).catch(function () {});
+    };
+    muniProv.addEventListener("change", loadMuni); loadMuni();
+  }
+
+  // ---------------------------------------------------------------- Fotos do trabalho: escolher várias, ver e tirar
+  document.querySelectorAll("[data-photos]").forEach(function (wrap) {
+    var max = parseInt(wrap.getAttribute("data-photos"), 10) || 6;
+    var grid = wrap.querySelector("[data-photos-grid]"), input = wrap.querySelector("[data-photos-input]"), add = input.closest(".sp-add");
+    var picked = [];
+    var kept = function () { return Array.prototype.slice.call(grid.querySelectorAll("[data-kept]")).filter(function (k) { return !k.classList.contains("is-removed"); }).length; };
+    var sync = function () {
+      grid.querySelectorAll("[data-new]").forEach(function (n) { n.remove(); });
+      picked.forEach(function (f, i) {
+        var it = document.createElement("span"); it.className = "sp-item"; it.setAttribute("data-new", "");
+        var im = document.createElement("img"); im.alt = ""; im.src = URL.createObjectURL(f); it.appendChild(im);
+        var x = document.createElement("button"); x.type = "button"; x.className = "sp-x"; x.setAttribute("aria-label", T("Tirar esta foto"));
+        x.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+        x.addEventListener("click", function () { picked.splice(i, 1); setFiles(input, picked); sync(); });
+        it.appendChild(x); grid.insertBefore(it, add);
+      });
+      add.hidden = kept() + picked.length >= max;
+    };
+    input.addEventListener("change", function () {
+      var files = Array.prototype.slice.call(input.files || []);
+      var room = max - kept() - picked.length;
+      if (files.length > room) toast(T("Só podes ter ") + max + T(" fotos. Ficaram as primeiras ") + Math.max(0, room) + ".");
+      Promise.all(files.slice(0, Math.max(0, room)).map(function (f) { return compress(f, 1600, false); })).then(function (out) {
+        picked = picked.concat(out);
+        if (canSetFiles) setFiles(input, picked); else picked = out;
+        sync();
+      });
+    });
+    grid.querySelectorAll("[data-photo-remove]").forEach(function (cb) {
+      cb.addEventListener("change", function () { cb.closest("[data-kept]").classList.toggle("is-removed", cb.checked); sync(); });
+    });
+    sync();
+  });
+
+  // ---------------------------------------------------------------- Pesquisa de profissionais: filtros e «Ver mais»
+  var dirForm = document.querySelector("[data-dir-form]");
+  if (dirForm) {
+    var dProv = dirForm.querySelector("[data-dir-province]"), dMuni = dirForm.querySelector("[data-dir-muni]");
+    dirForm.querySelectorAll("select").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        if (sel === dProv) { dMuni.value = ""; dMuni.disabled = true; }
+        if (dirForm.requestSubmit) dirForm.requestSubmit(); else dirForm.submit();
+      });
+    });
+    document.addEventListener("click", function (e) {
+      var more = e.target.closest("[data-dir-more]"); if (!more) return;
+      more.disabled = true; more.classList.add("is-loading");
+      var params = new URLSearchParams(new FormData(dirForm)); params.set("mais", more.getAttribute("data-dir-more"));
+      fetch(dirForm.action + "?" + params.toString(), { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.text(); })
+        .then(function (html) {
+          var tpl = document.createElement("template"); tpl.innerHTML = html;
+          var grid = document.querySelector("[data-dir-results]");
+          more.remove(); grid.appendChild(tpl.content);
+        }).catch(function () { more.disabled = false; more.classList.remove("is-loading"); });
+    });
+  }
 
   // Perfil: tocar na foto redonda ou na câmara da capa troca logo a imagem (mostra-a já e envia)
   document.querySelectorAll("input[data-quick-photo]").forEach(function (inp) {
@@ -1114,7 +1232,11 @@
       var slide = v.closest(".car-slide");
       v.addEventListener("play", function () { slide.classList.remove("is-paused"); });
       v.addEventListener("pause", function () { slide.classList.add("is-paused"); });
-      v.addEventListener("click", function () { if (v.paused) v.play(); else v.pause(); });
+      v.addEventListener("click", function () {
+        var post = v.closest("article.post");
+        if (post && window.EJ_reel) { window.EJ_reel.fromFeed(post); return; }   // como no Instagram: abre em ecrã inteiro
+        if (v.paused) v.play(); else v.pause();
+      });
     });
     car.querySelectorAll("[data-sound]").forEach(function (b) {
       b.addEventListener("click", function (e) {
@@ -1128,6 +1250,171 @@
       });
     });
   });
+
+  // ---------------------------------------------------------------- Publicação em ecrã inteiro (como no Instagram)
+  // Tocar num quadrado do perfil ou num vídeo do Início abre a publicação por cima de tudo: a foto ou o vídeo ocupa o
+  // ecrã, com gostos, comentários e partilha ao lado. Desliza para cima para a seguinte; a seta de voltar fecha.
+  (function () {
+    if (!window.fetch || !window.IntersectionObserver) return;
+    var pv = null, scroller = null, items = [], muted = false, pushed = false, active = null, io = null;
+    var build = function () {
+      pv = document.createElement("div"); pv.className = "pvw"; pv.hidden = true;
+      pv.setAttribute("role", "dialog"); pv.setAttribute("aria-modal", "true"); pv.setAttribute("aria-label", T("Publicação"));
+      pv.innerHTML = '<button type="button" class="pvw-x" aria-label="' + T("Fechar") + '"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pvw-scroll"></div>';
+      document.body.appendChild(pv);
+      scroller = pv.querySelector(".pvw-scroll");
+      pv.querySelector(".pvw-x").addEventListener("click", function () { close(true); });
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting && en.intersectionRatio >= 0.6) activate(en.target); });
+      }, { root: scroller, threshold: [0.6] });
+      // tocar no vídeo pausa; tocar duas vezes dá gosto (com o coração grande)
+      var tapT = null, lastTap = 0;
+      scroller.addEventListener("click", function (e) {
+        var slide = e.target.closest(".rv-slide"); if (!slide) return;
+        var rv = slide.closest(".rv"), now = Date.now();
+        if (now - lastTap < 280) {
+          clearTimeout(tapT); lastTap = 0;
+          var like = rv.querySelector("form[data-like]"), btn = like && like.querySelector(".post-like");
+          if (btn && !btn.classList.contains("is-on")) { if (like.requestSubmit) like.requestSubmit(); else btn.click(); }
+          var h = rv.querySelector(".rv-heart"); h.classList.remove("is-pop"); void h.offsetWidth; h.classList.add("is-pop");
+          return;
+        }
+        lastTap = now;
+        tapT = setTimeout(function () {
+          var v = slide.querySelector("video"); if (!v) return;
+          if (v.paused) playV(v); else v.pause();
+        }, 280);
+      });
+      scroller.addEventListener("click", function (e) {
+        var snd = e.target.closest("[data-rv-sound]");
+        if (snd) { muted = !muted; applyMute(); var v = active && currentVideo(active); if (v && v.paused) playV(v); return; }
+        var cap = e.target.closest("[data-rv-cap]");
+        if (cap) { var open = !cap.classList.contains("is-open"); cap.classList.toggle("is-open", open); cap.setAttribute("aria-expanded", String(open)); }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!pv || pv.hidden) return;
+        var cs = document.getElementById("c-sheet");
+        if (e.key === "Escape" && (!cs || cs.hidden)) close(true);
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          var i = items.indexOf(active) + (e.key === "ArrowDown" ? 1 : -1);
+          if (items[i]) items[i].scrollIntoView({ behavior: "smooth" });
+        }
+      });
+      window.addEventListener("popstate", function () { if (pv && !pv.hidden) { pushed = false; close(false); } });
+    };
+    var applyMute = function () {
+      scroller.querySelectorAll("video").forEach(function (v) { v.muted = muted; });
+      scroller.querySelectorAll("[data-rv-sound]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(!muted)); b.setAttribute("aria-label", T(muted ? "Ligar o som" : "Desligar o som"));
+      });
+    };
+    var playV = function (v) {
+      v.muted = muted;
+      var p = v.play();
+      if (p && p.catch) p.catch(function (err) {
+        if (err && err.name === "NotAllowedError" && !v.muted) { muted = true; applyMute(); v.play().catch(function () {}); }
+      });
+    };
+    var currentVideo = function (item) {
+      var tr = item.querySelector("[data-rv-track]"); if (!tr) return null;
+      var i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+      return tr.children[i] ? tr.children[i].querySelector("video") : null;
+    };
+    var pauseAll = function (except) { scroller.querySelectorAll("video").forEach(function (v) { if (v !== except) v.pause(); }); };
+    var setup = function (item) {
+      var rv = item.querySelector(".rv"); if (!rv || rv.__ok) return; rv.__ok = true;
+      rebind(item);
+      var tr = rv.querySelector("[data-rv-track]"), dots = rv.querySelectorAll(".rv-dots i"), prog = rv.querySelector(".rv-prog i");
+      tr.addEventListener("scroll", function () {
+        var i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+        dots.forEach(function (d, k) { d.classList.toggle("on", k === i); });
+        if (active === item) { var v = currentVideo(item); pauseAll(v); if (v) playV(v); }
+      }, { passive: true });
+      rv.querySelectorAll("video").forEach(function (v) {
+        var slide = v.closest(".rv-slide");
+        v.addEventListener("play", function () { slide.classList.remove("is-paused"); });
+        v.addEventListener("pause", function () { slide.classList.add("is-paused"); });
+        v.addEventListener("waiting", function () { slide.classList.add("is-wait"); });
+        v.addEventListener("playing", function () { slide.classList.remove("is-wait"); });
+        if (prog) v.addEventListener("timeupdate", function () {
+          if (currentVideo(item) === v && v.duration) prog.style.width = (v.currentTime / v.duration * 100) + "%";
+        });
+      });
+      applyMute();
+    };
+    var load = function (item) {
+      if (!item || item.__loading) return;
+      item.__loading = true;
+      fetch("/projetos/" + item.getAttribute("data-id") + "/ecra", { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (html) {
+          item.innerHTML = html; setup(item);
+          if (active === item) activate(item, true);
+        })
+        .catch(function () { item.innerHTML = '<div class="pvw-gone">' + T("Esta publicação já não está disponível.") + "</div>"; });
+    };
+    var activate = function (item, again) {
+      if (active === item && !again) return;
+      active = item;
+      var i = items.indexOf(item);
+      [i - 1, i, i + 1, i + 2].forEach(function (k) { load(items[k]); });
+      var rv = item.querySelector(".rv");
+      if (rv) {
+        var v = currentVideo(item); pauseAll(v); if (v) { v.currentTime = 0; playV(v); }
+        try { history.replaceState({ pv: 1 }, "", rv.getAttribute("data-url")); } catch (e) { /* ok */ }
+      } else pauseAll(null);
+    };
+    var close = function (goBack) {
+      if (!pv || pv.hidden) return;
+      pauseAll(null);
+      pv.classList.remove("is-open"); document.documentElement.classList.remove("pvw-lock");
+      setTimeout(function () { pv.hidden = true; scroller.innerHTML = ""; items = []; active = null; }, 200);
+      if (goBack && pushed) { pushed = false; history.back(); }
+      else if (pv.__home) { try { history.replaceState(null, "", pv.__home); } catch (e) { /* ok */ } }
+    };
+    var open = function (ids, startId) {
+      if (!pv) build();
+      document.querySelectorAll("video").forEach(function (v) { if (!scroller.contains(v)) v.pause(); });
+      io.disconnect(); scroller.innerHTML = ""; active = null;
+      items = ids.map(function (id) {
+        var it = document.createElement("div"); it.className = "pvw-item"; it.setAttribute("data-id", id);
+        it.innerHTML = '<div class="pvw-load"><span></span><span></span><span></span></div>';
+        scroller.appendChild(it); io.observe(it); return it;
+      });
+      pv.__home = location.pathname + location.search + location.hash;
+      pv.hidden = false; document.documentElement.classList.add("pvw-lock");
+      requestAnimationFrame(function () { pv.classList.add("is-open"); });
+      var start = items[Math.max(0, ids.indexOf(String(startId)))];
+      scroller.scrollTop = start.offsetTop;
+      try { history.pushState({ pv: 1 }, "", "/projetos/" + startId); pushed = true; } catch (e) { pushed = false; }
+      muted = false;
+      activate(start);
+      pv.querySelector(".pvw-x").focus({ preventScroll: true });
+    };
+    window.EJ_reel = {
+      open: open,
+      fromFeed: function (post) {
+        var ids = Array.prototype.slice.call(document.querySelectorAll("article.post[id^=p]")).map(function (a) { return a.id.slice(1); });
+        open(ids, post.id.slice(1));
+      }
+    };
+    // quadrados do perfil (e de quem visitas): abrir em ecrã inteiro e deslizar pelas outras publicações
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[data-pv]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      var grid = a.parentNode;
+      var ids = Array.prototype.slice.call(grid.querySelectorAll("a[data-pv]")).map(function (x) { return x.getAttribute("data-pv"); });
+      open(ids, a.getAttribute("data-pv"));
+    });
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-reel-open]");
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      var post = b.closest("article.post"); if (post) window.EJ_reel.fromFeed(post);
+    });
+  })();
 
   // Estás ativa/o: quem te escreveu vê ✓✓; e o número no botão Conversas atualiza-se sozinho
   if (document.querySelector(".dock-chat") && window.fetch) {

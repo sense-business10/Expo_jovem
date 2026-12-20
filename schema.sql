@@ -43,7 +43,13 @@ CREATE TABLE IF NOT EXISTS users (
     created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at      TEXT,
     cover       TEXT,
-    last_seen_at TEXT
+    last_seen_at TEXT,
+    area            TEXT,                             -- curso ou profissão (escolhido no registo)
+    municipality    TEXT,
+    service         TEXT,                             -- o serviço que oferece (pesquisa de profissionais)
+    service_photos  TEXT,                             -- fotos do serviço, separadas por vírgulas (até 6)
+    in_directory    INTEGER NOT NULL DEFAULT 1,       -- aparece na pesquisa de profissionais e fornecedores
+    profile_done    INTEGER NOT NULL DEFAULT 1        -- 0 = criou conta em 3 passos e ainda falta o nome e a idade
 );
 
 CREATE TABLE IF NOT EXISTS guardians (

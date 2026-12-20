@@ -46,8 +46,10 @@ def create_app(config_class=Config):
     from routes.social import bp as social_bp
     from routes.chat import bp as chat_bp
     from routes.restore import bp as restore_bp
+    from routes.directory import bp as directory_bp
 
-    for bp in (main_bp, auth_bp, projects_bp, dashboard_bp, admin_bp, oauth_bp, social_bp, chat_bp, restore_bp):
+    for bp in (main_bp, auth_bp, projects_bp, dashboard_bp, admin_bp, oauth_bp, social_bp, chat_bp, restore_bp,
+               directory_bp):
         app.register_blueprint(bp)
 
     @app.url_defaults
@@ -60,6 +62,24 @@ def create_app(config_class=Config):
                 pass
 
     app.after_request(security_headers)
+
+    # Quem criou conta em 3 passos completa o perfil (nome e idade) antes de usar a app
+    profile_open = {"auth.complete_profile", "auth.logout", "auth.login", "main.terms", "main.privacy", "static",
+                    "projects.avatar", "auth.verify_email", "auth.confirm_email", "directory.municipalities"}
+
+    @app.before_request
+    def _profile_gate():
+        from flask import jsonify, redirect, request, url_for
+        from security import current_user
+        ep = request.endpoint or ""
+        if ep in profile_open or ep.startswith("static"):
+            return None
+        u = current_user()
+        if u and not u["profile_done"]:
+            if request.headers.get("X-Requested-With") == "fetch":
+                return jsonify(error="Completa o teu perfil primeiro."), 403
+            return redirect(url_for("auth.complete_profile"))
+        return None
     register_template_helpers(app)
     register_error_pages(app)
     return app
@@ -234,6 +254,7 @@ def register_template_helpers(app):
         base = [c for c in t if not c.isspace() and c not in "\ufe0f\u200d" and not ("\U0001F3FB" <= c <= "\U0001F3FF")]
         return 1 <= len(base) <= 3
 
+    app.jinja_env.filters["dir_photo"] = lambda name: url_for("directory.photo", name=name)
     app.jinja_env.filters["clock"] = lambda secs: f"{max(0, int(secs or 0)) // 60}:{max(0, int(secs or 0)) % 60:02d}"
     app.jinja_env.filters["first_word"] = lambda s: (s or "").split()[0] if (s or "").split() else ""
 

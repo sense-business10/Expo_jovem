@@ -1,0 +1,67 @@
+{# Uma publicação em ecrã inteiro (abre por cima da página, como no Instagram) #}
+{% from "partials/macros.html" import expo_icon with context %}
+{% from "social/_follow.html" import follow_btn with context %}
+{%- set me = current_user -%}
+{%- set liked = p.id in user_likes() -%}
+{%- set url = url_for('projects.detail', project_id=p.id) -%}
+{%- set person = url_for('social.person', user_id=p.author_id) -%}
+{%- set media = (p.gallery or p.cover or '').split(',')|select|list -%}
+{%- set has_video = media|map('is_video')|select|list|length > 0 -%}
+<section class="rv x-{{ p.category }}" data-rv="{{ p.id }}" data-url="{{ url }}" aria-label="{{ p.title }}">
+  <div class="rv-track" data-rv-track>
+    {% for m in media %}
+    {% if m|is_video %}
+    <div class="rv-slide is-video"><video src="{{ m|media_url }}" playsinline loop preload="metadata" data-rv-video aria-label="Vídeo de «{{ p.title }}»"></video>
+      <span class="rv-paused" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span></div>
+    {% else %}
+    <div class="rv-slide"><img src="{{ m|media_url }}" alt="" draggable="false"{% if not loop.first %} loading="lazy"{% endif %}></div>
+    {% endif %}
+    {% else %}
+    <div class="rv-slide rv-art">
+      <span class="rv-art-ico">{{ expo_icon(p.category, 34, 1.8) }}</span>
+      <span class="rv-art-chip">{{ SUBTYPES.get(p.subtype, CATEGORIES.get(p.category, '')) }}</span>
+      <b translate="no">{{ p.title }}</b>
+    </div>
+    {% endfor %}
+  </div>
+  {% if media|length > 1 %}<div class="rv-dots" aria-hidden="true">{% for m in media %}<i{% if loop.first %} class="on"{% endif %}></i>{% endfor %}</div>{% endif %}
+  {% if has_video %}<div class="rv-prog" aria-hidden="true"><i></i></div>{% endif %}
+  <span class="rv-heart" aria-hidden="true"><svg viewBox="0 0 24 24" width="96" height="96"><path fill="currentColor" d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg></span>
+
+  <div class="rv-side">
+    {% if not (me and me.role == 'admin') %}
+    <form method="post" action="{{ url_for('projects.toggle_like', project_id=p.id) }}" class="post-like-form" data-like>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url }}">
+      <button type="submit" class="rv-btn post-like{{ ' is-on' if liked }}" aria-pressed="{{ 'true' if liked else 'false' }}" aria-label="Gostar">
+        <svg class="h-off" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
+        <svg class="h-on" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
+        <span class="post-n" data-like-count>{{ p.like_count }}</span>
+      </button>
+    </form>
+    <a class="rv-btn" href="{{ url }}#comentarios" aria-label="Comentários" data-comments="{{ url_for('projects.comments_json', project_id=p.id) }}">
+      <svg viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg>
+      <span class="post-n" data-comment-count>{{ p.comment_count }}</span>
+    </a>
+    <button type="button" class="rv-btn" data-share="{{ url_for('projects.detail', project_id=p.id, _external=True) }}" data-share-title="{{ p.title }}"{% if me and me.status == 'ativa' and me.role in ('jovem', 'instituicao', 'investidor') %} data-share-sheet="{{ url_for('social.share_sheet', project_id=p.id) }}"{% endif %} aria-label="Partilhar">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3L10 14.5M21.5 3l-7 18-3.5-7.5L3.5 10z"/></svg>
+      <span class="post-n">{{ 'Partilhar' }}</span>
+    </button>
+    {% endif %}
+    {% if has_video %}
+    <button type="button" class="rv-btn rv-snd" data-rv-sound aria-label="Desligar o som" aria-pressed="true">
+      <svg class="snd-on" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <svg class="snd-off" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+    </button>
+    {% endif %}
+  </div>
+
+  <div class="rv-info">
+    <div class="rv-who">
+      <a class="rv-author" href="{{ person }}">{{ avatar_html(p.author_name, p.author_avatar) }}<b translate="no">{{ p.author_name }}</b></a>
+      {% if not (me and (me.id == p.author_id or me.role == 'admin')) %}{{ follow_btn(p.author_id, 'is-sm rv-follow') }}{% endif %}
+    </div>
+    <button type="button" class="rv-cap" data-rv-cap aria-expanded="false"><b translate="no">{{ p.title }}</b> <span translate="no">{{ p.summary }}</span></button>
+    <a class="rv-open" href="{{ url }}">{{ expo_icon(p.category, 14, 2.2) }}Ver publicação</a>
+  </div>
+</section>
