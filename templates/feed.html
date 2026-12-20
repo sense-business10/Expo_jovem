@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import expo_icon, opp_row, post with context %}
+{% from "partials/expo_art.html" import expo_art %}
 {% block title %}Início — Expo Jovem{% endblock %}
 {% block body_class %}page-home{% endblock %}
 {% block content %}
@@ -21,6 +22,17 @@
           <p class="hm-loc">Vê o que se está a construir no país. <a href="{{ url_for('auth.register') }}">Cria conta</a> para publicar e comentar.</p>
           {% endif %}
         </header>
+
+        {# Mini cartões das Expos (como «Sugestões»): tocar abre a Expo; «Outra» procura o que não está na lista #}
+        <section class="hm-sug" aria-labelledby="sug-h">
+          <h2 id="sug-h" class="hm-sec-h">Explora por área</h2>
+          <div class="sug-row">
+            {% for k, e in EXPOS.items() %}
+            <a class="sug x-{{ k }}" href="{{ url_for('projects.expo', slug=k) }}"><span class="sug-art">{{ expo_art(k, 54) }}</span><span class="sug-t">{{ e.short }}</span></a>
+            {% endfor %}
+            <button type="button" class="sug sug-other" data-sug-other><span class="sug-art">{{ expo_art('outra', 54) }}</span><span class="sug-t">Outra</span></button>
+          </div>
+        </section>
 
         <form class="hm-search" action="{{ url_for('projects.explore') }}" method="get" role="search" data-search>
           <div class="hm-sbox">
@@ -81,7 +93,19 @@
         {% if closing and not expo %}
         <section class="hm-closing" aria-labelledby="closing-h">
           <div class="feed-head"><h2 id="closing-h">A fechar em breve</h2><a href="{{ url_for('projects.expo', slug='oportunidades', ordem='prazo') }}">Ver todas</a></div>
-          <div class="opp-list">{% for p in closing %}{{ opp_row(p) }}{% endfor %}</div>
+          <div class="wp-row">
+            {% for p in closing %}{% set d = p.deadline|days_left %}
+            <a class="wp x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}">
+              <span class="wp-img">
+                {% if p.cover and not p.cover|is_video %}<img src="{{ p.cover|media_url }}" alt="" loading="lazy">
+                {% else %}<span class="wp-art"><i class="wp-sun" aria-hidden="true"></i><i class="wp-hill" aria-hidden="true"></i>{{ expo_art(p.category, 92, 'w' ~ loop.index) }}</span>{% endif %}
+                <span class="wp-due{{ ' is-urgent' if d is not none and d <= 7 }}">{{ p.deadline|deadline_label }}</span>
+              </span>
+              <span class="wp-t"><b translate="no">{{ p.title }}</b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+              <small translate="no">{{ SUBTYPES.get(p.subtype, 'Oportunidade') }} · {{ p.author_name }}</small>
+            </a>
+            {% endfor %}
+          </div>
         </section>
         {% endif %}
 

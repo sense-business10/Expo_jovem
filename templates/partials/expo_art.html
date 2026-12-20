@@ -1,0 +1,71 @@
+{# Ilustrações a cores das Expos (mini cartões do Início). «u» torna os ids únicos quando a mesma aparece duas vezes. #}
+{% macro expo_art(slug, size=52, u='') -%}
+{%- set i = slug ~ u -%}
+<svg class="ea" viewBox="0 0 64 64" width="{{ size }}" height="{{ size }}" aria-hidden="true">
+{%- if slug == 'empreendedorismo' %}
+  <defs><linearGradient id="ea1{{ i }}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8925a"/><stop offset="1" stop-color="#8f5a2b"/></linearGradient>
+  <linearGradient id="ea2{{ i }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#e3a21a"/></linearGradient></defs>
+  <ellipse cx="32" cy="56" rx="22" ry="3.5" fill="#000" opacity=".12"/>
+  <path d="M24 17a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4h-3.5v-3.5a1.5 1.5 0 0 0-1.5-1.5h-6a1.5 1.5 0 0 0-1.5 1.5V21H24z" fill="#6d4220"/>
+  <rect x="9" y="20" width="46" height="32" rx="7" fill="url(#ea1{{ i }})"/>
+  <path d="M9 30c7 4 15 6 23 6s16-2 23-6v-3a7 7 0 0 0-7-7H16a7 7 0 0 0-7 7z" fill="#d9a46d"/>
+  <rect x="28" y="32" width="8" height="7" rx="2" fill="url(#ea2{{ i }})"/>
+  <path d="M13 24h38" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>
+{%- elif slug == 'academia' %}
+  <defs><linearGradient id="ea1{{ i }}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4fd0"/><stop offset="1" stop-color="#23266e"/></linearGradient></defs>
+  <ellipse cx="32" cy="56" rx="20" ry="3.5" fill="#000" opacity=".12"/>
+  <path d="M18 30v12c0 4 6.3 7 14 7s14-3 14-7V30L32 37z" fill="#2c2f86"/>
+  <path d="M32 12L4 25l28 13 28-13z" fill="url(#ea1{{ i }})"/>
+  <path d="M32 14.5L9 25" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
+  <path d="M52 28v13" stroke="#f2b632" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M49 41h6l1.5 7h-9z" fill="#f2b632"/>
+  <circle cx="32" cy="25" r="2.5" fill="#f2b632"/>
+{%- elif slug == 'ciencia' %}
+  <defs><linearGradient id="ea1{{ i }}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd6a8"/><stop offset="1" stop-color="#0b8f73"/></linearGradient></defs>
+  <ellipse cx="32" cy="57" rx="18" ry="3" fill="#000" opacity=".12"/>
+  <path d="M25 8h14v4h-2v13l13 21a6 6 0 0 1-5.1 9H19.1a6 6 0 0 1-5.1-9l13-21V12h-2z" fill="#e9f1f5"/>
+  <path d="M19 38h26l5 8a6 6 0 0 1-5.1 9H19.1a6 6 0 0 1-5.1-9z" fill="url(#ea1{{ i }})"/>
+  <path d="M25 8h14v4H25z" fill="#b9c8d2"/>
+  <circle cx="27" cy="46" r="2.6" fill="#fff" opacity=".75"/><circle cx="35" cy="49" r="1.8" fill="#fff" opacity=".6"/><circle cx="31" cy="30" r="2" fill="#3fd6a8"/><circle cx="35" cy="22" r="1.4" fill="#3fd6a8"/>
+  <path d="M27.5 14v12L18 41" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/>
+{%- elif slug == 'tecnologia' %}
+  <defs><linearGradient id="ea1{{ i }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8df5"/><stop offset="1" stop-color="#1c4fb5"/></linearGradient></defs>
+  <ellipse cx="32" cy="55" rx="26" ry="3.5" fill="#000" opacity=".12"/>
+  <rect x="11" y="13" width="42" height="29" rx="4" fill="#2b2f3a"/>
+  <rect x="14" y="16" width="36" height="23" rx="2" fill="url(#ea1{{ i }})"/>
+  <path d="M19 22h11M19 27h17M19 32h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
+  <path d="M40 23l4 4-4 4" stroke="#8ff0c5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M5 44h54l-3.5 6.5a3 3 0 0 1-2.6 1.5H11.1a3 3 0 0 1-2.6-1.5z" fill="#c9ced8"/>
+  <path d="M27 44h10l-1 2.5h-8z" fill="#9aa1ae"/>
+{%- elif slug == 'talentos' %}
+  <defs><linearGradient id="ea1{{ i }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2b8"/><stop offset="1" stop-color="#e9b77c"/></linearGradient></defs>
+  <ellipse cx="32" cy="56" rx="22" ry="3.5" fill="#000" opacity=".12"/>
+  <path d="M32 9C17 9 7 19 7 31c0 11 9 20 19 20 4 0 5-2.5 4-5.5-1.2-3.5 1-6.5 4.5-6.5H41c9 0 16-5 16-13C57 16 46 9 32 9z" fill="url(#ea1{{ i }})"/>
+  <circle cx="20" cy="30" r="4.5" fill="#e4572e"/><circle cx="26" cy="19.5" r="4.5" fill="#f2b632"/><circle cx="38" cy="18" r="4.5" fill="#2e86de"/><circle cx="47" cy="26" r="4.5" fill="#21a87d"/>
+  <circle cx="20" cy="40" r="3.5" fill="#a8427b"/>
+  <path d="M58 6L40 36" stroke="#7a4a1c" stroke-width="3.5" stroke-linecap="round"/><path d="M40 36l-3 6 5.5-3.5z" fill="#2b2f3a"/>
+{%- elif slug == 'oportunidades' %}
+  <defs><linearGradient id="ea1{{ i }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e2ea"/></linearGradient></defs>
+  <ellipse cx="30" cy="57" rx="14" ry="3" fill="#000" opacity=".12"/>
+  <path d="M44 8c-9 2-16 9-20 19l-2 6 11 11 6-2c10-4 17-11 19-20l1-7z" fill="url(#ea1{{ i }})"/>
+  <circle cx="44.5" cy="21.5" r="5" fill="#2e86de"/><circle cx="44.5" cy="21.5" r="2.5" fill="#bfe0ff"/>
+  <path d="M24 27l-9 1-6 8 10 1zM39 42l-1 9-8 6-1-10z" fill="#13804a"/>
+  <path d="M22 37c-5 2-7 7-8 13 6-1 11-3 13-8z" fill="#ff8a3d"/><path d="M21 41c-2 1-3 3-3.5 5.5 2.5-.5 4.5-1.5 5.5-3.5z" fill="#ffd86b"/>
+  <path d="M58 6l-1 7-6-6z" fill="#13804a"/>
+{%- elif slug == 'comunidades' %}
+  <ellipse cx="32" cy="56" rx="26" ry="3.5" fill="#000" opacity=".12"/>
+  <circle cx="16" cy="25" r="7" fill="#e9a35b"/><path d="M4 50c0-8 5.5-13 12-13s12 5 12 13z" fill="#21a87d"/>
+  <circle cx="48" cy="25" r="7" fill="#8d5a2b"/><path d="M36 50c0-8 5.5-13 12-13s12 5 12 13z" fill="#2e86de"/>
+  <circle cx="32" cy="20" r="8.5" fill="#c98a4b"/><path d="M17 52c0-10 6.7-16 15-16s15 6 15 16z" fill="#a8427b"/>
+  <path d="M26 15c2-3 10-3 12 0" stroke="#3a2410" stroke-width="4" stroke-linecap="round" fill="none"/>
+{%- else %}
+  <defs><linearGradient id="ea1{{ i }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d65b9c"/><stop offset="1" stop-color="#792a56"/></linearGradient></defs>
+  <ellipse cx="30" cy="56" rx="20" ry="3.5" fill="#000" opacity=".12"/>
+  <circle cx="27" cy="27" r="16" fill="#fff" stroke="url(#ea1{{ i }})" stroke-width="6"/>
+  <circle cx="27" cy="27" r="11" fill="#f5e3ed"/>
+  <path d="M39 39l12 12" stroke="url(#ea1{{ i }})" stroke-width="8" stroke-linecap="round"/>
+  <path d="M27 21v12M21 27h12" stroke="#a8427b" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M51 9l1.6 3.6L56 14l-3.4 1.4L51 19l-1.6-3.6L46 14l3.4-1.4z" fill="#f2b632"/>
+{%- endif %}
+</svg>
+{%- endmacro %}

@@ -3,6 +3,7 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    "Explora por área": "Explore by field", "Outra": "Other", "A fechar em breve": "Closing soon",
     "Guardados": "Saved", "Guardar": "Save", "Guardado": "Saved", "Só tu vês o que guardaste.": "Only you can see what you've saved.",
     "Ainda não guardaste nada": "You haven't saved anything yet", "Pessoas": "People", "Publicações": "Posts",
     "Profissionais por área e província": "Professionals by field and province", "Experimenta outra letra ou outro nome.": "Try another letter or name.",
@@ -748,6 +749,7 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "Escreve a área ou o que procuras…": "Type the field or what you're looking for…",
     "Guardado": "Saved", "Guardar": "Save", "Removido dos guardados": "Removed from saved", "Remover dos guardados": "Remove from saved", "Ver": "View", "Não foi possível guardar": "Couldn't save",
     "mais": "more", "Ver mais": "See more", "Ver menos": "See less",
     "Publicação": "Post", "Fechar": "Close", "Esta publicação já não está disponível.": "This post is no longer available.",

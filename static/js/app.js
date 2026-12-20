@@ -1252,6 +1252,15 @@
       sq.value = ""; sSyncQ(); srRun(); sq.blur(); sForm2.classList.remove("is-active");
     });
     sForm2.addEventListener("submit", function (e) { if (!sq.value.trim()) e.preventDefault(); });
+    // «Outra»: a área não está nos cartões — escreve-se o que se procura
+    var other = document.querySelector("[data-sug-other]");
+    if (other) other.addEventListener("click", function () {
+      sq.placeholder = T("Escreve a área ou o que procuras…");
+      sForm2.classList.add("is-active", "is-hint");
+      sForm2.scrollIntoView({ block: "center", behavior: "smooth" });
+      sq.focus({ preventScroll: true });
+      setTimeout(function () { sForm2.classList.remove("is-hint"); }, 1400);
+    });
   }
 
   // Carrossel de fotos e vídeos: pontinhos como no Instagram (no máximo 5; os das pontas encolhem quando há mais)

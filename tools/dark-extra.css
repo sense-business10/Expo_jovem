@@ -165,3 +165,13 @@ html[data-theme="escuro"] .rv a.rv-author, html[data-theme="escuro"] .rv a.rv-op
 html[data-theme="escuro"] .rv .fl-btn { border: 1.5px solid rgba(255, 255, 255, .75); background: transparent; color: #fff; }
 html[data-theme="escuro"] .rv .fl-btn.is-on { background: rgba(255, 255, 255, .18); border-color: transparent; }
 html[data-theme="escuro"] .rv .more-btn { color: rgba(255, 255, 255, .82); }
+/* Início: mini cartões e oportunidades */
+html[data-theme="escuro"] .sug-art { background: #262027; }
+html[data-theme="escuro"] .sug:hover .sug-art { background: #2e2630; }
+html[data-theme="escuro"] .sug-other .sug-art { background: #33202c; }
+html[data-theme="escuro"] .wp-img { background: #262027; }
+html[data-theme="escuro"] .wp-art { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, #1b151c), color-mix(in srgb, var(--c) 55%, #1b151c)); }
+html[data-theme="escuro"] .wp-sun { background: rgba(255, 255, 255, .08); }
+html[data-theme="escuro"] .wp-hill { background: color-mix(in srgb, var(--c) 45%, #1b151c); }
+html[data-theme="escuro"] .wp-due { background: rgba(20, 14, 20, .85); color: #fff; }
+html[data-theme="escuro"] a.sug, html[data-theme="escuro"] .sug, html[data-theme="escuro"] a.wp, html[data-theme="escuro"] .wp { color: var(--ink); }
