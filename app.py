@@ -439,14 +439,15 @@ def finv(name, errs):
     return Markup(f' aria-invalid="true" aria-describedby="err-{escape(name)}"')
 
 
-def avatar_html(name, photo=None, cls=""):
-    """Foto de perfil quando existe; senão, as iniciais."""
+def avatar_html(name, photo=None, cls="", uid=None):
+    """Foto de perfil quando existe; senão, as iniciais. Com uid, mostra a bolinha verde quando a pessoa está ativa."""
     from flask import url_for
     if photo:
         inner = f'<img src="{escape(url_for("projects.avatar", name=photo))}" alt="" loading="lazy">'
     else:
         inner = escape(initials(name))
-    return Markup(f'<span class="avatar {escape(cls)}{" has-photo" if photo else ""}">{inner}</span>')
+    data = f' data-uid="{int(uid)}"' if uid else ""
+    return Markup(f'<span class="avatar {escape(cls)}{" has-photo" if photo else ""}"{data}>{inner}</span>')
 
 
 GROUP_ICON = ('<svg viewBox="0 0 24 24" width="{s}" height="{s}" fill="none" stroke="currentColor" stroke-width="1.9" '

@@ -12,7 +12,7 @@
   <ul class="pl">
     {% for r in rows %}
     <li>
-      <a class="pl-who" href="{{ url_for('social.person', user_id=r.id) }}">{{ avatar_html(r.full_name, r.avatar, 'avatar-md') }}
+      <a class="pl-who" href="{{ url_for('social.person', user_id=r.id) }}">{{ avatar_html(r.full_name, r.avatar, 'avatar-md', r.id) }}
         <span><b>{{ r.full_name }}</b><small>{{ ROLE_LABELS[r.role] }}{% if r.province %} · {{ r.province }}{% endif %}</small></span></a>
       {{ follow_btn(r.id) }}
     </li>

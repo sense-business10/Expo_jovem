@@ -92,6 +92,18 @@
 
     <section class="st-sec" id="privacidade">
       <h2 class="pf-label">Privacidade e segurança</h2>
+      {% if u.role != 'admin' %}
+      <form class="menu-list" method="post" action="{{ url_for('dashboard.save_activity') }}" data-autosave>
+        {{ csrf() }}
+        <label class="sw-row">
+          <span class="mi">{{ icon('eye') }}</span>
+          <span class="sw-txt"><b>Mostrar quando estou ativo</b><small>A bolinha verde na tua foto e «Ativo agora» no teu perfil.</small></span>
+          <input class="sw" type="checkbox" role="switch" name="show_active" {{ 'checked' if u.show_active }}>
+        </label>
+        <noscript><div class="row"><button class="btn btn-primary btn-sm" type="submit">Guardar</button></div></noscript>
+      </form>
+      <p class="st-note">Se desligares, os outros deixam de ver quando estás ativo e tu também deixas de ver quando eles estão.</p>
+      {% endif %}
       <div class="menu-list">
         <form method="post" action="{{ url_for('dashboard.logout_others') }}" data-confirm="Terminar a sessão em todos os outros dispositivos? Este continua com a sessão iniciada.">
           {{ csrf() }}

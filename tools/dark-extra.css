@@ -184,3 +184,5 @@ html[data-theme="escuro"] .rs { background: #2a2119; border-color: #5a3d24; }
 html[data-theme="escuro"] .rs-list li { background: #211823; }
 html[data-theme="escuro"] .xg-card.has-img { background: #211823; border: 0; color: #fff; }
 html[data-theme="escuro"] .xg-card.has-img .xg-new { background: rgba(255, 255, 255, .94); color: #5a1f4f; }
+html[data-theme="escuro"] .ps-active.is-now { color: #4fd98d; }
+html[data-theme="escuro"] .onr-list a { color: var(--ink); }

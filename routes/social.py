@@ -33,7 +33,9 @@ def person(user_id):
         return redirect(url_for("dashboard.index"))
     person = _person_or_404(user_id)
     posts = project_cards("p.status = 'aprovado' AND p.author_id = ?", (user_id,))
+    from presence import activity_label
     return render_template("social/person.html", person=person, posts=posts, counts=follow_counts(user_id),
+                           activity=activity_label(me, person),
                            follows_me=bool(me) and bool(get_db().execute(
                                "SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ?",
                                (user_id, me["id"])).fetchone()))

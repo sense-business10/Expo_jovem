@@ -3,7 +3,7 @@
 {%- set u = ctx.u -%}
 {%- set own = u and u.id == c.user_id -%}
 <div class="c-item{{ ' is-reply' if reply }}{{ ' is-reported' if c.reported and ctx.admin }}" id="c{{ c.id }}" data-cid="{{ c.id }}">
-  <a class="c-av" href="{{ url_for('social.person', user_id=c.user_id) if c.role != 'admin' else '#' }}" tabindex="-1" aria-hidden="true">{{ avatar_html(c.full_name, c.avatar) }}</a>
+  <a class="c-av" href="{{ url_for('social.person', user_id=c.user_id) if c.role != 'admin' else '#' }}" tabindex="-1" aria-hidden="true">{{ avatar_html(c.full_name, c.avatar, '', c.user_id if c.role != 'admin' else None) }}</a>
   <div class="c-body">
     <p class="c-text">
       {%- if c.role != 'admin' %}<a class="c-name" href="{{ url_for('social.person', user_id=c.user_id) }}">{{ c.full_name }}</a>{% else %}<b class="c-name">{{ c.full_name }}</b>{% endif -%}

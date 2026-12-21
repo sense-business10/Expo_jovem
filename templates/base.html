@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% if ui_theme != 'claro' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dark.css') }}">{% endif %}
 </head>
-<body class="{% block body_class %}{% endblock %}{{ ' in-app' if in_app }}{{ ' is-sub' if is_subpage() }}"{% if js_i18n %} data-i18n="{{ js_i18n }}"{% endif %}>
+<body class="{% block body_class %}{% endblock %}{{ ' in-app' if in_app }}{{ ' is-sub' if is_subpage() }}"{% if js_i18n %} data-i18n="{{ js_i18n }}"{% endif %}{% if current_user %} data-me{% endif %}>
 {% set u = current_user %}
 <div id="splash" aria-hidden="true">
   <canvas class="splash-fx"></canvas>

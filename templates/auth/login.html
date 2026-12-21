@@ -41,6 +41,7 @@
     <a href="{{ url_for('auth.forgot_password') }}">Esqueceste a palavra-passe?</a>
   </div>
   <button class="login-btn" type="submit"><span>Entrar</span></button>
+  <a class="login-new" href="{{ url_for('auth.register') }}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.9-3.6 3.5-5.6 6.5-5.6 1.4 0 2.7.4 3.8 1.2"/><path d="M18.5 14v6M15.5 17h6"/></svg><span>Criar conta nova</span></a>
 </form>
 <div class="lg-alt">
 <div class="login-divider">ou continua com</div>
@@ -51,7 +52,6 @@
 {{ ferr('_social', errors) }}
 </div>
 <div class="lg-end">
-<p class="login-foot">Ainda não tens conta? <a href="{{ url_for('auth.register') }}">Criar conta</a></p>
 <p class="login-skip"><a href="{{ url_for('main.home', explorar=1) }}">Ver a plataforma sem conta</a></p>
 </div>
 {% endblock %}

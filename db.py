@@ -123,6 +123,8 @@ def _migrate(db):
         db.execute("ALTER TABLE users ADD COLUMN cover TEXT")  # foto de capa do perfil
     if "last_seen_at" not in ucols:
         db.execute("ALTER TABLE users ADD COLUMN last_seen_at TEXT")  # para mostrar quem está ativo nas conversas
+    if "show_active" not in ucols:
+        db.execute("ALTER TABLE users ADD COLUMN show_active INTEGER NOT NULL DEFAULT 1")  # mostrar «Ativo agora»
     ccols = {r[1] for r in db.execute("PRAGMA table_info(comments)").fetchall()}
     if "parent_id" not in ccols:
         db.execute("ALTER TABLE comments ADD COLUMN parent_id INTEGER REFERENCES comments(id) ON DELETE CASCADE")

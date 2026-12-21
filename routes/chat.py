@@ -88,10 +88,10 @@ def _rate_ok(user_id, limit=30, window=60):
 
 def _others(conv_id, user_id):
     return get_db().execute(
-        """SELECT u.id, u.full_name, u.avatar, u.role, u.last_seen_at, cm.role AS conv_role, cm.last_read_id,
+        """SELECT u.id, u.full_name, u.avatar, u.role, CASE WHEN COALESCE(u.show_active, 1) = 1 AND (SELECT COALESCE(show_active, 1) FROM users WHERE id = ?) = 1 THEN u.last_seen_at END AS last_seen_at, cm.role AS conv_role, cm.last_read_id,
                   cm.last_delivered_id, cm.accepted
            FROM conversation_members cm JOIN users u ON u.id = cm.user_id
-           WHERE cm.conversation_id = ? AND cm.user_id != ? ORDER BY u.full_name""", (conv_id, user_id)).fetchall()
+           WHERE cm.conversation_id = ? AND cm.user_id != ? ORDER BY u.full_name""", (user_id, conv_id, user_id)).fetchall()
 
 
 TYPING_SECONDS = 6   # "a escrever…" desaparece sozinho se a pessoa parar sem enviar
@@ -284,16 +284,16 @@ def _connections(user_id, q=""):
     if q:
         like = f"%{q}%"
         return db.execute(
-            """SELECT u.id, u.full_name, u.avatar, u.role, u.province, u.last_seen_at FROM users u
+            """SELECT u.id, u.full_name, u.avatar, u.role, u.province, CASE WHEN COALESCE(u.show_active, 1) = 1 AND (SELECT COALESCE(show_active, 1) FROM users WHERE id = ?) = 1 THEN u.last_seen_at END AS last_seen_at FROM users u
                WHERE u.status = 'ativa' AND u.role != 'admin' AND u.id != ? AND u.full_name LIKE ?
                ORDER BY (u.id IN (SELECT followed_id FROM follows WHERE follower_id = ?)) DESC, u.full_name LIMIT 40""",
-            (user_id, like, user_id)).fetchall()
+            (user_id, user_id, like, user_id)).fetchall()
     return db.execute(
-        """SELECT u.id, u.full_name, u.avatar, u.role, u.province, u.last_seen_at FROM users u
+        """SELECT u.id, u.full_name, u.avatar, u.role, u.province, CASE WHEN COALESCE(u.show_active, 1) = 1 AND (SELECT COALESCE(show_active, 1) FROM users WHERE id = ?) = 1 THEN u.last_seen_at END AS last_seen_at FROM users u
            WHERE u.status = 'ativa' AND u.role != 'admin' AND u.id != ? AND (
                u.id IN (SELECT followed_id FROM follows WHERE follower_id = ?)
                OR u.id IN (SELECT follower_id FROM follows WHERE followed_id = ?))
-           ORDER BY u.full_name LIMIT 200""", (user_id, user_id, user_id)).fetchall()
+           ORDER BY u.full_name LIMIT 200""", (user_id, user_id, user_id, user_id)).fetchall()
 
 
 def _shared_posts(ids, user):
@@ -362,7 +362,9 @@ def index():
         else:
             requests += 1
             items.append(item) if tab == "pedidos" else None
-    return render_template("chat/list.html", items=items, tab=tab, requests=requests)
+    from presence import active_now
+    return render_template("chat/list.html", items=items, tab=tab, requests=requests,
+                           active=active_now(user) if tab == "conversas" else [])
 
 
 @bp.route("/nova")
@@ -943,6 +945,11 @@ def state():
     user = current_user()
     touch_presence(user["id"])
     out = {"unread": unread_conversations(user["id"])}
+    ids = request.args.get("u", "")
+    if ids:
+        from presence import online_ids, shares_activity
+        out["on"] = online_ids(user, ids.split(",")[:200])
+        out["vis"] = shares_activity(user)
     if request.args.get("escrever") == "1":
         rows = get_db().execute(
             f"""SELECT c.id, c.kind, u.full_name, o.typing_kind FROM conversation_members cm

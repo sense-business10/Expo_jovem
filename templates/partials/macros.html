@@ -132,7 +132,7 @@
     <h3>{{ p.title }}</h3>
     <p>{{ p.summary }}</p>
     <div class="pcard-meta">
-      {{ avatar_html(p.author_name, p.author_avatar) }}
+      {{ avatar_html(p.author_name, p.author_avatar, '', p.author_id) }}
       <span class="who">{{ p.author_name }}{% if p.province %}<small>{{ p.province }}</small>{% endif %}</span>
       {% if not opp %}<span class="likes" aria-label="{{ p.like_count }} gostos"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.4-9.1C1.2 7.7 3.5 4.5 7 4.5c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3.5 0 5.8 3.2 4.4 6.9-1.9 4.7-9.4 9.1-9.4 9.1z"/></svg>{{ p.like_count }}</span>{% endif %}
     </div>
@@ -264,7 +264,7 @@
 {%- set mine = me and (me.id == p.author_id) -%}
 {%- set person = url_for('social.person', user_id=p.author_id) -%}
   <header class="post-head">
-    <a class="post-ring" href="{{ person }}" tabindex="-1" aria-hidden="true">{{ avatar_html(p.author_name, p.author_avatar) }}</a>
+    <a class="post-ring" href="{{ person }}" tabindex="-1" aria-hidden="true">{{ avatar_html(p.author_name, p.author_avatar, '', p.author_id) }}</a>
     <a class="post-who" href="{{ person }}"><b>{{ p.author_name }}</b><small>{{ EXPO_NAMES.get(p.category, '') }}{% if p.province %} · {{ p.province }}{% endif %}</small></a>
     {% if mine %}
     <details class="post-menu">

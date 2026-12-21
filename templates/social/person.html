@@ -11,12 +11,13 @@
   <section class="ps-id">
     {% if person.avatar %}
     <button type="button" class="ps-av-btn" data-avatar-view="{{ url_for('projects.avatar', name=person.avatar) }}" data-avatar-name="{{ person.full_name }}" aria-label="Ver a foto de perfil de {{ person.full_name }}">
-      <span class="pf-avatar ps-avatar has-photo"><img src="{{ url_for('projects.avatar', name=person.avatar) }}" alt=""></span></button>
+      <span class="pf-avatar ps-avatar has-photo" data-uid="{{ person.id }}"><img src="{{ url_for('projects.avatar', name=person.avatar) }}" alt=""></span></button>
     {% else %}
-    <span class="pf-avatar ps-avatar">{{ person.full_name|initials }}</span>
+    <span class="pf-avatar ps-avatar" data-uid="{{ person.id }}">{{ person.full_name|initials }}</span>
     {% endif %}
     <div class="ps-main">
       <h1 class="ps-name">{{ person.full_name }}</h1>
+      {% if activity %}<p class="ps-active{{ ' is-now' if activity == 'Ativo agora' }}" data-active-label="{{ person.id }}"><i aria-hidden="true"></i><span>{{ activity }}</span></p>{% endif %}
       {% if person.area %}<p class="ps-area">{{ person.area }}</p>{% endif %}
       <p class="ps-loc">{% if not person.area %}{{ ROLE_LABELS[person.role] }} · {% endif %}{% if person.municipality %}{{ person.municipality }}, {% endif %}{{ person.province or '' }}</p>
       <dl class="ps-stats">

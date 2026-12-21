@@ -1667,7 +1667,7 @@
   })();
 
   // Estás ativa/o: quem te escreveu vê ✓✓; e o número no botão Conversas atualiza-se sozinho
-  if (document.querySelector(".dock-chat") && window.fetch) {
+  if ((document.body.hasAttribute("data-me") || document.querySelector(".dock-chat")) && window.fetch) {
     // Na lista de conversas: «a escrever…» e mensagens novas aparecem sozinhas (a cada 2 s); nas outras páginas, a cada 8 s
     var onList = function () { return document.querySelector(".cl [data-conv]") || document.querySelector(".cl-tabs"); };
     var lastSeenMsg = null, listBusy = false;
@@ -1703,12 +1703,39 @@
         if (tabs && tabs2) tabs2.innerHTML = tabs.innerHTML;
       }).catch(function () {}).then(function () { listBusy = false; });
     };
+    // Quem está ativo: a app pergunta pelas fotos que estão na página e acende a bolinha verde
+    var pageUids = function () {
+      var seen = {}, out = [];
+      document.querySelectorAll("[data-uid]").forEach(function (el) {
+        var id = el.getAttribute("data-uid"); if (id && !seen[id] && out.length < 150) { seen[id] = 1; out.push(id); }
+      });
+      return out;
+    };
+    var showActive = function (d) {
+      if (!d.on) return;
+      var on = {}; d.on.forEach(function (id) { on[String(id)] = 1; });
+      document.querySelectorAll("[data-uid]").forEach(function (el) { el.classList.toggle("is-on", !!on[el.getAttribute("data-uid")]); });
+      document.querySelectorAll("[data-active-label]").forEach(function (el) {
+        var now = !!on[el.getAttribute("data-active-label")], txt = el.querySelector("span");
+        if (now) { el.classList.add("is-now"); if (txt) txt.textContent = T("Ativo agora"); }
+        else if (el.classList.contains("is-now")) { el.classList.remove("is-now"); if (txt) txt.textContent = T("Ativo há pouco"); }
+      });
+      var row = document.querySelector("[data-on-row]");
+      if (row) {
+        var left = 0;
+        row.querySelectorAll("[data-on-item]").forEach(function (li) { var v = !!on[li.getAttribute("data-on-item")]; li.hidden = !v; if (v) left++; });
+        row.hidden = !left;
+      }
+    };
     var pingChat = function () {
       if (document.visibilityState !== "visible") return;
-      var list = onList();
-      fetch("/conversas/estado" + (list ? "?escrever=1" : ""), { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+      var list = onList(), uids = pageUids(), qs = [];
+      if (list) qs.push("escrever=1");
+      if (uids.length) qs.push("u=" + uids.join(","));
+      fetch("/conversas/estado" + (qs.length ? "?" + qs.join("&") : ""), { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
           if (!d) return;
+          showActive(d);
           document.querySelectorAll("[data-chat-badge]").forEach(function (b) {
             b.hidden = !d.unread; b.textContent = d.unread > 99 ? "99+" : String(d.unread);
           });
@@ -1722,5 +1749,18 @@
     var loopPing = function () { pingChat(); clearTimeout(pingT); pingT = setTimeout(loopPing, onList() ? 2000 : 8000); };
     loopPing();
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") loopPing(); });
+    // fotos que chegam depois (pesquisa ao vivo, «ver mais», ecrã inteiro): pergunta logo por elas
+    if (window.MutationObserver) {
+      var asked = {}, moT = null, lastAsk = 0;
+      pageUids().forEach(function (id) { asked[id] = 1; });
+      new MutationObserver(function () {
+        clearTimeout(moT);
+        moT = setTimeout(function () {
+          var fresh = pageUids().filter(function (id) { return !asked[id]; });
+          if (!fresh.length || Date.now() - lastAsk < 1500) return;
+          fresh.forEach(function (id) { asked[id] = 1; }); lastAsk = Date.now(); pingChat();
+        }, 350);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
   }
 })();

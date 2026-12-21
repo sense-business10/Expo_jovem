@@ -367,6 +367,19 @@ def save_notifications():
     return redirect(url_for("dashboard.settings") + "#notificacoes")
 
 
+@bp.route("/definicoes/atividade", methods=["POST"])
+@login_required
+def save_activity():
+    verify_csrf()
+    user = current_user()
+    on = 1 if request.form.get("show_active") == "on" else 0
+    db = get_db()
+    db.execute("UPDATE users SET show_active = ? WHERE id = ?", (on, user["id"]))
+    db.commit()
+    log_action(user["id"], "ACTIVITY_STATUS", f"mostrar={on}")
+    return redirect(url_for("dashboard.settings") + "#privacidade")
+
+
 @bp.route("/definicoes/sessoes", methods=["POST"])
 @login_required
 def logout_others():

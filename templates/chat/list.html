@@ -18,6 +18,19 @@
     <a href="{{ url_for('chat.index') }}" class="{{ 'on' if tab == 'conversas' }}">Conversas</a>
     <a href="{{ url_for('chat.index', ver='pedidos') }}" class="{{ 'on' if tab == 'pedidos' }}">Pedidos{% if requests %} <i>{{ requests }}</i>{% endif %}</a>
   </nav>
+  {% if active %}
+  <section class="onr" aria-labelledby="onr-h" data-on-row>
+    <h2 id="onr-h"><i aria-hidden="true"></i>Ativos agora</h2>
+    <ul class="onr-list" data-hscroll>
+      {% for p in active %}
+      <li data-on-item="{{ p.id }}"><a href="{{ url_for('chat.direct', user_id=p.id) if u.status == 'ativa' else url_for('social.person', user_id=p.id) }}" aria-label="{{ p.full_name }}, ativo agora">
+        {{ avatar_html(p.full_name, p.avatar, 'avatar-lg is-on', p.id) }}
+        <span translate="no">{{ (p.full_name or '').split()[0] }}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
   {% if items %}
   <ul class="cl">
     {% for c in items %}

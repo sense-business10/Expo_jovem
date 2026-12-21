@@ -3,6 +3,9 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    "Ativo agora": "Active now", "Ativos agora": "Active now", "Mostrar quando estou ativo": "Show when I'm active",
+    "A bolinha verde na tua foto e «Ativo agora» no teu perfil.": "The green dot on your photo and «Active now» on your profile.",
+    "Se desligares, os outros deixam de ver quando estás ativo e tu também deixas de ver quando eles estão.": "If you turn this off, others won't see when you're active and you won't see when they are.",
     "Explora por área": "Explore by field", "Outra": "Other", "A fechar em breve": "Closing soon",
     "Guardados": "Saved", "Guardar": "Save", "Guardado": "Saved", "Só tu vês o que guardaste.": "Only you can see what you've saved.",
     "Ainda não guardaste nada": "You haven't saved anything yet", "Pessoas": "People", "Publicações": "Posts",
@@ -664,6 +667,9 @@ CATALOG = {
 
 # Moldes para textos com nomes ou partes variáveis (regex -> inglês; {0}, {1}... são as partes capturadas)
 PATTERNS = [
+    (r"Ativo há (\d+) min", "Active {0} min ago"),
+    (r"Ativo há (\d+) h", "Active {0}h ago"),
+    (r"(.+), ativo agora", "{0}, active now"),
     (r"(Bom dia|Boa tarde|Boa noite), (.+)", "{g}, {1}"),
     (r"Olá, (.+)!", "Hi, {0}!"),
     (r"Ver todos os resultados de «(.+)»", "See all results for «{0}»"),
@@ -749,6 +755,7 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "Ativo agora": "Active now", "Ativo há pouco": "Active recently",
     "Copiado": "Copied", "Copiar": "Copy", "Copia o código:": "Copy the code:",
     "Escreve a área ou o que procuras…": "Type the field or what you're looking for…",
     "Guardado": "Saved", "Guardar": "Save", "Removido dos guardados": "Removed from saved", "Remover dos guardados": "Remove from saved", "Ver": "View", "Não foi possível guardar": "Couldn't save",
