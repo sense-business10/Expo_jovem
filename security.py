@@ -168,11 +168,93 @@ def _looks_like(file_storage, kind):
             or (head[:4] == b"RIFF" and head[8:12] == b"WEBP"))
 
 
+HEIF_BRANDS = (b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis", b"mif1", b"msf1", b"avif", b"avis")
+
+
+def media_kind(file_storage):
+    """«video» ou «image», pelo conteúdo do ficheiro (o nome que o telemóvel dá pode não ter extensão)."""
+    mime = (file_storage.mimetype or "").lower()
+    if mime.startswith("video/"):
+        return "video"
+    if mime.startswith("image/"):
+        return "image"
+    if _ext(file_storage.filename or "") in ALLOWED_VIDEO_EXT:
+        return "video"
+    head = file_storage.stream.read(16)
+    file_storage.stream.seek(0)
+    if head[4:8] == b"ftyp":
+        return "image" if head[8:12] in HEIF_BRANDS else "video"
+    if head.startswith(b"\x1a\x45\xdf\xa3"):
+        return "video"
+    return "image"
+
+
+def _pillow():
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        return None
+    try:  # fotos HEIC/HEIF dos iPhones e de alguns Android
+        from pillow_heif import register_heif_opener
+        register_heif_opener()
+    except Exception:
+        pass
+    Image.MAX_IMAGE_PIXELS = 120_000_000  # protege contra «bombas» de pixels
+    return Image, ImageOps
+
+
+IMAGE_MAX_SIDE = 2048  # suficiente para ecrãs de telemóvel e computador
+
+
+def _save_image(file_storage, original):
+    """Abre qualquer foto que o telemóvel envie (JPG, PNG, HEIC, WebP, GIF, AVIF…), endireita-a, reduz e guarda
+    como JPG (ou PNG se tiver transparência). Tira também os dados escondidos da foto, como a localização GPS."""
+    lib = _pillow()
+    if not lib:
+        return None
+    Image, ImageOps = lib
+    try:
+        img = Image.open(file_storage.stream)
+        if img.format == "JPEG":
+            img.draft("RGB", (IMAGE_MAX_SIDE, IMAGE_MAX_SIDE))  # abre fotos enormes mais depressa e com menos memória
+        img.load()
+    except Exception:
+        file_storage.stream.seek(0)
+        raise ValueError(f"Não conseguimos abrir «{original}». Escolhe outra foto (JPG, PNG ou HEIC).")
+    try:
+        img.seek(0)  # GIF animado: fica a primeira imagem
+    except Exception:
+        pass
+    img = ImageOps.exif_transpose(img)
+    alpha = img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info)
+    img = img.convert("RGBA" if alpha else "RGB")
+    if max(img.size) > IMAGE_MAX_SIDE:
+        img.thumbnail((IMAGE_MAX_SIDE, IMAGE_MAX_SIDE), Image.LANCZOS)
+    if alpha and img.getextrema()[3][0] == 255:  # «transparência» que não é usada: vai como JPG
+        img, alpha = img.convert("RGB"), False
+    ext = "png" if alpha else "jpg"
+    stored = f"{uuid4().hex}.{ext}"
+    folder = Path(current_app.config["UPLOAD_FOLDER"])
+    folder.mkdir(parents=True, exist_ok=True)
+    if alpha:
+        img.save(folder / stored, "PNG", optimize=True)
+    else:
+        img.save(folder / stored, "JPEG", quality=85, optimize=True, progressive=True)
+    return stored
+
+
 def save_upload(file_storage, kind):
     """Valida e guarda um ficheiro. Devolve (original, stored) ou lança ValueError."""
     if not file_storage or not file_storage.filename:
         raise ValueError("Nenhum ficheiro enviado.")
     original = secure_filename(file_storage.filename) or "ficheiro"
+    if kind == "image":
+        limit = current_app.config["MAX_IMAGE_UPLOAD_BYTES"]
+        if _size(file_storage) > limit:
+            raise ValueError(f"{original} é demasiado grande (máx. {limit // (1024 * 1024)} MB).")
+        stored = _save_image(file_storage, original)
+        if stored:
+            return original, stored
     ext = _ext(original)
     allowed = {"pdf": ALLOWED_PDF_EXT, "video": ALLOWED_VIDEO_EXT, "audio": ALLOWED_AUDIO_EXT}.get(kind, ALLOWED_IMAGE_EXT)
     limit = current_app.config[{"pdf": "MAX_PDF_BYTES", "video": "MAX_VIDEO_BYTES",

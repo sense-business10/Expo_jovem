@@ -52,7 +52,8 @@ class Config:
     RESTORE_TOKEN = os.getenv("RESTORE_TOKEN", "")
     MAX_CONTENT_LENGTH = 150 * 1024 * 1024  # pedido inteiro: fotos + 2 vídeos + PDF
     MAX_VIDEO_BYTES = 50 * 1024 * 1024
-    MAX_IMAGE_BYTES = 4 * 1024 * 1024  # o telemóvel reduz as fotos antes de enviar; isto é o limite de segurança
+    MAX_IMAGE_BYTES = 4 * 1024 * 1024  # sem Pillow: o telemóvel reduz as fotos antes de enviar
+    MAX_IMAGE_UPLOAD_BYTES = 30 * 1024 * 1024  # com Pillow: o servidor aceita a foto original e reduz ele próprio
     MAX_PDF_BYTES = 5 * 1024 * 1024
     MAX_AUDIO_BYTES = 12 * 1024 * 1024  # mensagens de voz (até 5 minutos)
 

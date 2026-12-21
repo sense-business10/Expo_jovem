@@ -4541,3 +4541,193 @@ html.avz-lock, html.avz-lock body { overflow: hidden; }
 }
 @media (max-width: 560px) and (max-height: 700px) { .auth-shell.login .login-new { height: 44px; } }
 @media (max-width: 560px) and (min-height: 780px) { .auth-shell.login .login-new { height: 50px; } }
+
+/* ===================================================== v66 Publicar: escolher fotos como no WhatsApp */
+.ph-count { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; font-size: .88rem; }
+.ph-count[hidden] { display: none; }
+.ph-count-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--brand); display: grid; place-items: center; flex: 0 0 auto; }
+.ph-count-dot::after { content: ""; width: 8px; height: 4.5px; margin-top: -2px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg); }
+.ph-count b { color: var(--ink); font-weight: 800; }
+.ph-count small { padding: 2px 8px; border-radius: 99px; background: var(--brand-50); color: var(--brand); font-weight: 800; font-size: .75rem; }
+.ph-count.is-full small { background: var(--brand); color: #fff; }
+.ph-count em { flex: 1 0 100%; font-style: normal; color: var(--muted); font-size: .78rem; }
+
+.ph-tile.is-pick { display: block; padding: 0; border: 0; margin: 0; width: 100%; cursor: pointer; font: inherit; color: inherit;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ph-tile.is-pick img, .ph-tile.is-pick video { display: block; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .22s cubic-bezier(.2, .8, .3, 1), opacity .2s, filter .2s; }
+/* escolhida: moldura na cor da marca, foto ligeiramente encolhida e número no canto */
+.ph-tile.is-pick::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 3px var(--brand); transition: box-shadow .2s; }
+.ph-tile.is-pick:not(.is-off) img, .ph-tile.is-pick:not(.is-off) video { transform: scale(.9); border-radius: 11px; }
+.ph-tile.is-pick:not(.is-off) { background: var(--brand-50); }
+.ph-num { position: absolute; top: 7px; right: 7px; z-index: 3; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--brand); color: #fff; font-size: .8rem; font-weight: 800; box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(0, 0, 0, .25);
+  transition: background .2s, transform .2s; }
+/* por escolher: foto esbatida e círculo vazio, como no WhatsApp */
+.ph-tile.is-pick.is-off::before { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); }
+.ph-tile.is-pick.is-off img, .ph-tile.is-pick.is-off video { opacity: .5; filter: grayscale(.35); }
+.ph-tile.is-pick.is-off .ph-num { background: rgba(31, 20, 32, .28); box-shadow: 0 0 0 2px #fff; }
+.ph-tile.is-pick.pop .ph-num { animation: phPop .28s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes phPop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+.ph-tile.is-pick:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.ph-tile.is-pick .ph-cover { z-index: 3; left: 12px; bottom: 12px; }
+.ph-tile.is-pick .ph-cover[hidden] { display: none; }
+.ph-tile.is-video.is-pick::after { z-index: 3; left: 14px; bottom: 14px; }
+/* fotos que o navegador não consegue mostrar (por ex. HEIC no Android): ícone, mas seguem na mesma */
+.ph-noprev { display: none; }
+.ph-tile.is-noprev img { visibility: hidden; }
+.ph-tile.is-noprev .ph-noprev { position: absolute; inset: 0; display: grid; place-items: center; color: var(--brand); }
+@media (prefers-reduced-motion: reduce) {
+  .ph-tile.is-pick img, .ph-tile.is-pick video, .ph-tile.is-pick::before { transition: none; }
+  .ph-tile.is-pick.pop .ph-num { animation: none; }
+}
+
+/* =====================================================================================
+   v67 ENTRAR — estrutura nova: fotografia com marca e slogan em cima, onda magenta→laranja
+   a entrar na folha branca, campos sublinhados com ícone e etiqueta que sobe, botão, redes
+   sociais em mosaico e «Novo por aqui? Criar conta» no fim. Classes .lgx-* só deste ecrã.
+   ===================================================================================== */
+.auth-shell.lgx { display: flex; flex-direction: column; }
+.lgx-hero { position: relative; height: 330px; flex: 0 0 auto; overflow: hidden; isolation: isolate; background: #24121f; }
+.lgx-hero picture { position: absolute; inset: 0; display: block; }
+.lgx-hero picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; transform-origin: 50% 40%;
+  animation: artIn .9s ease both, photoDrift 22s ease-in-out .9s infinite alternate; }
+html.splash-on .lgx-hero picture img { animation-delay: 3.05s, 3.95s; }
+/* leitura: barra de estado e marca em cima; slogan em baixo sobre ameixa profunda */
+.lgx-hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(30, 12, 26, .6) 0%, rgba(30, 12, 26, .12) 24%, rgba(30, 12, 26, 0) 40%,
+    rgba(52, 16, 42, .5) 62%, rgba(44, 14, 36, .9) 100%); }
+.lgx-brand { position: absolute; z-index: 2; top: calc(18px + env(safe-area-inset-top, 0px)); left: 22px; display: inline-flex; align-items: center; gap: 10px;
+  color: #fff; font-family: var(--display); font-weight: 700; font-size: 1.08rem; letter-spacing: -.01em; text-decoration: none; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+.lgx-brand:hover { color: #fff; }
+.lgx-hero .lgx-brand img { width: 34px; height: 34px; object-fit: contain; border-radius: 10px; box-shadow: 0 6px 16px -4px rgba(0, 0, 0, .45); animation: none; }
+.lgx-copy { position: absolute; z-index: 2; left: 22px; right: 22px; bottom: 58px; color: #fff; }
+.lgx-copy h1 { margin: 0 0 8px; color: #fff; font-family: var(--display); font-weight: 700; font-size: clamp(1.9rem, 8.4vw, 2.35rem);
+  line-height: 1.02; letter-spacing: -.035em; max-width: 13ch; text-wrap: balance; text-shadow: 0 2px 18px rgba(20, 6, 16, .35); }
+.lgx-copy p { margin: 0; max-width: 34ch; color: rgba(255, 238, 246, .86); font-size: .92rem; line-height: 1.45; }
+.lgx-wave { position: absolute; z-index: 2; left: 0; right: 0; bottom: -1px; width: 100%; height: 46px; display: block; overflow: visible; }
+.lgx-wave-fill { fill: #fff; }
+.lgx-wave-glow { opacity: .95; filter: drop-shadow(0 -2px 6px rgba(242, 120, 80, .45)); }
+
+.auth-shell.lgx .auth-sheet { margin: 0; border-radius: 0; box-shadow: none; padding: 6px 24px 22px; display: flex; flex-direction: column; flex: 1 0 auto;
+  animation: lgxUp .7s cubic-bezier(.16, 1, .3, 1) both .08s; }
+html.splash-on .auth-shell.lgx .auth-sheet { animation-delay: 3.1s; }
+@keyframes lgxUp { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+.auth-shell.lgx .sheet-handle { display: none; }
+.lgx-dhead { display: none; }
+
+/* campos: ícone à esquerda, linha por baixo, a etiqueta sobe quando se escreve */
+.lgx-form { display: flex; flex-direction: column; }
+.lgx-fields { display: flex; flex-direction: column; gap: 6px; }
+.lgx-f { display: flex; align-items: flex-end; gap: 14px; }
+.lgx-ico { flex: 0 0 auto; width: 34px; height: 34px; margin-bottom: 7px; border-radius: 11px; display: grid; place-items: center;
+  background: #f8ecf3; color: var(--brand); transition: background .2s, color .2s; }
+.lgx-f:focus-within .lgx-ico { background: var(--brand); color: #fff; }
+.lgx-in { position: relative; flex: 1 1 auto; min-width: 0; }
+.lgx-in::before, .lgx-in::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; border-radius: 2px; pointer-events: none; }
+.lgx-in::before { background: #e6dbe2; }
+.lgx-in::after { height: 2px; background: linear-gradient(90deg, #a8427b, #d4566f 70%, #ec8a47); transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
+.lgx-f:focus-within .lgx-in::after { transform: scaleX(1); }
+.auth-sheet .lgx-in input { display: block; width: 100%; height: 56px; padding: 22px 0 6px; margin: 0; border: 0; border-radius: 0; background: transparent;
+  box-shadow: none; color: var(--ink); font: 600 16px/1.2 var(--body, inherit); letter-spacing: 0; outline: none; caret-color: var(--brand); }
+.auth-sheet .lgx-in input:focus { background: transparent; box-shadow: none; border: 0; }
+.auth-sheet .lgx-in input[type=password], .auth-sheet .lgx-in input#password { padding-right: 44px; }
+.lgx-in input:-webkit-autofill, .lgx-in input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
+.lgx-in label { position: absolute; left: 0; top: 50%; margin: 0; transform: translateY(-38%); transform-origin: 0 50%; pointer-events: none;
+  color: #8a7e8d; font-size: 1rem; font-weight: 500; white-space: nowrap;
+  transition: top .25s cubic-bezier(.16, 1, .3, 1), transform .25s cubic-bezier(.16, 1, .3, 1), color .2s; }
+.lgx-in input:focus + label, .lgx-in input:not(:placeholder-shown) + label, .lgx-in input:-webkit-autofill + label {
+  top: 9px; transform: translateY(0) scale(.78); color: var(--brand); font-weight: 600; }
+.lgx-in input:not(:focus):not(:placeholder-shown) + label { color: #7d6f80; }
+.lgx-in input[aria-invalid="true"] + label { color: #c0362c; }
+.lgx-f:has(input[aria-invalid="true"]) .lgx-in::before { background: #e0584e; }
+.lgx-f:has(input[aria-invalid="true"]) .lgx-ico { background: #fdecea; color: #c0362c; }
+.lgx-eye { position: absolute; right: -6px; bottom: 4px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none;
+  color: #8a7e8d; display: grid; place-items: center; cursor: pointer; }
+.lgx-eye:hover { color: var(--brand); }
+.lgx-eye:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; }
+.lgx-eye .eye-on { display: none; }
+.lgx-eye[aria-pressed="true"] .eye-on { display: block; }
+.lgx-eye[aria-pressed="true"] .eye-off { display: none; }
+.lgx-fields .fx-error { margin: 6px 0 0 48px; }
+.lgx-form .form-error { margin-bottom: 10px; }
+
+.lgx-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 0 20px; font-size: .86rem; white-space: nowrap; }
+@media (max-width: 374px) { .lgx-row { font-size: .8rem; } .lgx-rem { gap: 7px; } }
+.lgx-row a { color: var(--brand); font-weight: 700; text-decoration: none; padding: 6px 0; }
+.lgx-row a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lgx-rem { position: relative; display: inline-flex; align-items: center; gap: 9px; color: #5e5262; font-weight: 500; cursor: pointer; padding: 6px 0; }
+.lgx-rem input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.lgx-rem .box { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #d6c8d1; display: grid; place-items: center; color: transparent; background: #fff;
+  transition: background .15s, border-color .15s; }
+.lgx-rem input:checked + .box { background: var(--brand); border-color: var(--brand); color: #fff; }
+.lgx-rem input:focus-visible + .box { box-shadow: 0 0 0 3px rgba(168, 66, 123, .28); }
+
+.lgx-btn.login-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 54px; margin: 0; border: 0; border-radius: 16px;
+  background: linear-gradient(135deg, #b44886 0%, #a03f77 55%, #8d3468 100%); color: #fff; font-family: var(--display); font-size: 1.06rem; font-weight: 700; letter-spacing: -.005em;
+  box-shadow: 0 12px 24px -12px rgba(141, 52, 104, .75), inset 0 1px 0 rgba(255, 255, 255, .18); cursor: pointer;
+  transition: transform .15s ease, box-shadow .2s ease, filter .2s; }
+.lgx-btn.login-btn:hover { filter: brightness(1.05); box-shadow: 0 16px 28px -12px rgba(141, 52, 104, .8), inset 0 1px 0 rgba(255, 255, 255, .2); }
+.lgx-btn.login-btn:active { transform: translateY(1px) scale(.99); }
+.lgx-btn.login-btn:focus-visible { outline: 3px solid rgba(168, 66, 123, .4); outline-offset: 3px; }
+
+.lgx-alt { margin-top: 22px; }
+.lgx-or { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; color: #8a7e8d; font-size: .8rem; font-weight: 500; }
+.lgx-or::before, .lgx-or::after { content: ""; flex: 1 1 auto; height: 1px; background: #ece3e9; }
+.lgx-social { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lgx-social a { display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 15px; border: 1.5px solid #ece3e9; background: #fff;
+  color: var(--ink); font-weight: 700; font-size: .95rem; text-decoration: none; box-shadow: 0 4px 12px -8px rgba(60, 20, 50, .25);
+  transition: border-color .2s, transform .15s, box-shadow .2s; }
+.lgx-social a:hover { border-color: #dcc7d4; box-shadow: 0 8px 18px -10px rgba(60, 20, 50, .3); color: var(--ink); }
+.lgx-social a:active { transform: scale(.98); }
+.lgx-social a:focus-visible { outline: 3px solid rgba(168, 66, 123, .35); outline-offset: 2px; }
+.lgx-alt .fx-error { margin-top: 8px; }
+
+.lgx-end { margin-top: auto; padding-top: 18px; text-align: center; }
+.lgx-new { margin: 0; color: #6c6170; font-size: .92rem; }
+.lgx-new a { display: inline-block; padding: 8px 4px; margin: -8px 0; color: var(--brand); font-weight: 800; text-decoration: none; }
+.lgx-new a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lgx-skip { margin: 6px 0 0; font-size: .8rem; }
+.lgx-skip a { color: #8a7e8d; text-decoration: underline; text-decoration-color: rgba(138, 126, 141, .4); text-underline-offset: 3px; }
+
+/* telemóvel: o ecrã inteiro, sem deslizar; a foto encolhe primeiro quando o espaço falta */
+@media (max-width: 560px) {
+  html:has(body.lgx-page) { height: 100%; overflow: hidden; }
+  body.lgx-page { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #fff; }
+  body.lgx-page .auth-stage { position: absolute; inset: 0; min-height: 0; padding: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; background: #fff; display: block; }
+  body.lgx-page .auth-back, body.lgx-page .auth-legal { display: none; }
+  body.lgx-page .auth-shell.lgx { max-width: none; height: 100%; height: 100dvh; min-height: 0; border-radius: 0; box-shadow: none; }
+  body.lgx-page .auth-shell.lgx .lgx-hero { flex: 1 1 auto; height: auto; min-height: 168px; max-height: none; }
+  body.lgx-page .auth-shell.lgx .auth-sheet { flex: 0 0 auto; min-height: 53%; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 560px) and (max-height: 700px) {
+  .lgx-copy { bottom: 48px; } .lgx-copy h1 { font-size: 1.75rem; margin-bottom: 4px; } .lgx-copy p { font-size: .84rem; }
+  .auth-sheet .lgx-in input { height: 52px; padding-top: 20px; }
+  .lgx-row { margin: 10px 0 14px; } .lgx-btn.login-btn { height: 50px; }
+  .lgx-alt { margin-top: 16px; } .lgx-or { margin-bottom: 10px; } .lgx-social a { height: 48px; }
+  .lgx-end { padding-top: 12px; } .lgx-skip { display: none; }
+}
+@media (max-width: 560px) and (max-height: 600px) {
+  .lgx-copy p { display: none; } body.lgx-page .auth-shell.lgx .lgx-hero { min-height: 140px; } .lgx-wave { height: 36px; }
+  .lgx-fields { gap: 2px; } .auth-sheet .lgx-in input { height: 50px; }
+}
+/* tablet: cartão centrado com a mesma estrutura */
+@media (min-width: 561px) and (max-width: 860px) {
+  .lgx-hero { height: 300px; }
+  .auth-shell.lgx .auth-sheet { padding: 8px 32px 28px; }
+}
+/* computador: a foto passa para o lado esquerdo (auth-aside); aqui fica o título e o formulário */
+@media (min-width: 861px) {
+  .lgx-dhead { display: block; margin-bottom: 26px; }
+  .lgx-dhead h1 { margin: 0 0 8px; font-size: 2.2rem; line-height: 1.05; letter-spacing: -.035em; color: var(--ink); max-width: 14ch; }
+  .lgx-dhead p { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.5; max-width: 40ch; }
+  .auth-page .auth-shell.lgx .auth-sheet { padding: 0 8px; animation: none; }
+  .lgx-end { margin-top: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgx-hero picture img, .auth-shell.lgx .auth-sheet { animation: none; }
+  .lgx-in::after, .lgx-in label { transition: none; }
+}
+.auth-sheet .lgx-in input[aria-invalid="true"], .auth-sheet .lgx-in input[aria-invalid="true"]:focus { background-color: transparent !important; border: 0; box-shadow: none !important; }

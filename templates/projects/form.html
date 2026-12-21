@@ -24,6 +24,7 @@
 
   {# ---- Fotos ---- #}
   <div class="cmp-photos">
+    <p class="ph-count" data-ph-count hidden aria-live="polite"><span class="ph-count-dot" aria-hidden="true"></span><b></b><small></small><em>Toca numa foto para a tirar ou voltar a pôr</em></p>
     <div class="ph-strip" id="ph-strip" data-limit="10" data-existing="{{ images|length }}">
       {% for img in images %}
       <div class="ph-tile{{ ' is-video' if img.stored_name|is_video }}">
@@ -42,7 +43,7 @@
       {% endif %}
     </div>
     {% if images|length < 10 %}
-    <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple class="sr-only" data-photos>
+    <input type="file" id="images" name="images" accept="image/*,video/*" multiple class="sr-only" data-photos>
     {% endif %}
   </div>
 

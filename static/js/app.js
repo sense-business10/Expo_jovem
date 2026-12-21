@@ -844,9 +844,12 @@
   }
 
   // ---------------------------------------------------------------- Fotos do trabalho: escolher várias, ver e tirar
-  document.querySelectorAll("[data-photos]").forEach(function (wrap) {
+  // (só as caixas de fotos do perfil; o campo de fotos de Publicar também tem data-photos e tem o seu próprio código)
+  document.querySelectorAll("div[data-photos]").forEach(function (wrap) {
     var max = parseInt(wrap.getAttribute("data-photos"), 10) || 6;
-    var grid = wrap.querySelector("[data-photos-grid]"), input = wrap.querySelector("[data-photos-input]"), add = input.closest(".sp-add");
+    var grid = wrap.querySelector("[data-photos-grid]"), input = wrap.querySelector("[data-photos-input]");
+    if (!grid || !input) return;
+    var add = input.closest(".sp-add");
     var picked = [];
     var kept = function () { return Array.prototype.slice.call(grid.querySelectorAll("[data-kept]")).filter(function (k) { return !k.classList.contains("is-removed"); }).length; };
     var sync = function () {
@@ -938,49 +941,105 @@
     });
   }
 
-  // Publicar: escolher várias fotos, ver antes de enviar, tirar as que não quero
+  // Publicar: escolher fotos e vídeos como no WhatsApp. Cada foto escolhida fica marcada com o seu número (1, 2, 3…);
+  // tocar numa foto tira-a ou volta a pô-la. Só as marcadas são enviadas, pela ordem dos números.
   var phInput = document.querySelector("input[data-photos]");
   var strip = document.getElementById("ph-strip");
   if (phInput && strip) {
     var addTile = strip.querySelector(".ph-add");
-    var max = parseInt(strip.getAttribute("data-limit"), 10) || 5;
+    var max = parseInt(strip.getAttribute("data-limit"), 10) || 10;
     var existing = parseInt(strip.getAttribute("data-existing"), 10) || 0;
-    var picked = [];
-    var render = function () {
-      strip.querySelectorAll(".ph-tile.is-new").forEach(function (t) { t.remove(); });
-      picked.forEach(function (f, i) {
-        var isVid = /^video\//.test(f.type || "");
-        var t = document.createElement("div"); t.className = "ph-tile is-new" + (isVid ? " is-video" : "");
-        var im = document.createElement(isVid ? "video" : "img"); im.src = URL.createObjectURL(f);
-        if (isVid) { im.muted = true; im.playsInline = true; im.preload = "metadata"; } else { im.alt = ""; }
-        t.appendChild(im);
-        if (existing === 0 && i === 0) { var cv = document.createElement("span"); cv.className = "ph-cover"; cv.textContent = "Capa"; t.appendChild(cv); }
-        var x = document.createElement("button"); x.type = "button"; x.className = "ph-x"; x.setAttribute("aria-label", T("Tirar esta foto")); x.textContent = "×";
-        x.addEventListener("click", function () { picked.splice(i, 1); setFiles(phInput, picked); render(); });
-        t.appendChild(x);
-        strip.insertBefore(t, addTile);
+    var existingVids = strip.querySelectorAll(".ph-tile.is-video:not(.is-new)").length;
+    var count = document.querySelector("[data-ph-count]");
+    var items = [], busy = 0, waitSubmit = false, form = phInput.form;
+    var isVid = function (f) { return /^video\//.test(f.type || "") || /\.(mp4|mov|m4v|webm)$/i.test(f.name || ""); };
+    var chosen = function () { return items.filter(function (it) { return it.on; }); };
+    var vidsOn = function () { return existingVids + chosen().filter(function (it) { return it.vid; }).length; };
+    var sync = function () {
+      var on = chosen();
+      setFiles(phInput, on.map(function (it) { return it.file; }));
+      var order = 0;
+      items.forEach(function (it) {
+        var t = it.tile; t.classList.toggle("is-off", !it.on);
+        t.setAttribute("aria-checked", it.on ? "true" : "false");
+        var n = it.on ? ++order : 0;
+        t.querySelector(".ph-num").textContent = n ? String(n) : "";
+        var cv = t.querySelector(".ph-cover"); if (cv) cv.hidden = !(existing === 0 && n === 1);
+        t.setAttribute("aria-label", (it.vid ? T("Vídeo") : T("Foto")) + " " + (items.indexOf(it) + 1) + (it.on ? T(", escolhida") + " (" + n + ")" : T(", por escolher")));
       });
-      if (addTile) addTile.hidden = existing + picked.length >= max;
+      if (addTile) addTile.hidden = existing + on.length >= max && items.every(function (it) { return it.on; });
+      if (count) {
+        count.hidden = !items.length;
+        var total = existing + on.length;
+        count.querySelector("b").textContent = on.length === 1 ? T("1 escolhida") : on.length + " " + T("escolhidas");
+        count.querySelector("small").textContent = total + " / " + max;
+        count.classList.toggle("is-full", total >= max);
+      }
+    };
+    var tileFor = function (it) {
+      var t = document.createElement("button"); t.type = "button";
+      t.className = "ph-tile is-new is-pick" + (it.vid ? " is-video" : ""); t.setAttribute("role", "checkbox");
+      var media = document.createElement(it.vid ? "video" : "img");
+      media.src = URL.createObjectURL(it.file);
+      if (it.vid) { media.muted = true; media.playsInline = true; media.preload = "metadata"; } else { media.alt = ""; media.decoding = "async"; }
+      media.addEventListener("error", function () { t.classList.add("is-noprev"); });
+      t.appendChild(media);
+      var ph = document.createElement("span"); ph.className = "ph-noprev"; ph.setAttribute("aria-hidden", "true");
+      ph.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
+      t.appendChild(ph);
+      var cv = document.createElement("span"); cv.className = "ph-cover"; cv.textContent = T("Capa"); cv.hidden = true; t.appendChild(cv);
+      var num = document.createElement("span"); num.className = "ph-num"; num.setAttribute("aria-hidden", "true"); t.appendChild(num);
+      t.addEventListener("click", function () {
+        if (!it.on) {
+          if (existing + chosen().length >= max) { toast(T("Já escolheste o máximo de ") + max + T(". Tira uma para pôr esta."), true); return; }
+          if (it.vid && vidsOn() >= 2) { toast(T("Só podes ter 2 vídeos por publicação."), true); return; }
+        }
+        it.on = !it.on; sync();
+        t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop");
+        if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+      });
+      return t;
+    };
+    var setBusy = function (d) {
+      busy += d;
+      if (addTile) addTile.classList.toggle("is-busy", busy > 0);
+      strip.classList.toggle("is-busy", busy > 0);
+      if (!busy && waitSubmit && form) { waitSubmit = false; if (form.requestSubmit) form.requestSubmit(); else form.submit(); }
     };
     phInput.addEventListener("change", function () {
       var incoming = Array.prototype.slice.call(phInput.files || []);
-      var vids = picked.filter(function (f) { return /^video\//.test(f.type || ""); }).length + strip.querySelectorAll(".ph-tile.is-video:not(.is-new)").length;
-      incoming = incoming.filter(function (f) {
-        if (!/^video\//.test(f.type || "")) return true;
-        if (f.size > 50 * 1024 * 1024) { toast(T("O vídeo é demasiado grande (máx. 50 MB)."), true); return false; }
-        if (vids >= 2) { toast(T("Só podes ter 2 vídeos por publicação."), true); return false; }
-        vids += 1; return true;
+      if (!incoming.length) { sync(); return; }
+      if (!canSetFiles) {  // navegadores muito antigos: envia o que foi escolhido, sem marcar
+        items.forEach(function (it) { it.tile.remove(); }); items = [];
+        incoming.slice(0, max - existing).forEach(function (f) { var it = { file: f, on: true, vid: isVid(f) }; it.tile = tileFor(it); items.push(it); strip.insertBefore(it.tile, addTile); });
+        if (count) { count.hidden = false; count.querySelector("b").textContent = items.length + " " + T("escolhidas"); }
+        return;
+      }
+      var over = 0;
+      var fresh = incoming.map(function (f) {
+        var it = { file: f, vid: isVid(f), on: true };
+        if (it.vid && f.size > 50 * 1024 * 1024) { toast(T("O vídeo é demasiado grande (máx. 50 MB)."), true); return null; }
+        return it;
+      }).filter(Boolean);
+      fresh.forEach(function (it) {
+        // entram marcadas enquanto houver lugar; as que passam do limite ficam à vista, por marcar
+        if (existing + chosen().length >= max || (it.vid && vidsOn() >= 2)) { it.on = false; over++; }
+        it.tile = tileFor(it); items.push(it); strip.insertBefore(it.tile, addTile);
       });
-      var free = max - existing - picked.length;
-      if (incoming.length > free) toast(T("Só podes ter ") + max + T(" fotos e vídeos. Ficaram os primeiros ") + free + ".", true);
-      incoming = incoming.slice(0, Math.max(free, 0));
-      if (!canSetFiles) { picked = incoming; render(); return; }
-      addTile && addTile.classList.add("is-busy");
-      Promise.all(incoming.map(function (f) { return compress(f, 1600, false); })).then(function (out) {
-        picked = picked.concat(out); setFiles(phInput, picked); render();
-        addTile && addTile.classList.remove("is-busy");
+      if (over) toast(T("Podes publicar até ") + max + T(" fotos e 2 vídeos. Toca nas fotos para escolher quais vão."), true);
+      sync();
+      // reduz as fotos no telemóvel antes de enviar (mais rápido com rede fraca); o servidor aceita também as originais
+      fresh.filter(function (it) { return !it.vid; }).forEach(function (it) {
+        setBusy(1);
+        compress(it.file, 1600, false).then(function (out) { it.file = out; }).catch(function () {}).then(function () { sync(); setBusy(-1); });
       });
     });
+    if (form) form.addEventListener("submit", function (e) {
+      if (busy > 0) {  // ainda a preparar as fotos: envia sozinho quando acabar
+        e.preventDefault(); e.stopImmediatePropagation(); waitSubmit = true;
+        toast(T("Um instante: estamos a preparar as fotos…"));
+      }
+    }, true);
   }
   document.querySelectorAll("[data-confirm-click]").forEach(function (b) {
     b.addEventListener("click", function (e) { if (!window.confirm(b.getAttribute("data-confirm-click"))) e.preventDefault(); });

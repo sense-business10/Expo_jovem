@@ -72,7 +72,7 @@
     {{ avatar_html(u.full_name, u.avatar) }}
     <label class="sr-only" for="{{ input_id }}">Escreve um comentário</label>
     <input id="{{ input_id }}" name="body" type="text" maxlength="500" autocomplete="off" placeholder="Comentar…" enterkeyhint="send">
-    <label class="c-cam" title="Juntar foto"><input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="sr-only" data-c-photo>
+    <label class="c-cam" title="Juntar foto"><input type="file" name="image" accept="image/*" class="sr-only" data-c-photo>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5l1.5-2h4l1.5 2"/></svg>
       <span class="sr-only">Juntar foto</span></label>
     <button type="submit" class="c-send" disabled>Publicar</button>

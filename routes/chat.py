@@ -574,7 +574,7 @@ def send(conv_id):
         except ValueError:
             return _json(error="Não foi possível enviar a mensagem de voz."), 400
     elif f and f.filename:
-        fkind = "pdf" if f.filename.lower().endswith(".pdf") else "image"
+        fkind = "pdf" if f.filename.lower().endswith(".pdf") or (f.mimetype or "") == "application/pdf" else "image"
         try:
             original, stored = save_upload(f, fkind)
         except ValueError as e:

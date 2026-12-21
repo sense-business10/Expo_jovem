@@ -45,7 +45,7 @@
     <div class="fx" data-photos="6">
       <span class="fx-lab">Fotos do teu trabalho <span class="opt">até 6</span></span>
       <div class="sp-grid" data-photos-grid>
-        <label class="sp-add"><input type="file" name="service_photos" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" data-photos-input>
+        <label class="sp-add"><input type="file" name="service_photos" accept="image/*" multiple class="sr-only" data-photos-input>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></label>
       </div>
       {{ ferr('service_photos', errors) }}

@@ -186,3 +186,36 @@ html[data-theme="escuro"] .xg-card.has-img { background: #211823; border: 0; col
 html[data-theme="escuro"] .xg-card.has-img .xg-new { background: rgba(255, 255, 255, .94); color: #5a1f4f; }
 html[data-theme="escuro"] .ps-active.is-now { color: #4fd98d; }
 html[data-theme="escuro"] .onr-list a { color: var(--ink); }
+html[data-theme="escuro"] .ph-tile.is-pick:not(.is-off) { background: #33202c; }
+html[data-theme="escuro"] .ph-num { box-shadow: 0 0 0 2px #211823, 0 2px 8px rgba(0, 0, 0, .4); }
+html[data-theme="escuro"] .ph-tile.is-pick.is-off .ph-num { background: rgba(255, 255, 255, .18); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+html[data-theme="escuro"] .ph-count small { background: #33202c; color: #e7a6c8; }
+html[data-theme="escuro"] .ph-count.is-full small { background: var(--brand); color: #fff; }
+/* Entrar (v67) */
+html[data-theme="escuro"] .auth-shell.lgx, html[data-theme="escuro"] .auth-shell.lgx .auth-sheet { background: #1c141d; }
+html[data-theme="escuro"] .lgx-wave-fill { fill: #1c141d; }
+html[data-theme="escuro"] .lgx-ico { background: #33202c; color: #e7a6c8; }
+html[data-theme="escuro"] .lgx-f:focus-within .lgx-ico { background: var(--brand); color: #fff; }
+html[data-theme="escuro"] .lgx-in::before { background: #3e3040; }
+html[data-theme="escuro"] .auth-sheet .lgx-in input { color: var(--ink); background: transparent; }
+html[data-theme="escuro"] .lgx-in input:-webkit-autofill, html[data-theme="escuro"] .lgx-in input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 40px #1c141d inset; -webkit-text-fill-color: var(--ink); }
+html[data-theme="escuro"] .lgx-in label, html[data-theme="escuro"] .lgx-eye, html[data-theme="escuro"] .lgx-or { color: #a99ca6; }
+html[data-theme="escuro"] .lgx-in input:focus + label, html[data-theme="escuro"] .lgx-in input:not(:placeholder-shown) + label { color: #e7a6c8; }
+html[data-theme="escuro"] .lgx-in input:not(:focus):not(:placeholder-shown) + label { color: #a99ca6; }
+html[data-theme="escuro"] .lgx-row a, html[data-theme="escuro"] .lgx-new a { color: #e7a6c8; }
+html[data-theme="escuro"] .lgx-rem { color: #cdbfc9; }
+html[data-theme="escuro"] .lgx-rem .box { background: transparent; border-color: #5a4a5a; }
+html[data-theme="escuro"] .lgx-rem input:checked + .box { background: var(--brand); border-color: var(--brand); }
+html[data-theme="escuro"] .lgx-or::before, html[data-theme="escuro"] .lgx-or::after { background: #3a2d3b; }
+html[data-theme="escuro"] .lgx-social a { background: #241a26; border-color: #3a2d3b; color: var(--ink); box-shadow: none; }
+html[data-theme="escuro"] .lgx-social a:hover { border-color: #5a4258; }
+html[data-theme="escuro"] .lgx-new { color: #a99ca6; }
+html[data-theme="escuro"] .lgx-skip a { color: #a99ca6; }
+html[data-theme="escuro"] .lgx-dhead h1 { color: var(--ink); }
+html[data-theme="escuro"] .lgx-btn.login-btn { box-shadow: 0 12px 24px -12px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .14); }
+@media (max-width: 560px) {
+  html[data-theme="escuro"] body.lgx-page, html[data-theme="escuro"] body.lgx-page .auth-stage { background: #1c141d; }
+}
+html[data-theme="escuro"] .auth-sheet .lgx-in input, html[data-theme="escuro"] .auth-sheet .lgx-in input:focus, html[data-theme="escuro"] .auth-sheet .lgx-in input:hover { border: 0; background: transparent; box-shadow: none; }
+html[data-theme="escuro"] .lgx-brand, html[data-theme="escuro"] .lgx-brand:hover { color: #fff; }
+html[data-theme="escuro"] .auth-sheet .lgx-in input[aria-invalid="true"] { background-color: transparent !important; border: 0; box-shadow: none !important; }

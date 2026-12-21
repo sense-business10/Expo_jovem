@@ -13,7 +13,7 @@ from db import get_db, get_setting
 from imagesize import image_size
 from models import approved_institutions, get_project, project_cards, project_images, project_members
 from security import (can_edit_project, can_view_details, can_view_project, current_user, delete_upload,
-                      is_member, log_action, role_required, login_required, safe_back, save_upload, send_email, verify_csrf, field_errors_later)
+                      is_member, log_action, media_kind, role_required, login_required, safe_back, save_upload, send_email, verify_csrf, field_errors_later)
 from utils import age_from, clean, youtube_id
 
 bp = Blueprint("projects", __name__)
@@ -238,7 +238,7 @@ def _handle_files(project_id, existing_images):
                         (project_id,)).fetchone()[0]
     pos = existing_images
     for f in new_images:
-        is_video = (f.filename.rsplit(".", 1)[-1].lower() in ALLOWED_VIDEO_EXT) or (f.mimetype or "").startswith("video/")
+        is_video = media_kind(f) == "video"
         if is_video and videos >= MAX_VIDEOS:
             errors.append(f"Só podes ter {MAX_VIDEOS} vídeos por publicação.")
             continue

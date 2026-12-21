@@ -3,6 +3,10 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    "Novo por aqui?": "New here?", "Ideias, projectos e oportunidades para os jovens de Angola.": "Ideas, projects and opportunities for Angola's young people.",
+    "Expo Jovem, ver a plataforma": "Expo Jovem, see the platform",
+    "Toca numa foto para a tirar ou voltar a pôr": "Tap a photo to remove it or add it back",
+    "Não conseguimos abrir «{0}». Escolhe outra foto (JPG, PNG ou HEIC).": "We couldn't open «{0}». Choose another photo (JPG, PNG or HEIC).",
     "Ativo agora": "Active now", "Ativos agora": "Active now", "Mostrar quando estou ativo": "Show when I'm active",
     "A bolinha verde na tua foto e «Ativo agora» no teu perfil.": "The green dot on your photo and «Active now» on your profile.",
     "Se desligares, os outros deixam de ver quando estás ativo e tu também deixas de ver quando eles estão.": "If you turn this off, others won't see when you're active and you won't see when they are.",
@@ -755,6 +759,10 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "Vídeo": "Video", "Foto": "Photo", ", escolhida": ", selected", ", por escolher": ", not selected", "1 escolhida": "1 selected",
+    "escolhidas": "selected", "Já escolheste o máximo de ": "You've already selected the maximum of ", ". Tira uma para pôr esta.": ". Remove one to add this one.",
+    "Podes publicar até ": "You can post up to ", " fotos e 2 vídeos. Toca nas fotos para escolher quais vão.": " photos and 2 videos. Tap the photos to choose which ones go.",
+    "Um instante: estamos a preparar as fotos…": "One moment: we're preparing the photos…", "Capa": "Cover",
     "Ativo agora": "Active now", "Ativo há pouco": "Active recently",
     "Copiado": "Copied", "Copiar": "Copy", "Copia o código:": "Copy the code:",
     "Escreve a área ou o que procuras…": "Type the field or what you're looking for…",

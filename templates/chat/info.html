@@ -12,7 +12,7 @@
       <label class="gi-av-btn">
         {{ group_avatar(conv.photo, 'gi-av', 34) }}
         <span class="gi-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg></span>
-        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only" data-gi-photo>
+        <input type="file" name="photo" accept="image/*" class="sr-only" data-gi-photo>
         <span class="sr-only">{{ 'Trocar a foto do grupo' if conv.photo else 'Pôr uma foto no grupo' }}</span>
       </label>
     </form>

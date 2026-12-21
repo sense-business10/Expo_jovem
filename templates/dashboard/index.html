@@ -15,7 +15,7 @@
   <form class="pf-quick" method="post" action="{{ url_for('dashboard.photo') }}" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="cover">
     <label class="pf-cover-btn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg><span class="pf-cover-txt">{{ 'Alterar capa' if u.cover else 'Pôr capa' }}</span>
-      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only" data-quick-photo="cover"></label>
+      <input type="file" name="photo" accept="image/*" class="sr-only" data-quick-photo="cover"></label>
   </form>
   <div class="pf-band-row">
     <a class="pf-logo" href="{{ url_for('main.home') }}" aria-label="Início"><img src="{{ url_for('static', filename='img/logo-white.svg') }}" alt="" width="34" height="34"><span>Expo Jovem</span></a>
@@ -30,7 +30,7 @@
       <label class="pf-av-pick">
         <span class="pf-avatar{{ ' has-photo' if u.avatar }}"{% if u.avatar %} data-avatar-view="{{ url_for('projects.avatar', name=u.avatar) }}" data-avatar-name="{{ u.full_name }}" data-avatar-hold{% endif %}>{% if u.avatar %}<img src="{{ url_for('projects.avatar', name=u.avatar) }}" alt="">{% else %}{{ u.full_name|initials }}{% endif %}</span>
         <span class="pf-av-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg></span>
-        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only" data-quick-photo="avatar">
+        <input type="file" name="photo" accept="image/*" class="sr-only" data-quick-photo="avatar">
         <span class="sr-only">{{ 'Alterar foto de perfil' if u.avatar else 'Pôr foto de perfil' }}</span>
       </label>
     </form>
