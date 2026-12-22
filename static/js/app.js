@@ -1761,15 +1761,16 @@
 
   // Estás ativa/o: quem te escreveu vê ✓✓; e o número no botão Conversas atualiza-se sozinho
   if ((document.body.hasAttribute("data-me") || document.querySelector(".dock-chat")) && window.fetch) {
-    // Na lista de conversas: «a escrever…» e mensagens novas aparecem sozinhas (a cada 2 s); nas outras páginas, a cada 8 s
+    // Em qualquer página, de 2 em 2 segundos: número por ler, aviso de mensagem nova e, na lista, «a escrever…»
     var onList = function () { return document.querySelector(".cl [data-conv]") || document.querySelector(".cl-tabs"); };
     var lastSeenMsg = null, listBusy = false;
     var typingText = function (t) {
-      var p = t.p || [];
+      var p = t.p || [], rec = p.filter(function (x) { return x.k === "audio"; });
       if (!p.length) return "";
-      if (!t.g) return T(p[0].k === "audio" ? "a gravar áudio…" : "a escrever…");
-      if (p.length > 1) return p.length + T(" pessoas estão a escrever…");
-      return p[0].n + T(p[0].k === "audio" ? " está a gravar áudio…" : " está a escrever…");
+      var audio = rec.length > 0; if (audio) p = rec;   // quem está a gravar aparece primeiro
+      if (!t.g) return T(audio ? "a gravar áudio…" : "a escrever…");
+      if (p.length > 1) return p.length + T(audio ? " pessoas estão a gravar áudio…" : " pessoas estão a escrever…");
+      return p[0].n + T(audio ? " está a gravar áudio…" : " está a escrever…");
     };
     var showListTyping = function (typing) {
       document.querySelectorAll(".cl [data-conv]").forEach(function (row) {
@@ -1778,8 +1779,9 @@
         if (t) {
           if (!last.hasAttribute("data-orig")) last.setAttribute("data-orig", last.innerHTML);
           last.textContent = typingText(t); last.classList.add("is-typing");
+          last.classList.toggle("is-recording", (t.p || []).some(function (x) { return x.k === "audio"; }));
         } else if (last.hasAttribute("data-orig")) {
-          last.innerHTML = last.getAttribute("data-orig"); last.removeAttribute("data-orig"); last.classList.remove("is-typing");
+          last.innerHTML = last.getAttribute("data-orig"); last.removeAttribute("data-orig"); last.classList.remove("is-typing", "is-recording");
         }
       });
     };
@@ -1822,28 +1824,80 @@
         row.hidden = !left;
       }
     };
+    // Aviso de mensagem nova, em qualquer página (menos na própria conversa, onde ela já aparece)
+    var newsBox = null;
+    var openRoom = function () { var m = document.getElementById("chat") && location.pathname.match(/\/conversas\/(\d+)/); return m ? m[1] : ""; };
+    var dropCard = function (card) { clearTimeout(card._t); card.classList.add("is-out"); setTimeout(function () { card.remove(); }, 220); };
+    var showNews = function (n) {
+      if (String(n.conv) === openRoom()) return;
+      if (!newsBox) { newsBox = document.createElement("div"); newsBox.className = "mnews"; newsBox.setAttribute("role", "status"); document.body.appendChild(newsBox); }
+      var card = newsBox.querySelector('[data-mn="' + n.conv + '"]:not(.is-out)');
+      if (!card) {
+        while (newsBox.children.length > 2) newsBox.firstChild.remove();
+        card = document.createElement("div"); card.className = "mn-card"; card.setAttribute("data-mn", n.conv);
+        card.innerHTML = '<a class="mn-in"><span class="mn-av" aria-hidden="true"></span><span class="mn-t"><b translate="no"></b><span></span></span><i class="mn-n" hidden></i></a>' +
+          '<button type="button" class="mn-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+        card.querySelector(".mn-x").setAttribute("aria-label", T("Fechar"));
+        card.querySelector(".mn-x").addEventListener("click", function () { dropCard(card); });
+        card._n = 0; newsBox.appendChild(card);
+      }
+      card._n++;
+      card.querySelector("a").href = n.url;
+      card.querySelector(".mn-av").innerHTML = n.av;
+      card.querySelector("b").textContent = n.name;
+      card.querySelector(".mn-t span").textContent = (n.request ? T("Pedido de mensagem") + " · " : "") + n.text;
+      var c = card.querySelector(".mn-n"); c.hidden = card._n < 2; c.textContent = card._n;
+      clearTimeout(card._t); card._t = setTimeout(function () { dropCard(card); }, 7000);
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* sem vibração */ }
+    };
+    // a última mensagem conhecida passa de página em página, para nenhuma se perder ao navegar
+    var mark = null;
+    try { mark = JSON.parse(sessionStorage.getItem("ej-last-msg") || "null"); } catch (e) { mark = null; }
+    var pageTitle = document.title, pings = 0, pinging = false, askPhotos = true;
     var pingChat = function () {
-      if (document.visibilityState !== "visible") return;
-      var list = onList(), uids = pageUids(), qs = [];
+      if (pinging) return Promise.resolve();
+      pinging = true;
+      var hidden = document.visibilityState !== "visible";
+      var list = onList(), qs = [], uids = !hidden && (askPhotos || pings % 4 === 0) ? pageUids() : [];
+      pings++; askPhotos = false;
       if (list) qs.push("escrever=1");
+      if (hidden) qs.push("fundo=1");   // separador escondido: não conta como «Ativo agora»
+      else if (mark) qs.push("desde=" + mark.last);
       if (uids.length) qs.push("u=" + uids.join(","));
-      fetch("/conversas/estado" + (qs.length ? "?" + qs.join("&") : ""), { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
-        .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      // com rede fraca, um pedido preso não pode parar os seguintes
+      var ac = window.AbortController ? new AbortController() : null, cut = setTimeout(function () { if (ac) ac.abort(); }, 10000);
+      return fetch("/conversas/estado" + (qs.length ? "?" + qs.join("&") : ""), { credentials: "same-origin", headers: { "X-Requested-With": "fetch" }, signal: ac ? ac.signal : undefined })
+        .then(function (r) { return r.ok && !r.redirected ? r.json() : null; }).then(function (d) {
           if (!d) return;
           showActive(d);
           document.querySelectorAll("[data-chat-badge]").forEach(function (b) {
             b.hidden = !d.unread; b.textContent = d.unread > 99 ? "99+" : String(d.unread);
           });
+          document.title = (d.unread ? "(" + d.unread + ") " : "") + pageTitle;
+          if (!hidden) {
+            if (mark && mark.me === d.me) (d.news || []).forEach(showNews);
+            if (!mark || mark.me !== d.me || mark.last !== d.last) {
+              mark = { me: d.me, last: d.last };
+              try { sessionStorage.setItem("ej-last-msg", JSON.stringify(mark)); } catch (e) { /* sem memória */ }
+            }
+          }
           if (!list) return;
           if (lastSeenMsg !== null && d.last !== lastSeenMsg) refreshList();
           lastSeenMsg = d.last;
           showListTyping(d.typing || {});
-        }).catch(function () {});
+        }).catch(function () {}).then(function () { clearTimeout(cut); pinging = false; });
     };
     var pingT = null;
-    var loopPing = function () { pingChat(); clearTimeout(pingT); pingT = setTimeout(loopPing, onList() ? 2000 : 8000); };
+    var loopPing = function () {
+      clearTimeout(pingT);
+      pingChat().then(function () { clearTimeout(pingT); pingT = setTimeout(loopPing, document.visibilityState === "visible" ? 2000 : 15000); });
+    };
     loopPing();
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") loopPing(); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { askPhotos = true; loopPing(); } });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) {   // voltar atrás mostra a página guardada: acerta-a logo
+      try { mark = JSON.parse(sessionStorage.getItem("ej-last-msg") || "null") || mark; } catch (x) { /* ok */ }
+      pinging = false; askPhotos = true; loopPing(); } });
+    window.addEventListener("online", loopPing);
     // fotos que chegam depois (pesquisa ao vivo, «ver mais», ecrã inteiro): pergunta logo por elas
     if (window.MutationObserver) {
       var asked = {}, moT = null, lastAsk = 0;
@@ -1853,7 +1907,7 @@
         moT = setTimeout(function () {
           var fresh = pageUids().filter(function (id) { return !asked[id]; });
           if (!fresh.length || Date.now() - lastAsk < 1500) return;
-          fresh.forEach(function (id) { asked[id] = 1; }); lastAsk = Date.now(); pingChat();
+          fresh.forEach(function (id) { asked[id] = 1; }); lastAsk = Date.now(); askPhotos = true; pingChat();
         }, 350);
       }).observe(document.body, { childList: true, subtree: true });
     }

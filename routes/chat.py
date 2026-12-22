@@ -98,6 +98,34 @@ TYPING_SECONDS = 6   # "a escrever…" desaparece sozinho se a pessoa parar sem 
 DELIVER_SECONDS = 20  # quem esteve ativo há tão pouco tempo recebe logo (✓✓)
 
 
+def _stale(last_seen, secs=10):
+    try:
+        return datetime.utcnow() - datetime.fromisoformat(str(last_seen).replace(" ", "T")[:19]) > timedelta(seconds=secs)
+    except ValueError:
+        return True
+
+
+def _news(user, since):
+    """Mensagens que chegaram depois de «since» e ainda não foram lidas: para o aviso que aparece em qualquer página."""
+    avatar_html = current_app.jinja_env.globals["avatar_html"]
+    rows = get_db().execute(
+        """SELECT m.*, u.full_name, u.avatar, c.kind AS conv_kind, c.title AS conv_title, cm.accepted
+           FROM messages m JOIN conversation_members cm ON cm.conversation_id = m.conversation_id AND cm.user_id = ?
+           JOIN conversations c ON c.id = m.conversation_id JOIN users u ON u.id = m.sender_id
+           WHERE m.id > ? AND m.id > cm.last_read_id AND m.sender_id != ? AND m.deleted = 0
+             AND m.kind IN ('text', 'post', 'poll') ORDER BY m.id DESC LIMIT 5""", (user["id"], since, user["id"])).fetchall()
+    out = []
+    for m in reversed([dict(r) for r in rows]):
+        group = m["conv_kind"] == "group"
+        text = _snippet(m)
+        if group:
+            text = (m["full_name"] or "").split(" ")[0] + ": " + text
+        out.append({"id": m["id"], "conv": m["conversation_id"], "url": url_for("chat.room", conv_id=m["conversation_id"]),
+                    "name": (m["conv_title"] or "Grupo") if group else m["full_name"], "text": text,
+                    "request": not m["accepted"], "av": str(avatar_html(m["full_name"] or "?", m["avatar"]))})
+    return out
+
+
 def _typing(conv_id, user_id):
     """Quem está a escrever (ou a gravar áudio) nesta conversa, tirando eu."""
     rows = get_db().execute(
@@ -581,7 +609,7 @@ def _json(**kw):
     return jsonify(**kw)
 
 
-def _send_problem(conv, me, user):
+def _send_problem(conv, me, user, count=True):
     """Porque é que esta pessoa não pode escrever aqui agora (ou None)."""
     if not _active(user):
         return "A tua conta ainda não está ativa.", 403
@@ -593,7 +621,7 @@ def _send_problem(conv, me, user):
         ok, why = can_message(user, other)
         if not ok:
             return why, 403
-    if not _rate_ok(user["id"]):
+    if count and not _rate_ok(user["id"]):
         return "Estás a enviar mensagens demasiado depressa. Espera um pouco.", 429
     return None
 
@@ -998,7 +1026,7 @@ def typing(conv_id):
     conv, me = _conv_or_404(conv_id, user)
     kind = request.form.get("estado", "")
     db = get_db()
-    if kind in ("text", "audio") and me["accepted"] and not _send_problem(conv, me, user):
+    if kind in ("text", "audio") and me["accepted"] and not _send_problem(conv, me, user, count=False):
         db.execute("UPDATE conversation_members SET typing_at = CURRENT_TIMESTAMP, typing_kind = ? "
                    "WHERE conversation_id = ? AND user_id = ?", (kind, conv_id, user["id"]))
     else:
@@ -1014,8 +1042,19 @@ def state():
     """Chamado pela app de vez em quando: a pessoa está ativa (✓✓ para quem lhe escreveu), quantas conversas por ler
     e, na lista de conversas, quem está a escrever."""
     user = current_user()
-    touch_presence(user["id"])
-    out = {"unread": unread_conversations(user["id"])}
+    db, uid = get_db(), user["id"]
+    last = db.execute("""SELECT COALESCE(MAX(m.id), 0) FROM messages m JOIN conversation_members cm
+                         ON cm.conversation_id = m.conversation_id AND cm.user_id = ?""", (uid,)).fetchone()[0]
+    # pergunta-se de 2 em 2 segundos: só se escreve na base de dados quando há mensagens por entregar ou de 10 em 10 s
+    if request.args.get("fundo") != "1" and (_stale(user["last_seen_at"]) or db.execute(
+            """SELECT 1 FROM conversation_members cm WHERE cm.user_id = ? AND cm.last_delivered_id <
+               COALESCE((SELECT MAX(id) FROM messages m WHERE m.conversation_id = cm.conversation_id), 0) LIMIT 1""",
+            (uid,)).fetchone()):
+        touch_presence(uid)
+    out = {"unread": unread_conversations(uid), "last": last, "me": uid}
+    since = request.args.get("desde", type=int)
+    if since is not None and since < last:
+        out["news"] = _news(user, since)
     ids = request.args.get("u", "")
     if ids:
         from presence import online_ids, shares_activity
@@ -1034,10 +1073,6 @@ def state():
             typing.setdefault(str(r["id"]), {"g": r["kind"] == "group", "p": []})["p"].append(
                 {"n": (r["full_name"] or "").split()[0] if r["full_name"] else "", "k": r["typing_kind"] or "text"})
         out["typing"] = typing
-        # a lista de conversas atualiza-se sozinha quando chega uma mensagem nova
-        out["last"] = get_db().execute(
-            """SELECT COALESCE(MAX(m.id), 0) FROM messages m JOIN conversation_members cm
-               ON cm.conversation_id = m.conversation_id AND cm.user_id = ?""", (user["id"],)).fetchone()[0]
     return _json(**out)
 
 

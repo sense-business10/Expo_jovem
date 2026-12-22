@@ -115,11 +115,13 @@
   var isGroup = root.getAttribute("data-kind") === "group";
   var stEl = root.querySelector("[data-status]"), stBase = stEl ? stEl.textContent : "";
   var peerOnline = !!root.querySelector("[data-online]:not([hidden])"), someoneTyping = false, activeAt = Date.now();
+  var recording = function (people) { return people.filter(function (p) { return p.k === "audio"; }); };
   var typingLabel = function (people) {
     if (!people.length) return "";
-    if (!isGroup) return T(people[0].k === "audio" ? "a gravar áudio…" : "a escrever…");
-    if (people.length > 1) return people.length + T(" pessoas estão a escrever…");
-    return people[0].n + T(people[0].k === "audio" ? " está a gravar áudio…" : " está a escrever…");
+    var rec = recording(people), audio = rec.length > 0; if (audio) people = rec;   // quem está a gravar aparece primeiro
+    if (!isGroup) return T(audio ? "a gravar áudio…" : "a escrever…");
+    if (people.length > 1) return people.length + T(audio ? " pessoas estão a gravar áudio…" : " pessoas estão a escrever…");
+    return people[0].n + T(audio ? " está a gravar áudio…" : " está a escrever…");
   };
   var dotsBubble = null;
   var showTyping = function (people) {
@@ -130,11 +132,14 @@
       if (stEl.textContent !== txt) stEl.textContent = txt;
       stEl.classList.toggle("is-typing", someoneTyping);
     }
-    var audio = someoneTyping && people.every(function (p) { return p.k === "audio"; });
+    var audio = recording(people).length > 0;
     if (someoneTyping && !dotsBubble) {
       var stick = nearBottom();
       dotsBubble = document.createElement("div"); dotsBubble.className = "msg-typing"; dotsBubble.setAttribute("aria-hidden", "true");
-      dotsBubble.innerHTML = '<span class="mt-b"><svg class="mt-mic" viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.6a1 1 0 0 0-2 0 4 4 0 0 1-8 0 1 1 0 0 0-2 0 6 6 0 0 0 5 5.9V19H9.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2H13v-1.7a6 6 0 0 0 5-5.9z"/></svg><i></i><i></i><i></i></span>';
+      // a escrever: três pontos · a gravar: microfone a pulsar, texto e onda
+      dotsBubble.innerHTML = '<span class="mt-b"><i></i><i></i><i></i></span>' +
+        '<span class="mt-rec"><span class="mt-mic"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.6a1 1 0 0 0-2 0 4 4 0 0 1-8 0 1 1 0 0 0-2 0 6 6 0 0 0 5 5.9V19H9.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2H13v-1.7a6 6 0 0 0 5-5.9z"/></svg></span>' +
+        '<b></b><span class="mt-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>';
       list.appendChild(dotsBubble);
       if (stick) toBottom(true);
     } else if (!someoneTyping && dotsBubble) {
@@ -142,6 +147,10 @@
     }
     if (dotsBubble) {
       dotsBubble.classList.toggle("is-audio", audio);
+      if (audio) {
+        var lb = typingLabel(people), el = dotsBubble.querySelector(".mt-rec b"); lb = lb.charAt(0).toUpperCase() + lb.slice(1);
+        if (el.textContent !== lb) el.textContent = lb;
+      }
       if (dotsBubble.nextElementSibling) list.appendChild(dotsBubble);   // fica sempre por baixo da última mensagem
     }
   };
@@ -151,7 +160,8 @@
     if (busy) return schedule();
     busy = true;
     var vis = document.visibilityState === "visible" ? 1 : 0;
-    fetch(pollUrl + "?depois=" + last + "&visivel=" + vis, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+    var ac = window.AbortController ? new AbortController() : null, cut = setTimeout(function () { if (ac) ac.abort(); }, 10000);
+    fetch(pollUrl + "?depois=" + last + "&visivel=" + vis, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" }, signal: ac ? ac.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var stick = nearBottom();
@@ -189,7 +199,7 @@
         showTyping(d.typing || []);
       })
       .catch(function () {})
-      .then(function () { busy = false; schedule(); });
+      .then(function () { clearTimeout(cut); busy = false; schedule(); });
   };
   // em tempo real: com a conversa à vista, pergunta a cada segundo (mais devagar se ninguém está ligado)
   var schedule = function () {
@@ -219,7 +229,7 @@
   if (olderBtn) olderBtn.addEventListener("click", loadOlder);
 
   // ---------------- avisar o outro lado que estou a escrever (no máximo de 2,5 em 2,5 segundos)
-  var typingUrl = root.getAttribute("data-typing"), typingSent = "", typingAt = 0;
+  var typingUrl = root.getAttribute("data-typing"), typingSent = "", typingAt = 0, typingQ = Promise.resolve();
   var tellTyping = function (state, now) {
     if (!typingUrl || !form) return;
     var t = Date.now();
@@ -227,7 +237,10 @@
     typingSent = state; typingAt = t;
     var fd = new FormData(); fd.append("csrf_token", csrf); fd.append("estado", state || "stop");
     if (now && navigator.sendBeacon) { navigator.sendBeacon(typingUrl, fd); return; }
-    fetch(typingUrl, { method: "POST", body: fd, credentials: "same-origin", headers: { "X-Requested-With": "fetch" }, keepalive: true }).catch(function () {});
+    // um pedido de cada vez, para «parou» nunca chegar depois de «a gravar»
+    typingQ = typingQ.then(function () {
+      return fetch(typingUrl, { method: "POST", body: fd, credentials: "same-origin", headers: { "X-Requested-With": "fetch" }, keepalive: true }).catch(function () {});
+    });
   };
   document.addEventListener("visibilitychange", function () { if (document.hidden) tellTyping("", true); });
   window.addEventListener("pagehide", function () { tellTyping("", true); });
@@ -901,7 +914,7 @@
       stopRec(r, function () {
         if (R !== r) return;
         if (!r.blob || !r.blob.size) { finish(false); toast(T("Não foi possível gravar.")); return; }
-        r.phase = "review"; setPhase("review");
+        r.phase = "review"; setPhase("review"); tellTyping("");
         bars(revWave, waveform(r).split(",").map(Number), 34);
         r.prev = new Audio(URL.createObjectURL(r.blob));
         r.prev.addEventListener("ended", function () { playBtn.classList.remove("is-playing"); paintRev(0); });
