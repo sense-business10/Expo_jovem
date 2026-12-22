@@ -7,13 +7,24 @@
 <div class="container cl-wrap">
   <header class="cl-head">
     <h1>Conversas</h1>
-    {% if u.status == 'ativa' %}
     <div class="cl-new">
+      <button class="cl-btn" type="button" data-cs-open aria-label="Procurar pessoas e conversas" aria-controls="cs-box" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    {% if u.status == 'ativa' %}
       <a class="cl-btn" href="{{ url_for('chat.new_group') }}" aria-label="Novo grupo"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></a>
       <a class="cl-btn is-main" href="{{ url_for('chat.new') }}" aria-label="Nova conversa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></a>
-    </div>
     {% endif %}
+    </div>
   </header>
+  <div class="cs" id="cs-box" data-cs hidden>
+    <form class="hm-search cn-search cs-form is-active" role="search" action="{{ url_for('chat.new') if u.status == 'ativa' else url_for('chat.index') }}" method="get">
+      <div class="hm-sbox">
+        <svg class="hm-search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label class="sr-only" for="cs-q">Procurar pessoas e conversas</label>
+        <input id="cs-q" type="search" name="q" placeholder="Procurar pessoas" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" data-cs-input>
+      </div>
+      <button class="hm-scancel" type="button" data-cs-close>Cancelar</button>
+    </form>
+  </div>
   <nav class="cl-tabs" aria-label="Conversas">
     <a href="{{ url_for('chat.index') }}" class="{{ 'on' if tab == 'conversas' }}">Conversas</a>
     <a href="{{ url_for('chat.index', ver='pedidos') }}" class="{{ 'on' if tab == 'pedidos' }}">Pedidos{% if requests %} <i>{{ requests }}</i>{% endif %}</a>
@@ -31,10 +42,11 @@
     </ul>
   </section>
   {% endif %}
+  <p class="cn-sec cs-h" data-cs-convs-h hidden>Conversas</p>
   {% if items %}
   <ul class="cl">
     {% for c in items %}
-    <li><a class="cl-row{{ ' is-unread' if c.unread }}" href="{{ url_for('chat.room', conv_id=c.id) }}" data-conv="{{ c.id }}">
+    <li data-cs-name="{{ c.title }}"><a class="cl-row{{ ' is-unread' if c.unread }}" href="{{ url_for('chat.room', conv_id=c.id) }}" data-conv="{{ c.id }}">
       <span class="cl-av">
         {% if c.kind == 'group' %}{{ group_avatar(c.photo, 'avatar-md', 22) }}
         {% else %}{{ avatar_html(c.title, c.peer.avatar if c.peer else None, 'avatar-md') }}{% endif %}
@@ -68,5 +80,10 @@
     {% if u.status == 'ativa' %}<a class="btn btn-primary" href="{{ url_for('chat.new') }}">Começar uma conversa</a>{% endif %}
   </div>
   {% endif %}
+  <section class="cs-results" data-cs-results hidden aria-label="Resultados da pesquisa">
+    <p class="cs-none" data-cs-convs-none hidden>Nenhuma conversa com esse nome.</p>
+    <p class="cn-sec">Pessoas</p>
+    <div data-cs-people aria-live="polite"></div>
+  </section>
 </div>
 {% endblock %}

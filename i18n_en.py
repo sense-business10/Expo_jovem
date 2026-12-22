@@ -590,6 +590,10 @@ CATALOG = {
     "Fala em privado com quem te interessa: combinar detalhes, fechar acordos ou tirar dúvidas.": "Talk privately with the people you're interested in: agree on details, close deals or ask questions.",
     "Começar uma conversa": "Start a chat", "Sem pedidos de mensagem": "No message requests",
     "Quando alguém que não segues te escrever, a conversa aparece aqui para decidires.": "When someone you don't follow writes to you, the chat shows up here for you to decide.",
+    "Nenhuma conversa com esse nome.": "No conversation with that name.",
+    "Ninguém com esse nome na Expo Jovem.": "No one on Expo Jovem with that name.",
+    "Procurar pessoas e conversas": "Search people and conversations", "Resultados da pesquisa": "Search results",
+    "A procurar…": "Searching…", "Não foi possível procurar. Tenta outra vez.": "Couldn't search. Try again.",
     "Procurar pessoas": "Search people", "Pessoas que segues ou te seguem": "People you follow or who follow you", "Resultados": "Results",
     "Para uma equipa, uma turma ou candidatos a uma oportunidade": "For a team, a class or applicants to an opportunity",
     "Ninguém com esse nome": "Nobody with that name", "Experimenta outro nome.": "Try another name.",
@@ -759,6 +763,7 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "A procurar…": "Searching…", "Não foi possível procurar. Tenta outra vez.": "Couldn't search. Try again.",
     "Não foi possível entrar com Google. Tenta de novo.": "Couldn't sign in with Google. Please try again.",
     "O navegador bloqueou a janela do Google. Permite janelas para este site e tenta de novo.": "Your browser blocked the Google window. Allow pop-ups for this site and try again.",
     "Sem ligação à Internet. Tenta de novo.": "No internet connection. Please try again.",

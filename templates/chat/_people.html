@@ -1,0 +1,11 @@
+{% if people %}
+<ul class="pl">
+  {% for p in people %}
+  <li><a class="pl-who" href="{{ url_for('chat.direct', user_id=p.id) if can_chat else url_for('social.person', user_id=p.id) }}">
+    <span class="cl-av">{{ avatar_html(p.full_name, p.avatar, 'avatar-md') }}{% if is_online(p.last_seen_at) %}<i class="cl-on"></i>{% endif %}</span>
+    <span><b translate="no">{{ p.full_name }}</b><small>{{ ROLE_LABELS[p.role] }}{% if p.province %} · {{ p.province }}{% endif %}</small></span></a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="cs-none">Ninguém com esse nome na Expo Jovem.</p>
+{% endif %}

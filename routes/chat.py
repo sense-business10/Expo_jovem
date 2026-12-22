@@ -367,6 +367,32 @@ def index():
                            active=active_now(user) if tab == "conversas" else [])
 
 
+@bp.route("/procurar")
+@login_required
+def find_people():
+    """Lupa das Conversas: pessoas cujo nome começa (ou tem uma palavra que começa) pelo que se escreveu."""
+    from routes.search import fold, match
+    user = current_user()
+    q = fold(clean(request.args.get("q"), 60).strip())
+    if not q:
+        return ""
+    db = get_db()
+    follows = {r[0] for r in db.execute("SELECT followed_id FROM follows WHERE follower_id = ?", (user["id"],))}
+    rows = db.execute(
+        """SELECT u.id, u.full_name, u.avatar, u.role, u.province,
+                  CASE WHEN COALESCE(u.show_active, 1) = 1 AND ? = 1 THEN u.last_seen_at END AS last_seen_at
+           FROM users u WHERE u.status = 'ativa' AND u.role != 'admin' AND u.id != ?""",
+        (0 if user["show_active"] == 0 else 1, user["id"])).fetchall()
+    found = []
+    for r in rows:
+        at = match(r["full_name"], q)
+        if at >= 0:
+            found.append((r["id"] not in follows, at > 0, fold(r["full_name"]), r))
+    found.sort(key=lambda t: t[:3])
+    people = [t[3] for t in found[:20]]
+    return render_template("chat/_people.html", people=people, can_chat=_active(user), is_online=is_online)
+
+
 @bp.route("/nova")
 @login_required
 def new():

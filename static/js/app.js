@@ -1790,8 +1790,10 @@
         var doc = new DOMParser().parseFromString(html, "text/html");
         var fresh = doc.querySelector("main"), cur = document.querySelector("main");
         var a = doc.querySelector(".cl"), b = document.querySelector(".cl");
+        var searching = document.querySelector(".cl-wrap.is-searching");
         if (a && b) b.replaceWith(a);
-        else if (fresh && cur && (a || b)) cur.innerHTML = fresh.innerHTML;
+        else if (fresh && cur && (a || b) && !searching) cur.innerHTML = fresh.innerHTML;
+        if (window.EJ_csApply) window.EJ_csApply();
         var tabs = doc.querySelector(".cl-tabs"), tabs2 = document.querySelector(".cl-tabs");
         if (tabs && tabs2) tabs2.innerHTML = tabs.innerHTML;
       }).catch(function () {}).then(function () { listBusy = false; });
@@ -1856,4 +1858,78 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
   }
+  // ------------------------------------------------ Lupa das Conversas: filtra as tuas conversas e procura pessoas pelo nome
+  (function () {
+    var box = document.querySelector("[data-cs]"), openBtn = document.querySelector("[data-cs-open]");
+    if (!box || !openBtn) return;
+    var wrap = box.closest(".cl-wrap"), input = box.querySelector("[data-cs-input]");
+    var results = document.querySelector("[data-cs-results]"), people = document.querySelector("[data-cs-people]");
+    var none = document.querySelector("[data-cs-convs-none]"), head = document.querySelector("[data-cs-convs-h]");
+    var fold = function (s) { return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); };
+    var hit = function (name, q) {
+      var f = fold(name);
+      return f.indexOf(q) === 0 || (q.length >= 2 && (f.indexOf(" " + q) !== -1 || f.indexOf("-" + q) !== -1));
+    };
+    var seq = 0, timer = null, lastQ = "";
+    var apply = function () {
+      var q = fold(input.value);
+      var on = !box.hidden && !!q;
+      wrap.classList.toggle("is-searching", on);
+      results.hidden = !on;
+      var shown = 0;
+      document.querySelectorAll(".cl > li[data-cs-name]").forEach(function (li) {
+        var v = !on || hit(li.getAttribute("data-cs-name"), q);
+        li.hidden = !v; if (v) shown++;
+      });
+      if (head) head.hidden = !on || !shown;
+      if (none) none.hidden = !on || !!shown;
+      return q;
+    };
+    window.EJ_csApply = apply;
+    var findPeople = function (q) {
+      if (q === lastQ) return;
+      lastQ = q;
+      var mine = ++seq;
+      if (!q) { people.innerHTML = ""; return; }
+      people.setAttribute("aria-busy", "true");
+      fetch("/conversas/procurar?q=" + encodeURIComponent(q), { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+        .then(function (html) {
+          if (mine !== seq) return;
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          people.replaceChildren.apply(people, Array.prototype.slice.call(doc.body.childNodes));
+        })
+        .catch(function () {
+          if (mine !== seq) return;
+          lastQ = "";
+          var p = document.createElement("p"); p.className = "cs-none"; p.textContent = T("Não foi possível procurar. Tenta outra vez.");
+          people.replaceChildren(p);
+        })
+        .then(function () { if (mine === seq) people.removeAttribute("aria-busy"); });
+    };
+    var open = function () {
+      box.hidden = false; openBtn.setAttribute("aria-expanded", "true"); openBtn.classList.add("is-on");
+      input.focus();
+      apply();
+    };
+    var close = function () {
+      input.value = ""; seq++; lastQ = ""; people.innerHTML = "";
+      box.hidden = true; openBtn.setAttribute("aria-expanded", "false"); openBtn.classList.remove("is-on");
+      apply(); openBtn.focus();
+    };
+    openBtn.addEventListener("click", function () { if (box.hidden) open(); else close(); });
+    box.querySelector("[data-cs-close]").addEventListener("click", close);
+    input.addEventListener("input", function () {
+      var q = apply();
+      clearTimeout(timer);
+      timer = setTimeout(function () { findPeople(q); }, q.length > 1 ? 180 : 60);
+    });
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); close(); } });
+    box.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearTimeout(timer); findPeople(apply());
+      var first = document.querySelector(".cl > li[data-cs-name]:not([hidden]) a, [data-cs-people] a");
+      if (first) first.focus();
+    });
+  })();
 })();

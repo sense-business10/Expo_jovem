@@ -5,9 +5,19 @@
  * e de recuperação da palavra-passe. Os emails saem do Gmail de quem publicou o script,
  * com o nome «Expo Jovem». Grátis, até cerca de 100 emails por dia.
  *
- * O segredo NÃO fica neste código: vai em Definições do projeto › Propriedades do script,
- * com o nome EXPO_SECRET, e o mesmo valor vai para o Railway como APPS_SCRIPT_SECRET.
+ * O segredo NÃO fica neste código: corre uma vez a função criarSegredo() (botão Executar).
+ * Ela guarda um segredo novo nas Propriedades do script (EXPO_SECRET) e mostra-o no
+ * Registo de execução, para o copiares para o Railway como APPS_SCRIPT_SECRET.
  */
+
+/** Corre uma vez: cria o segredo partilhado com a app e mostra-o no Registo de execução. */
+function criarSegredo() {
+  var s = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty('EXPO_SECRET', s);
+  Logger.log('Copia este segredo para o Railway (variável APPS_SCRIPT_SECRET): ' + s);
+  Logger.log('Emails que ainda podes enviar hoje: ' + MailApp.getRemainingDailyQuota());
+}
+
 function doPost(e) {
   try {
     var secret = PropertiesService.getScriptProperties().getProperty('EXPO_SECRET');

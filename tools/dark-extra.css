@@ -31,6 +31,7 @@ html[data-theme="escuro"] .cl-tabs a { background: #2a2029; color: #d9ccd5; }
 html[data-theme="escuro"] .cl-tabs a.on { background: #f5eef3; color: #1a1219; }
 html[data-theme="escuro"] .cl-btn { background: #2a2029; color: var(--ink); }
 html[data-theme="escuro"] .cl-btn.is-main { background: #a8427b; color: #fff; }
+html[data-theme="escuro"] .cl-btn.is-on { background: #f3eef2; color: #1b141b; }
 html[data-theme="escuro"] .cl-group { background: #3a2433; color: #f0a8cf; }
 html[data-theme="escuro"] .cl-on { box-shadow: 0 0 0 2.5px #17111a; }
 html[data-theme="escuro"] .cl-row:hover { background: #221a21; }
