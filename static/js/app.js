@@ -1834,31 +1834,54 @@
       var card = newsBox.querySelector('[data-mn="' + n.conv + '"]:not(.is-out)');
       if (!card) {
         while (newsBox.children.length > 2) newsBox.firstChild.remove();
-        card = document.createElement("div"); card.className = "mn-card"; card.setAttribute("data-mn", n.conv);
-        card.innerHTML = '<a class="mn-in"><span class="mn-av" aria-hidden="true"></span><span class="mn-t"><b translate="no"></b><span></span></span><i class="mn-n" hidden></i></a>' +
-          '<button type="button" class="mn-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-        card.querySelector(".mn-x").setAttribute("aria-label", T("Fechar"));
-        card.querySelector(".mn-x").addEventListener("click", function () { dropCard(card); });
+        card = document.createElement("div"); card.className = "mw-card"; card.setAttribute("data-mn", n.conv);
+        card.innerHTML = '<a class="mw-in"><span class="mw-av" aria-hidden="true"></span><span class="mw-t"><b translate="no"></b><span></span></span><i class="mw-n" hidden></i></a>' +
+          '<button type="button" class="mw-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+        card.querySelector(".mw-x").setAttribute("aria-label", T("Fechar"));
+        card.querySelector(".mw-x").addEventListener("click", function () { dropCard(card); });
         card._n = 0; newsBox.appendChild(card);
       }
       card._n++;
       card.querySelector("a").href = n.url;
-      card.querySelector(".mn-av").innerHTML = n.av;
+      card.querySelector(".mw-av").innerHTML = n.av;
       card.querySelector("b").textContent = n.name;
-      card.querySelector(".mn-t span").textContent = (n.request ? T("Pedido de mensagem") + " · " : "") + n.text;
-      var c = card.querySelector(".mn-n"); c.hidden = card._n < 2; c.textContent = card._n;
+      card.querySelector(".mw-t span").textContent = (n.request ? T("Pedido de mensagem") + " · " : "") + n.text;
+      var c = card.querySelector(".mw-n"); c.hidden = card._n < 2; c.textContent = card._n;
       clearTimeout(card._t); card._t = setTimeout(function () { dropCard(card); }, 7000);
       try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* sem vibração */ }
     };
     // a última mensagem conhecida passa de página em página, para nenhuma se perder ao navegar
     var mark = null;
     try { mark = JSON.parse(sessionStorage.getItem("ej-last-msg") || "null"); } catch (e) { mark = null; }
+    // Sino: mensagens e atividade nova; desaparece ao tocar, porque abrir as notificações é vê-las
+    var bellOther = null, bellBusy = false, bellShown = -1;
+    var setBell = function (n) {
+      document.querySelectorAll("[data-bell]").forEach(function (b) {
+        var up = n > 0 && bellShown >= 0 && n > bellShown;
+        b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n);
+        if (up) { b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop"); }
+        var a = b.closest("a"); if (a) a.setAttribute("aria-label", T("Notificações") + (n ? " (" + n + ")" : ""));
+      });
+      bellShown = n;
+    };
+    var refreshBellPage = function () {   // com as notificações abertas, as novas entram sozinhas e já contam como vistas
+      if (bellBusy) return; bellBusy = true;
+      fetch(location.pathname, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
+        var a = html && new DOMParser().parseFromString(html, "text/html").querySelector(".st-wrap"), b = document.querySelector(".page-notif .st-wrap");
+        if (a && b) b.replaceWith(a);
+        bellOther = 0; setBell(0);
+      }).catch(function () {}).then(function () { bellBusy = false; });
+    };
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a"); if (a && a.querySelector("[data-bell]")) setBell(0);
+    });
     var pageTitle = document.title, pings = 0, pinging = false, askPhotos = true;
     var pingChat = function () {
       if (pinging) return Promise.resolve();
       pinging = true;
       var hidden = document.visibilityState !== "visible";
       var list = onList(), qs = [], uids = !hidden && (askPhotos || pings % 4 === 0) ? pageUids() : [];
+      if (pings % 4 === 0) qs.push("sino=1");
       pings++; askPhotos = false;
       if (list) qs.push("escrever=1");
       if (hidden) qs.push("fundo=1");   // separador escondido: não conta como «Ativo agora»
@@ -1873,6 +1896,11 @@
           document.querySelectorAll("[data-chat-badge]").forEach(function (b) {
             b.hidden = !d.unread; b.textContent = d.unread > 99 ? "99+" : String(d.unread);
           });
+          if (d.bell_other !== undefined) bellOther = d.bell_other;
+          if (bellOther !== null && !bellBusy) {
+            var bell = d.bell_msgs + bellOther;
+            if (bell && !hidden && document.body.classList.contains("page-notif")) refreshBellPage(); else setBell(bell);
+          }
           document.title = (d.unread ? "(" + d.unread + ") " : "") + pageTitle;
           if (!hidden) {
             if (mark && mark.me === d.me) (d.news || []).forEach(showNews);

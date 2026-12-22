@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS users (
     notify_contacts INTEGER NOT NULL DEFAULT 1,
     notify_answers  INTEGER NOT NULL DEFAULT 1,
     notif_seen_at   TEXT,
+    notif_seen_msg  INTEGER NOT NULL DEFAULT 0,       -- última mensagem já vista no sino
     avatar          TEXT,
     created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at      TEXT,

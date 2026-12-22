@@ -132,8 +132,8 @@ def register_template_helpers(app):
         if not user:
             return 0
         if "unread" not in g:
-            from models import notifications
-            g.unread = sum(1 for n in notifications(user) if n["new"])
+            from models import new_messages, notifications
+            g.unread = sum(1 for n in notifications(user) if n["new"]) + new_messages(user)
         return g.unread
 
     app.jinja_env.filters["media_url"] = lambda name: url_for("projects.media", name=name)

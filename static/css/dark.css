@@ -1580,12 +1580,13 @@ html[data-theme="escuro"] .cl-btn.is-on { background: #3d2d3f; color: #ffffff; }
 html[data-theme="escuro"] .cl-btn:focus-visible { outline: 2px solid var(--brand); }
 html[data-theme="escuro"] .cs-none { color: var(--muted); }
 html[data-theme="escuro"] .cmp-tip { color: var(--muted); }
-html[data-theme="escuro"] .mn-card { background: #1f1f1f; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.132), 0 14px 34px rgba(0, 0, 0, 0.484); }
-html[data-theme="escuro"] .mn-in { color: var(--ink); }
-html[data-theme="escuro"] .mn-in:focus-visible { outline: 2px solid var(--brand); }
-html[data-theme="escuro"] .mn-t span { color: var(--muted); }
-html[data-theme="escuro"] .mn-n { background: var(--brand); color: #ffffff; }
-html[data-theme="escuro"] .mn-x { background: none; color: var(--muted); }
+html[data-theme="escuro"] .mw-card { background: #1f1f1f; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.132), 0 14px 34px rgba(0, 0, 0, 0.484); }
+html[data-theme="escuro"] .mw-in { color: var(--ink); }
+html[data-theme="escuro"] .mw-in:focus-visible { outline: 2px solid var(--brand); }
+html[data-theme="escuro"] .mw-t span { color: var(--muted); }
+html[data-theme="escuro"] .mw-n { background: var(--brand); color: #ffffff; }
+html[data-theme="escuro"] .mw-x { background: none; color: var(--muted); }
+html[data-theme="escuro"] .nt-kind.k-message { background: var(--brand); }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }
@@ -1751,7 +1752,7 @@ html[data-theme="escuro"] .mt-rec { background: #262027; box-shadow: none; }
 html[data-theme="escuro"] .mt-rec b { color: #f3ecf1; }
 html[data-theme="escuro"] .mt-mic, html[data-theme="escuro"] .mt-wave i { background: #e2475b; color: #fff; }
 html[data-theme="escuro"] .cl-last.is-typing.is-recording { color: #ff8b99; }
-html[data-theme="escuro"] .mn-card { background: #2c2230; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 14px 34px rgba(0, 0, 0, .5); }
+html[data-theme="escuro"] .mw-card { background: #2c2230; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 14px 34px rgba(0, 0, 0, .5); }
 /* profissionais e fornecedores */
 html[data-theme="escuro"] .dir-sel select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23b9adb5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
 html[data-theme="escuro"] .dc-area, html[data-theme="escuro"] .pf-area, html[data-theme="escuro"] .ps-area { background: #4a1f3c; color: #fbd9ec; }

@@ -116,6 +116,8 @@ def _migrate(db):
             db.execute(f"ALTER TABLE users ADD COLUMN {col} INTEGER NOT NULL DEFAULT 1")
     if "notif_seen_at" not in ucols:
         db.execute("ALTER TABLE users ADD COLUMN notif_seen_at TEXT")
+    if "notif_seen_msg" not in ucols:
+        db.execute("ALTER TABLE users ADD COLUMN notif_seen_msg INTEGER NOT NULL DEFAULT 0")  # mensagens no sino
     if "avatar" not in ucols:
         db.execute("ALTER TABLE users ADD COLUMN avatar TEXT")
     for col in ("email_code_hash", "email_code_expires", "email_code_sent_at"):

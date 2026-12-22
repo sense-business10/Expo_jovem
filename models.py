@@ -65,6 +65,45 @@ def platform_stats():
     }
 
 
+def message_notifications(user, limit=20):
+    """Mensagens recebidas, uma linha por conversa: as que falta ler e as dos últimos 7 dias.
+    São «novas» (contam no sino) até se abrir o sino ou ler a conversa; n = quantas mensagens."""
+    from routes.chat import _snippet
+    db, uid, seen = get_db(), user["id"], user["notif_seen_msg"] or 0
+    items = []
+    for r in db.execute(
+            """SELECT c.id AS cid, c.kind, c.title, MAX(m.id) AS mid, SUM(m.id > cm.last_read_id) AS unread,
+                      SUM(m.id > cm.last_read_id AND m.id > ?) AS fresh
+               FROM conversation_members cm JOIN conversations c ON c.id = cm.conversation_id
+               JOIN messages m ON m.conversation_id = c.id AND m.sender_id != cm.user_id AND m.deleted = 0
+                    AND m.kind IN ('text', 'post', 'poll')
+               WHERE cm.user_id = ? AND (m.id > cm.last_read_id OR m.created_at >= datetime('now', '-7 days'))
+               GROUP BY c.id ORDER BY mid DESC LIMIT ?""", (seen, uid, limit)).fetchall():
+        m = dict(db.execute("SELECT m.*, u.full_name, u.avatar FROM messages m JOIN users u ON u.id = m.sender_id WHERE m.id = ?",
+                            (r["mid"],)).fetchone() or {})
+        if not m:
+            continue
+        n, note = r["fresh"] or r["unread"] or 1, _snippet(m)
+        if r["kind"] == "group":
+            actor, note = r["title"] or "Grupo", (m["full_name"] or "").split(" ")[0] + ": " + note
+            text = f"tem {n} mensagens" if n > 1 else "tem uma mensagem"
+        else:
+            actor, text = m["full_name"], f"enviou-te {n} mensagens" if n > 1 else "enviou-te uma mensagem"
+        items.append({"at": m["created_at"], "kind": "message", "actor": actor, "avatar": m["avatar"], "title": None,
+                      "text": text, "note": note[:120], "url": f"/conversas/{r['cid']}", "new": bool(r["fresh"]), "n": n})
+    return items
+
+
+def new_messages(user):
+    """Quantas mensagens por ler chegaram desde que se abriu o sino (consulta leve, feita de 2 em 2 segundos)."""
+    return get_db().execute(
+        """SELECT COUNT(*) FROM messages m JOIN conversation_members cm
+           ON cm.conversation_id = m.conversation_id AND cm.user_id = ?
+           WHERE m.id > cm.last_read_id AND m.id > ? AND m.sender_id != ? AND m.deleted = 0
+             AND m.kind IN ('text', 'post', 'poll')""",
+        (user["id"], user["notif_seen_msg"] or 0, user["id"])).fetchone()[0]
+
+
 def notifications(user, limit=40):
     """Atividade recente à volta do utilizador, sem tabela própria: lida das tabelas que já existem."""
     db = get_db()

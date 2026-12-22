@@ -2,13 +2,13 @@
 import json
 from datetime import datetime
 
-from flask import Blueprint, Response, current_app, abort, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, current_app, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from areas import clean_place, match_area
 from constants import AREA_GROUPS, OCCUPATIONS, POPULAR_AREAS, PROVINCES
 from db import get_db
-from models import notifications, project_cards
+from models import message_notifications, notifications, project_cards
 from security import (current_user, delete_upload, log_action, login_required, pending_message, save_upload,
                       send_email, verify_csrf)
 from utils import age_from, clean, password_problems, valid_phone
@@ -427,9 +427,12 @@ def export_data():
 @login_required
 def notifications_page():
     user = current_user()
-    items = notifications(user, limit=60)
-    html = render_template("dashboard/notifications.html", items=items)
     db = get_db()
-    db.execute("UPDATE users SET notif_seen_at = CURRENT_TIMESTAMP WHERE id = ?", (user["id"],))
+    last = db.execute("SELECT COALESCE(MAX(id), 0) FROM messages").fetchone()[0]
+    items = sorted(notifications(user, limit=60) + message_notifications(user), key=lambda i: i["at"] or "", reverse=True)
+    # abrir o sino é ver: o número desaparece logo, já nesta página
+    db.execute("UPDATE users SET notif_seen_at = CURRENT_TIMESTAMP, notif_seen_msg = MAX(notif_seen_msg, ?) WHERE id = ?",
+               (last, user["id"]))
     db.commit()
-    return html
+    g.unread = 0
+    return render_template("dashboard/notifications.html", items=items)

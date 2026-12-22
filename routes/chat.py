@@ -1052,6 +1052,10 @@ def state():
             (uid,)).fetchone()):
         touch_presence(uid)
     out = {"unread": unread_conversations(uid), "last": last, "me": uid}
+    from models import new_messages, notifications
+    out["bell_msgs"] = new_messages(user)
+    if request.args.get("sino") == "1":  # gostos, comentários, seguidores…: mais pesado, pede-se menos vezes
+        out["bell_other"] = sum(1 for n in notifications(user) if n["new"])
     since = request.args.get("desde", type=int)
     if since is not None and since < last:
         out["news"] = _news(user, since)
