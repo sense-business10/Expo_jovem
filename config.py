@@ -80,6 +80,8 @@ class Config:
     MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
     MAIL_FROM = os.getenv("MAIL_FROM", "sensebusiness10@gmail.com")  # remetente validado na Brevo
     BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")  # no Railway: os emails vão pela API da Brevo (HTTPS)
+    APPS_SCRIPT_URL = os.getenv("APPS_SCRIPT_URL", "")  # ou pelo Gmail, com o Google Apps Script (tools/apps_script_email.gs)
+    APPS_SCRIPT_SECRET = os.getenv("APPS_SCRIPT_SECRET", "")
     # Entrar com Google / Apple (vazio = botão mostra que ainda não está ativo)
     # Entrar com Google pelo Firebase Authentication (como no Império Muambumba e na Townly).
     # Estes valores são a «firebaseConfig» da app Web no Firebase: são públicos (vão para o navegador), não são segredos.

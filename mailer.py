@@ -2,6 +2,8 @@
 
 - BREVO_API_KEY (recomendado no Railway): envia pela API da Brevo, por HTTPS. O Railway bloqueia SMTP
   nos planos Trial e Hobby, por isso esta é a forma que funciona lá.
+- APPS_SCRIPT_URL + APPS_SCRIPT_SECRET: envia pelo Gmail da Expo Jovem através de um Google Apps Script
+  (grátis, ~100 emails por dia). O script está em tools/apps_script_email.gs.
 - MAIL_SERVER: envia por SMTP (servidores próprios, ou Railway no plano Pro).
 - Nenhum dos dois: os emails ficam no terminal (modo desenvolvimento).
 """
@@ -21,8 +23,12 @@ BRAND = "#a8427b"
 BREVO_URL = "https://api.brevo.com/v3/smtp/email"
 
 
+def _apps_script(cfg):
+    return bool(cfg.get("APPS_SCRIPT_URL") and cfg.get("APPS_SCRIPT_SECRET"))
+
+
 def mail_configured(cfg):
-    return bool(cfg.get("MAIL_FROM")) and bool(cfg.get("BREVO_API_KEY") or cfg.get("MAIL_SERVER"))
+    return bool(cfg.get("MAIL_FROM")) and bool(cfg.get("BREVO_API_KEY") or _apps_script(cfg) or cfg.get("MAIL_SERVER"))
 
 
 def build_message(cfg, to, subject, link, intro, button, code=None, heading=None):
@@ -76,9 +82,34 @@ def deliver_brevo(cfg, msg, logger):
         return False
 
 
+def deliver_apps_script(cfg, msg, logger):
+    """Envia pelo Gmail da Expo Jovem, através do Google Apps Script (HTTPS)."""
+    payload = {"secret": cfg["APPS_SCRIPT_SECRET"], "to": msg["To"], "subject": msg["Subject"],
+               "text": msg.get_body(("plain",)).get_content(), "html": msg.get_body(("html",)).get_content()}
+    req = urllib.request.Request(cfg["APPS_SCRIPT_URL"], data=json.dumps(payload).encode(), method="POST",
+                                 headers={"content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:  # o Google responde com um redireccionamento: segue-o
+            body = r.read().decode("utf-8", "replace")
+        try:
+            answer = json.loads(body)
+        except ValueError:
+            answer = {"ok": False, "error": body[:200]}
+        if answer.get("ok"):
+            logger.info("Email enviado (Gmail) para %s: %s", msg["To"], msg["Subject"])
+            return True
+        logger.error("O Apps Script recusou o email para %s: %s", msg["To"], answer.get("error"))
+        return False
+    except Exception as exc:  # o pedido do utilizador não falha por causa do email
+        logger.error("Falha ao enviar email (Gmail) para %s: %s", msg["To"], exc)
+        return False
+
+
 def deliver(cfg, msg, logger):
     if cfg.get("BREVO_API_KEY"):
         return deliver_brevo(cfg, msg, logger)
+    if _apps_script(cfg):
+        return deliver_apps_script(cfg, msg, logger)
     host, port = cfg["MAIL_SERVER"], int(cfg.get("MAIL_PORT") or 587)
     security = (cfg.get("MAIL_SECURITY") or "starttls").lower()
     try:
