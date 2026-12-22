@@ -9,7 +9,7 @@
 {# ---- Por tratar ---- #}
 {% set tasks = [
   (counts.review, 'Publicações por rever', url_for('admin.projects', estado='em_revisao'), 'posts'),
-  (counts.accounts, 'Contas por aprovar', url_for('admin.users', estado='pendente_aprovacao'), 'people'),
+  (counts.accounts, 'Contas por verificar', url_for('admin.users'), 'people'),
   (counts.reported, 'Comentários denunciados', url_for('admin.comments'), 'flag')] %}
 <section class="adm-tasks" aria-label="Por tratar">
   {% for n, label, href, ico in tasks %}

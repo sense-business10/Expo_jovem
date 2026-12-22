@@ -99,7 +99,7 @@ def _staff_account(user, db):
         (user["id"], *codes)).fetchone()[0]
     stats = {
         "decisions": mine(("PROJECT_APPROVE", "PROJECT_REJECT", "PROJECT_ARCHIVE")),
-        "accounts": mine(("USER_APPROVE", "USER_SUSPEND", "USER_REACTIVATE")),
+        "accounts": mine(("USER_APPROVE", "USER_VERIFY", "USER_SUSPEND", "USER_REACTIVATE")),
         "reports": mine(("REPORT_DISMISS", "COMMENT_DELETE")),
     }
     recent = db.execute(

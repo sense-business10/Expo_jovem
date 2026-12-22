@@ -1435,6 +1435,13 @@ html[data-theme="escuro"] .vn-time { color: var(--muted); }
 html[data-theme="escuro"] .vn-mic { background: var(--brand); color: #ffffff; box-shadow: 0 0 0 2px #1f1f1f; }
 html[data-theme="escuro"] .msg.is-mine .vn-mic { box-shadow: 0 0 0 2px #240c1c; }
 html[data-theme="escuro"] .vn-rate { background: rgba(45, 34, 46, 0.72); color: #ffffff; }
+html[data-theme="escuro"] .vn[data-heard="novo"] .vn-heard { color: var(--brand-700); }
+html[data-theme="escuro"] .vn[data-heard="novo"] .vn-heard::before { background: var(--brand); }
+html[data-theme="escuro"] .vn[data-heard="novo"] .vn-play { color: var(--brand); }
+html[data-theme="escuro"] .vn[data-heard="ouvido"] .vn-heard { color: #81c0ea; }
+html[data-theme="escuro"] .vn[data-heard="ouvido"] .vn-mic { background: #1786bd; }
+html[data-theme="escuro"] .vn[data-heard="ouvido"]:not(.is-started) .vn-dot { background: #1786bd; }
+html[data-theme="escuro"] .msg.is-mine .vn[data-heard=""] .vn-mic { background: #625560; }
 html[data-theme="escuro"] .msg.is-pending .vn-wave i { background: rgba(121, 42, 86, 0.2); }
 html[data-theme="escuro"] .ch-mic, html[data-theme="escuro"] .ch-rec-send { background: var(--brand); color: #ffffff; }
 html[data-theme="escuro"] .ch-mic::before { background: var(--brand); }
@@ -1567,6 +1574,7 @@ html[data-theme="escuro"] .login-new:focus-visible { outline: 3px solid rgba(165
 html[data-theme="escuro"] .cl-btn.is-on { background: #3d2d3f; color: #ffffff; }
 html[data-theme="escuro"] .cl-btn:focus-visible { outline: 2px solid var(--brand); }
 html[data-theme="escuro"] .cs-none { color: var(--muted); }
+html[data-theme="escuro"] .cmp-tip { color: var(--muted); }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }
@@ -1716,6 +1724,10 @@ html[data-theme="escuro"] .vn.is-started .vn-wave i.on, html[data-theme="escuro"
 html[data-theme="escuro"] .vn-mic { box-shadow: 0 0 0 2px #262027; }
 html[data-theme="escuro"] .msg.is-mine .vn-mic { box-shadow: 0 0 0 2px #5b2448; }
 html[data-theme="escuro"] .vn-rate { background: rgba(255, 255, 255, .2); }
+html[data-theme="escuro"] .vn[data-heard="novo"] .vn-heard, html[data-theme="escuro"] .vn[data-heard="novo"] .vn-play { color: #f7a5d2; }
+html[data-theme="escuro"] .vn[data-heard="ouvido"] .vn-heard { color: #7fd0f5; }
+html[data-theme="escuro"] .vn[data-heard="ouvido"] .vn-mic, html[data-theme="escuro"] .vn[data-heard="ouvido"]:not(.is-started) .vn-dot { background: #2a9bd4; }
+html[data-theme="escuro"] .msg.is-mine .vn[data-heard=""] .vn-mic { background: #85717f; }
 html[data-theme="escuro"] .ch-rec, html[data-theme="escuro"] .ch-lock { background: #262027; box-shadow: none; }
 html[data-theme="escuro"] .ch-rec-live i, html[data-theme="escuro"] .ch-rec-wave i.on { background: #f07bbd; }
 html[data-theme="escuro"] .ch-rec-play { color: #f07bbd; }

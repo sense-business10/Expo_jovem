@@ -149,6 +149,8 @@
       {% elif not u %}
       <a class="btn btn-dark btn-block pd-cta" href="{{ url_for('auth.register', tipo='jovem') }}">Criar conta para me candidatar</a>
       {% endif %}
+    {% elif not opp and p.status == 'aprovado' and u and u.role in ('investidor', 'instituicao') and u.status == 'ativa' and author_is_minor and not u.verified %}
+      <div class="pd-box">O autor é menor de idade. Podes pedir contacto depois de a equipa verificar a tua organização.</div>
     {% elif not opp and p.status == 'aprovado' and u and u.role in ('investidor', 'instituicao') and u.status == 'ativa' %}
       <details class="pd-more pd-ask"{% if errors and errors.message %} open{% endif %}>
         <summary><span>Pedir contacto</span><i aria-hidden="true"></i></summary>

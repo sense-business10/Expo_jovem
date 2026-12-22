@@ -143,7 +143,7 @@
 {% macro opp_row(p) -%}
 {% set d = p.deadline|days_left %}
 <a class="opp-row" href="{{ url_for('projects.detail', project_id=p.id) }}">
-  <span class="opp-date"><b>{{ p.deadline[8:10] }}</b>{{ ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][p.deadline[5:7]|int - 1] }}</span>
+  <span class="opp-date">{% if not p.deadline %}<b>–</b>{% else %}<b>{{ p.deadline[8:10] }}</b>{{ ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][p.deadline[5:7]|int - 1] }}{% endif %}</span>
   <span class="opp-main">
     <span class="opp-kind">{{ SUBTYPES.get(p.subtype, 'Oportunidade') }}</span>
     <b>{{ p.title }}</b>
@@ -161,7 +161,7 @@
     <b>{{ p.title }}</b>
     <small class="prow-sub">{{ CATEGORIES.get(p.category, '') }}{% if p.subtype %} · {{ SUBTYPES.get(p.subtype, '') }}{% endif %}</small>
     {% if mine %}
-    <span class="prow-meta">{{ status_badge(p.status) }}<span>{{ p.views }} vistas</span>{% if opp %}<span>{{ p.deadline|deadline_label }}</span>{% else %}<span>{{ p.like_count }} gostos</span>{% endif %}</span>
+    <span class="prow-meta">{{ status_badge(p.status) }}<span>{{ p.views }} vistas</span>{% if opp %}{% if p.deadline %}<span>{{ p.deadline|deadline_label }}</span>{% endif %}{% else %}<span>{{ p.like_count }} gostos</span>{% endif %}</span>
     {% else %}
     <span class="prow-meta"><span>{{ p.author_name }}</span>{% if p.province %}<span>{{ p.province }}</span>{% endif %}{% if opp and p.deadline %}<span class="due">{{ p.deadline|deadline_label }}</span>{% endif %}</span>
     {% endif %}

@@ -3912,7 +3912,18 @@ a.mention:active { background: rgba(168, 66, 123, .16); }
 .vn.is-started .vn-rate { opacity: 1; transform: none; pointer-events: auto; }
 .msg.is-voice .msg-b { padding-bottom: 21px; }
 .msg.is-voice .msg-meta { position: absolute; right: 10px; bottom: 6px; float: none; margin: 0; }
-.msg.is-voice .vn-time { position: absolute; left: 56px; bottom: 7px; }
+.msg.is-voice .vn-foot { position: absolute; left: 56px; bottom: 7px; display: flex; align-items: center; gap: 6px; line-height: 1; }
+.is-pending .vn-time { position: absolute; left: 56px; bottom: 7px; }
+/* áudio por ouvir (rosa, com ponto) e já ouvido (azul, como os vistos) */
+.vn-heard { font-size: .72rem; line-height: 1; font-weight: 700; white-space: nowrap; }
+.vn-heard:empty { display: none; }
+.vn[data-heard="novo"] .vn-heard { color: var(--brand-700); display: inline-flex; align-items: center; gap: 4px; }
+.vn[data-heard="novo"] .vn-heard::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+.vn[data-heard="novo"] .vn-play { color: var(--brand); }
+.vn[data-heard="ouvido"] .vn-heard { color: #0f6f9f; }
+.vn[data-heard="ouvido"] .vn-mic { background: #1786bd; }
+.vn[data-heard="ouvido"]:not(.is-started) .vn-dot { background: #1786bd; }
+.msg.is-mine .vn[data-heard=""] .vn-mic { background: #8d7f8a; }
 .msg.is-voice .vn-mid { padding-top: 0; }
 .msg.is-pending .vn-wave i { background: rgba(121, 42, 86, .2); }
 
@@ -4779,3 +4790,6 @@ html.splash-on .auth-shell.lgx .auth-sheet { animation-delay: 3.1s; }
 [data-cs-people][aria-busy="true"] { opacity: .55; transition: opacity .15s; }
 @media (prefers-reduced-motion: reduce) { .cs { animation: none; } }
 .lgx-social.is-one { grid-template-columns: 1fr; }
+/* publicar: nada é obrigatório */
+.cmp-tip { margin: 0; font-size: .86rem; line-height: 1.4; color: var(--muted); }
+.cmp-label small { font-size: .74rem; font-weight: 500; text-transform: none; letter-spacing: 0; }

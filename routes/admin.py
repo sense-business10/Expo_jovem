@@ -16,7 +16,9 @@ bp = Blueprint("admin", __name__, url_prefix="/admin")
 PROJECT_STATES = ("em_revisao", "aprovado", "rejeitado", "rascunho", "arquivado")
 PROJECT_TAB_LABELS = {"em_revisao": "Por rever", "aprovado": "Publicadas", "rejeitado": "Rejeitadas",
                       "rascunho": "Rascunhos", "arquivado": "Arquivadas"}
-USER_TABS = {"pendente_aprovacao": "Por aprovar", "ativa": "Ativas", "pendente_email": "Email por confirmar",
+# Organizações já ativas que a equipa ainda não verificou
+UNVERIFIED = "status = 'ativa' AND verified = 0 AND role IN ('investidor', 'instituicao')"
+USER_TABS = {"por_verificar": "Por verificar", "pendente_aprovacao": "Por aprovar", "ativa": "Ativas", "pendente_email": "Email por confirmar",
              "pendente_encarregado": "À espera do encarregado", "suspensa": "Suspensas", "todas": "Todas"}
 REJECT_REASONS = (
     "Falta informação: explica melhor o que fazes, para quem e em que fase estás.",
@@ -63,6 +65,7 @@ ACTION_LABELS = {
     "PROJECT_REJECT": ("Rejeitou uma publicação", "admin"),
     "PROJECT_ARCHIVE": ("Arquivou uma publicação", "admin"),
     "PROJECT_EVENT": ("Atualizou stand ou prémio", "admin"),
+    "USER_VERIFY": ("Verificou uma organização", "admin"),
     "USER_APPROVE": ("Aprovou uma conta", "admin"),
     "USER_SUSPEND": ("Suspendeu uma conta", "admin"),
     "USER_REACTIVATE": ("Reativou uma conta", "admin"),
@@ -118,7 +121,7 @@ def index():
         (datetime.utcnow().isoformat(timespec="seconds"),)).fetchall()
     counts = {
         "review": _count("SELECT COUNT(*) FROM projects WHERE status = 'em_revisao'"),
-        "accounts": _count("SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao'"),
+        "accounts": _count(f"SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao' OR ({UNVERIFIED})"),
         "reported": _count("SELECT COUNT(*) FROM comments WHERE reported = 1"),
         "active": _count("SELECT COUNT(*) FROM users WHERE status = 'ativa' AND role != 'admin'"),
         "live": _count("SELECT COUNT(*) FROM projects WHERE status = 'aprovado'"),
@@ -154,7 +157,7 @@ def index():
         ("Comentários", _count("SELECT COUNT(*) FROM comments WHERE created_at >= ?", (week,))),
         ("Pedidos de contacto", _count("SELECT COUNT(*) FROM contact_requests WHERE created_at >= ?", (week,))),
         ("Decisões da equipa", sum(acts.get(k, 0) for k in ("PROJECT_APPROVE", "PROJECT_REJECT", "PROJECT_ARCHIVE",
-                                                             "USER_APPROVE", "USER_SUSPEND", "USER_REACTIVATE"))),
+                                                             "USER_APPROVE", "USER_VERIFY", "USER_SUSPEND", "USER_REACTIVATE"))),
     ]
     ev_max = max([v for _, v in events] + [1])
 
@@ -266,11 +269,14 @@ def _user_filters():
     estado = request.args.get("estado", "")
     if estado not in USER_TABS:
         # por defeito mostra o que precisa de decisão; se não houver nada, mostra as ativas
-        estado = "pendente_aprovacao" if _count("SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao'") else "ativa"
+        estado = ("pendente_aprovacao" if _count("SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao'")
+                  else "por_verificar" if _count(f"SELECT COUNT(*) FROM users WHERE {UNVERIFIED}") else "ativa")
     role = request.args.get("tipo", "")
     q = clean(request.args.get("q"), 80)
     where, params = ["u.status != 'eliminada'"], []
-    if estado != "todas":
+    if estado == "por_verificar":
+        where.append("u.status = 'ativa' AND u.verified = 0 AND u.role IN ('investidor', 'instituicao')")
+    elif estado != "todas":
         where.append("u.status = ?")
         params.append(estado)
     if role in ROLE_LABELS:
@@ -299,6 +305,7 @@ def users():
     tab_counts = dict(get_db().execute(
         "SELECT status, COUNT(*) FROM users WHERE status != 'eliminada' GROUP BY status").fetchall())
     tab_counts["todas"] = sum(tab_counts.values())
+    tab_counts["por_verificar"] = _count(f"SELECT COUNT(*) FROM users WHERE {UNVERIFIED}")
     return render_template("admin/users.html", users=rows, estado=estado, tipo=role, q=q,
                            tab_counts=tab_counts, tabs=USER_TABS)
 
@@ -318,13 +325,18 @@ def user_status(user_id):
         abort(404)
     action = request.form.get("action")
     if action == "approve" and target["status"] == "pendente_aprovacao":
-        db.execute("UPDATE users SET status = 'ativa' WHERE id = ?", (user_id,))
+        db.execute("UPDATE users SET status = 'ativa', verified = 1 WHERE id = ?", (user_id,))
         db.execute("UPDATE institutions SET status = 'aprovada' WHERE user_id = ?", (user_id,))
         flash(f"A conta de {target['full_name']} foi aprovada.", "success")
         send_email(target["email"], "A tua conta foi aprovada — Expo Jovem", _link("auth.login"), show_link=False,
                    intro="A equipa Expo Jovem verificou os teus dados e a tua conta já está ativa. "
                          "Já podes publicar oportunidades e contactar jovens.",
                    button="Entrar na Expo Jovem", heading="A tua conta foi aprovada")
+    elif (action == "verify" and target["status"] == "ativa" and not target["verified"]
+          and target["role"] in ("investidor", "instituicao")):
+        db.execute("UPDATE users SET verified = 1 WHERE id = ?", (user_id,))
+        db.execute("UPDATE institutions SET status = 'aprovada' WHERE user_id = ?", (user_id,))
+        flash(f"A conta de {target['full_name']} foi verificada.", "success")
     elif action == "suspend" and target["role"] != "admin" and target["status"] != "suspensa":
         db.execute("UPDATE users SET status = 'suspensa', session_version = session_version + 1 WHERE id = ?", (user_id,))
         flash(f"A conta de {target['full_name']} foi suspensa. A pessoa deixou de conseguir entrar.", "info")

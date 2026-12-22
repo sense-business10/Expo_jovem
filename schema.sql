@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS users (
     bio             TEXT,
     institution_id  INTEGER REFERENCES institutions(id) ON DELETE SET NULL,
     is_jury         INTEGER NOT NULL DEFAULT 0,
+    verified        INTEGER NOT NULL DEFAULT 0,       -- organização verificada pela equipa (não bloqueia a conta)
     email_token     TEXT,
     email_code_hash TEXT,
     email_code_expires TEXT,
@@ -298,6 +299,12 @@ CREATE TABLE IF NOT EXISTS poll_votes (
     PRIMARY KEY (option_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS idx_poll_votes_msg ON poll_votes(message_id);
+CREATE TABLE IF NOT EXISTS audio_listens (          -- quem já ouviu cada mensagem de voz
+    message_id  INTEGER NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (message_id, user_id)
+);
 CREATE TABLE IF NOT EXISTS message_reactions (
     message_id  INTEGER NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

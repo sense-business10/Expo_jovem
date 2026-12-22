@@ -3,7 +3,7 @@
 {% block shell_class %}reg sent{% endblock %}
 {% block art %}{% endblock %}
 {% block auth %}
-{% set first = u.full_name.split()[0] %}
+{% set first = u.full_name.split()[0] if u.role == 'jovem' else u.full_name %}
 <div class="sent-body wl">
   <span class="wl-av" aria-hidden="true">{{ avatar_html(u.full_name, u.avatar, 'av-lg') }}</span>
   <h1>Olá, {{ first }}!</h1>

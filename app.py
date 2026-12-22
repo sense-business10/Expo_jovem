@@ -187,7 +187,8 @@ def register_template_helpers(app):
             db = get_db()
             g.admin_counts = {
                 "review": db.execute("SELECT COUNT(*) FROM projects WHERE status = 'em_revisao'").fetchone()[0],
-                "accounts": db.execute("SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao'").fetchone()[0],
+                "accounts": db.execute("""SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao'
+                                           OR (status = 'ativa' AND verified = 0 AND role IN ('investidor', 'instituicao'))""").fetchone()[0],
                 "reported": db.execute("SELECT COUNT(*) FROM comments WHERE reported = 1").fetchone()[0]
                 + db.execute("SELECT COUNT(DISTINCT project_id) FROM post_reports WHERE status = 'aberta'").fetchone()[0],
                 "resets": db.execute("SELECT COUNT(*) FROM users WHERE reset_code_plain IS NOT NULL AND reset_expires >= ?",

@@ -71,8 +71,8 @@ Os dados da demonstração são repostos periodicamente: tudo o que lá for cria
 | Conta | Como fica ativa | O que pode fazer |
 | --- | --- | --- |
 | **Jovem** (14–35 anos) | Confirma o email. Quem tem menos de 18 anos precisa da autorização do encarregado de educação (recebe um email para autorizar) | Publicar projetos, comentar, gostar, seguir, conversar, votar na feira |
-| **Investidor / Empresa** | Confirma o email e é aprovada pela equipa Expo Jovem | Ver os detalhes completos dos projetos, pedir contacto, publicar oportunidades, conversar |
-| **Organização parceira** (universidade, incubadora, ONG…) | Confirma o email e é aprovada pela equipa | Publicar oportunidades, acompanhar os projetos dos seus membros, conversar e criar grupos |
+| **Investidor / Empresa** | Confirma o email e fica logo ativa | Ver os detalhes completos dos projetos, pedir contacto, publicar oportunidades, conversar |
+| **Organização parceira** (universidade, incubadora, ONG…) | Confirma o email e fica logo ativa | Publicar oportunidades, acompanhar os projetos dos seus membros, conversar e criar grupos |
 | **Administração** | Só é criada no servidor (`flask create-admin`), nunca pelo registo público | Aprovar contas, moderar publicações e comentários, tratar denúncias, abrir a votação, ver estatísticas e a auditoria |
 
 Também se pode entrar com **Google** ou **Apple**, quando essas credenciais estiverem configuradas no `.env`.
@@ -135,7 +135,7 @@ A equipa abre a **votação** quando chegar a altura; cada pessoa vota nos proje
 ## Proteção e privacidade
 
 - **Menores de 18 anos** precisam da autorização do encarregado de educação e só recebem mensagens de quem eles próprios seguem.
-- Investidores e organizações são **verificados** pela equipa antes de ficarem ativos.
+- Investidores e organizações criam conta sozinhos: ficam ativos ao confirmar o email. Só depois de **verificados** pela equipa podem abrir planos reservados a investidores e pedir contacto a menores.
 - As conversas são **privadas**: só quem está na conversa vê as mensagens, as fotos e os ficheiros.
 - Os detalhes completos e o PDF de um projeto só aparecem a quem tem conta; as oportunidades são públicas.
 - Publicações de contas suspensas deixam de aparecer.

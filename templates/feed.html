@@ -57,7 +57,7 @@
           <nav class="st-todo" aria-label="Por tratar">
             {% set ac = admin_counts or {} %}
             <a href="{{ url_for('admin.projects', estado='em_revisao') }}" class="{{ 'is-due' if ac.review }}"><b>{{ ac.review or 0 }}</b><span>por rever</span><i aria-hidden="true"></i></a>
-            <a href="{{ url_for('admin.users', estado='pendente_aprovacao') }}" class="{{ 'is-due' if ac.accounts }}"><b>{{ ac.accounts or 0 }}</b><span>contas por aprovar</span><i aria-hidden="true"></i></a>
+            <a href="{{ url_for('admin.users') }}" class="{{ 'is-due' if ac.accounts }}"><b>{{ ac.accounts or 0 }}</b><span>contas por verificar</span><i aria-hidden="true"></i></a>
             <a href="{{ url_for('admin.comments') }}" class="{{ 'is-due' if ac.reported }}"><b>{{ ac.reported or 0 }}</b><span>denúncias</span><i aria-hidden="true"></i></a>
           </nav>
           {% if staff.queue %}

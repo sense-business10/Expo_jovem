@@ -145,7 +145,7 @@ def _register_simple():
 
 def _register_org():
     """Conta de organização ou empresa: nome, email, telefone do responsável e palavra-passe.
-    Depois de confirmar o email, a equipa Expo Jovem aprova a conta."""
+    Ao confirmar o email, a conta fica logo ativa, sem aprovação de ninguém."""
     form = request.form
     if request.method == "POST":
         verify_csrf()
@@ -359,7 +359,9 @@ def _activate(user):
         else:
             new_status = "ativa"
     else:
-        new_status = "pendente_aprovacao"
+        # Organizações e empresas não dependem de ninguém: confirmado o email, a conta fica logo ativa.
+        # A verificação da equipa é um passo à parte (users.verified) e não bloqueia a conta.
+        new_status = "ativa"
     db.execute("""UPDATE users SET status = ?, email_token = NULL, email_code_hash = NULL,
                   email_code_expires = NULL, email_code_attempts = 0 WHERE id = ?""", (new_status, user["id"]))
     db.commit()

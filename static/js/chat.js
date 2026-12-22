@@ -16,6 +16,7 @@
   var reactUrl = function (id) { return root.getAttribute("data-react").replace(/\/0\/reagir$/, "/" + id + "/reagir"); };
   var voteUrl = function (id) { return root.getAttribute("data-vote").replace(/\/0\/votar$/, "/" + id + "/votar"); };
   var delUrl = function (id) { return root.getAttribute("data-del").replace(/\/0\/apagar$/, "/" + id + "/apagar"); };
+  var listenUrl = function (id) { return root.getAttribute("data-listen").replace(/\/0\/ouvido$/, "/" + id + "/ouvido"); };
   var post = function (url, fd) {
     return fetch(url, { method: "POST", body: fd, credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ""); return d; }); });
@@ -170,6 +171,11 @@
             if (box.children.length > had) box.classList.add("is-pop");
             setTimeout(function () { box.classList.remove("is-pop"); }, 500);
           }
+        });
+        Object.keys(d.listened || {}).forEach(function (id) {
+          var vn = document.querySelector("#m" + id + " .vn");
+          // se já o marcámos aqui e o servidor ainda não sabe, não volta atrás
+          if (vn && !(vn.getAttribute("data-heard") === "ouvido" && d.listened[id].s !== "ouvido")) setHeard(vn, d.listened[id].s, d.listened[id].n);
         });
         (d.deleted || []).forEach(function (id) { markDeleted(document.getElementById("m" + id), false); });
         Object.keys(d.polls || {}).forEach(function (id) {
@@ -626,7 +632,24 @@
     }
     return box;
   };
-  var drawAll = function () { list.querySelectorAll(".vn").forEach(waveOf); };
+  // «Por ouvir» / «Ouvido»: a cor do microfone e o texto ao lado da duração
+  var setHeard = function (vn, s, n) {
+    s = s || ""; n = parseInt(n, 10) || 0;
+    var el = vn.querySelector(".vn-heard"); if (!el) return;
+    vn.setAttribute("data-heard", s); vn.setAttribute("data-heard-n", n);
+    var txt = s === "novo" ? T("Por ouvir") : (s === "ouvido" ? (n ? T("Ouvido por ") + n : T("Ouvido")) : "");
+    if (el.textContent !== txt) el.textContent = txt;
+  };
+  var markHeard = function (vn) {
+    var m = vn.closest(".msg");
+    if (!m || !m.classList.contains("is-theirs") || vn.getAttribute("data-heard") === "ouvido") return;
+    var before = vn.getAttribute("data-heard"), fd = new FormData(); fd.append("csrf_token", csrf);
+    setHeard(vn, "ouvido", 0);
+    post(listenUrl(m.getAttribute("data-mid")), fd).catch(function () { setHeard(vn, before, 0); });  // sem rede: tenta na próxima vez
+  };
+  var drawAll = function () {
+    list.querySelectorAll(".vn").forEach(function (vn) { waveOf(vn); setHeard(vn, vn.getAttribute("data-heard"), vn.getAttribute("data-heard-n")); });
+  };
   drawAll();
   new MutationObserver(drawAll).observe(list, { childList: true });
 
@@ -666,7 +689,7 @@
     if (!a) {
       a = vn._a = new Audio(); a.preload = "auto"; a.src = vn.getAttribute("data-vn");
       a.addEventListener("waiting", function () { vn.classList.add("is-loading"); });
-      a.addEventListener("playing", function () { vn.classList.remove("is-loading"); });
+      a.addEventListener("playing", function () { vn.classList.remove("is-loading"); markHeard(vn); });
       a.addEventListener("pause", function () {
         vn.classList.remove("is-playing", "is-loading");
         vn.querySelector(".vn-play").setAttribute("aria-label", T("Ouvir mensagem de voz"));

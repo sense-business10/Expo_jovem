@@ -1,5 +1,6 @@
 """Projetos: explorar, ver, publicar, editar, gostos, comentários, contactos, votos (Partes III e IV)."""
 import math
+import re
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -171,6 +172,9 @@ def _form_values(form):
     }
 
 
+EMPTY_POST = "Escreve alguma coisa ou junta uma foto, um vídeo ou um PDF."
+
+
 def allowed_expos(user):
     """Jovens publicam em todas as Expos menos Oportunidades; organizações e investidores publicam
     Oportunidades (e as organizações também na Expo Academia)."""
@@ -183,25 +187,28 @@ def allowed_expos(user):
     return [OPPORTUNITY]
 
 
-def _validate(values, user):
-    """Só o essencial é obrigatório: título, texto e onde publicar. O resto tem valores por defeito."""
+def _validate(values, user, has_files=False):
+    """Nenhum campo é obrigatório: basta haver algum conteúdo (nome, texto, foto, vídeo ou PDF).
+    O que faltar fica com um valor por defeito; só se recusa o que foi preenchido com erros."""
     errors = {}
     is_opp = values["category"] == OPPORTUNITY
-    if len(values["title"]) < 3:
-        errors["title"] = "Dá um nome à tua publicação (pelo menos 3 letras)."
-    if len(values["summary"]) < 10:
-        errors["summary"] = "Escreve um pouco sobre a tua publicação."
+    if not (values["title"] or values["summary"] or values["description"] or values["video_url"] or has_files):
+        errors["title"] = EMPTY_POST
+    if not values["category"]:
+        values["category"] = allowed_expos(user)[0]
+        is_opp = values["category"] == OPPORTUNITY
     if values["category"] not in allowed_expos(user):
         errors["category"] = "Escolhe onde publicar."
     elif values["subtype"] not in EXPOS[values["category"]]["subtypes"]:
         values["subtype"] = next(iter(EXPOS[values["category"]]["subtypes"]))
     if is_opp:
         values["phase"] = "aberta"
-        try:
-            if date.fromisoformat(values["deadline"]) < date.today():
-                errors["deadline"] = "O prazo de candidatura já passou."
-        except ValueError:
-            errors["deadline"] = "Indica até quando aceitam candidaturas."
+        if values["deadline"]:  # sem prazo, a oportunidade fica sempre aberta
+            try:
+                if date.fromisoformat(values["deadline"]) < date.today():
+                    errors["deadline"] = "O prazo de candidatura já passou."
+            except ValueError:
+                errors["deadline"] = "Esta data não é válida."
         if values["apply_url"] and not values["apply_url"].startswith("https://"):
             errors["apply_url"] = "O link de candidatura tem de começar por https://"
     else:
@@ -209,13 +216,29 @@ def _validate(values, user):
         if values["phase"] not in PHASES:
             values["phase"] = "ideia"
     if values["province"] not in PROVINCES:
-        if user["province"] in PROVINCES:
-            values["province"] = user["province"]
-        else:
-            errors["province"] = "Escolhe a província."
+        values["province"] = user["province"] if user["province"] in PROVINCES else ""
     if values["video_url"] and not youtube_id(values["video_url"]):
         errors["video_url"] = "O link de vídeo tem de ser do YouTube."
+    if not errors and not values["title"]:
+        _auto_title(values, user)
     return errors
+
+
+def _auto_title(values, user):
+    """Sem nome: usa a primeira frase do texto (que sai do texto, para não aparecer duas vezes) ou um nome simples."""
+    text = values["summary"].strip()
+    m = re.match(r"(.{3,80}?)(?:[.!?…]+(?=\s|$)|\n|$)", text)
+    if m:
+        values["title"] = text[:m.end()].strip().rstrip(".")[:80]
+        values["summary"] = text[m.end():].strip()
+    else:
+        kind = "Oportunidade" if values["category"] == OPPORTUNITY else "Ideia"
+        values["title"] = f"{kind} de {user['full_name'].split()[0]}" if user["role"] == "jovem" else f"{kind} · {user['full_name']}"[:80]
+
+
+def _sent_files():
+    """Há fotos, vídeos ou PDF neste envio?"""
+    return any(f and f.filename for f in request.files.getlist("images") + request.files.getlist("pdf"))
 
 
 def _institution_id(raw):
@@ -272,7 +295,8 @@ def create():
     if request.method == "POST":
         verify_csrf()
         values = _form_values(request.form)
-        errors = _validate(values, user)
+        only_files = not (values["title"] or values["summary"] or values["description"] or values["video_url"])
+        errors = _validate(values, user, has_files=_sent_files())
         if errors:
             return render_template("projects/form.html", values=values, project=None, images=[], errors=errors,
                                    institutions=approved_institutions(), expos=allowed_expos(user)), 400
@@ -289,7 +313,17 @@ def create():
         ).lastrowid
         db.execute("INSERT INTO project_members (project_id, user_id) VALUES (?, ?)", (pid, user["id"]))
         db.commit()
-        for e in _handle_files(pid, 0):
+        problems = _handle_files(pid, 0)
+        if only_files and not db.execute("""SELECT 1 FROM projects p WHERE p.id = ? AND (p.pdf_stored IS NOT NULL
+                OR EXISTS (SELECT 1 FROM project_images i WHERE i.project_id = p.id))""", (pid,)).fetchone():
+            # só trazia ficheiros e nenhum serviu: não se publica uma página vazia
+            db.execute("DELETE FROM projects WHERE id = ?", (pid,))
+            db.commit()
+            values["title"] = ""
+            return render_template("projects/form.html", values=values, project=None, images=[],
+                                   errors={"title": " ".join(problems) or EMPTY_POST},
+                                   institutions=approved_institutions(), expos=allowed_expos(user)), 400
+        for e in problems:
             flash(e, "warning")
         log_action(user["id"], "PROJECT_CREATE", f"Projeto {pid} (publicado)")
         flash("Publicado! Já está no Início para toda a gente ver.", "success")
@@ -316,7 +350,9 @@ def edit(project_id):
     if request.method == "POST":
         verify_csrf()
         values = _form_values(request.form)
-        errors = _validate(values, user)
+        if not values["category"]:
+            values["category"] = project["category"]
+        errors = _validate(values, user, has_files=bool(images or project["pdf_stored"] or _sent_files()))
         if errors:
             return render_template("projects/form.html", values=values, project=project, images=images, errors=errors,
                                    members=project_members(project_id), institutions=approved_institutions(),
@@ -796,11 +832,17 @@ def request_contact(project_id):
         abort(403)
     if is_opp and is_member(user["id"], project_id):
         abort(403)
+    db = get_db()
+    if not is_opp and not user["verified"]:
+        # Proteção de menores: só organizações verificadas pela equipa lhes podem pedir contacto
+        born = db.execute("SELECT birth_date FROM users WHERE id = ?", (project["author_id"],)).fetchone()
+        if born and (age_from(born["birth_date"]) or 99) < 18:
+            flash("O autor é menor de idade. Podes pedir contacto depois de a equipa verificar a tua organização.", "warning")
+            return redirect(url_for("projects.detail", project_id=project_id) + "#contacto")
     message = clean(request.form.get("message"), 500)
     if len(message) < 20:
         field_errors_later({"message": "Escreve pelo menos 20 caracteres a explicar o teu interesse."})
         return redirect(url_for("projects.detail", project_id=project_id) + "#contacto")
-    db = get_db()
     today = db.execute(
         "SELECT COUNT(*) FROM contact_requests WHERE sender_id = ? AND created_at > datetime('now', '-1 day')",
         (user["id"],)).fetchone()[0]

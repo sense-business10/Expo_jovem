@@ -309,12 +309,38 @@ def _shared_posts(ids, user):
     return out
 
 
+def _listened(ids, user, others):
+    """Estado de cada mensagem de voz: s = novo | ouvido | '' e n = quantas pessoas ouviram (só para quem enviou, nos grupos).
+    Quem recebe vê se já a ouviu; quem envia vê se já foi ouvida por quem aceitou a conversa."""
+    if not ids:
+        return {}
+    from db import get_setting
+    since = int(get_setting("audio_listens_from", "0") or 0)
+    db = get_db()
+    q = ",".join("?" * len(ids))
+    who = {}
+    for r in db.execute(f"SELECT message_id, user_id FROM audio_listens WHERE message_id IN ({q})", tuple(ids)):
+        who.setdefault(r["message_id"], set()).add(r["user_id"])
+    peers = {o["id"] for o in others if o["accepted"]}
+    out = {}
+    for m in db.execute(f"SELECT id, sender_id FROM messages WHERE file_kind = 'audio' AND deleted = 0 AND id IN ({q})",
+                        tuple(ids)):
+        heard = who.get(m["id"], set())
+        if m["sender_id"] == user["id"]:
+            n = len(heard & peers)
+            out[m["id"]] = {"s": "ouvido" if n else "", "n": n if n and n < len(peers) else 0}
+        else:
+            out[m["id"]] = {"s": "ouvido" if user["id"] in heard else ("novo" if m["id"] > since else ""), "n": 0}
+    return out
+
+
 def _render_msgs(msgs, user, others, conv):
     from flask import get_template_attribute
     bubble = get_template_attribute("chat/_msg.html", "bubble")
     reacts = _reactions([m["id"] for m in msgs], user["id"])
     posts = _shared_posts({m["project_id"] for m in msgs if m.get("project_id")}, user)
     polls = _polls([m["id"] for m in msgs if m["kind"] == "poll" and not m["deleted"]], user["id"])
+    listened = _listened([m["id"] for m in msgs if m["file_kind"] == "audio"], user, others)
     quoted = _replies({m["reply_to"] for m in msgs if m.get("reply_to") and not m["deleted"]})
     out = []
     for m in msgs:
@@ -323,6 +349,7 @@ def _render_msgs(msgs, user, others, conv):
         m["snippet"] = _snippet(m)
         m["post"] = posts.get(m.get("project_id")) if m.get("project_id") else None
         m["poll"] = polls.get(m["id"])
+        m["listened"] = listened.get(m["id"], {"s": "", "n": 0})
         m["reacts"] = reacts.get(m["id"], [])
         m["tick"] = _tick(m["id"], others) if m["sender_id"] == user["id"] else None
         out.append(str(bubble(m, user, conv)))
@@ -722,7 +749,7 @@ def poll(conv_id):
         html=_render_msgs(msgs, user, others, conv) if msgs else "", last_id=msgs[-1]["id"] if msgs else after,
         ticks={str(i): _tick(i, others) for i in mine},
         reacts={str(i): str(chips(reacts.get(i, []), i)) for i in recent},
-        deleted=deleted, polls=polls, online=bool(peer) and is_online(peer["last_seen_at"]),
+        deleted=deleted, polls=polls, listened={str(k): v for k, v in _listened(recent, user, others).items()}, online=bool(peer) and is_online(peer["last_seen_at"]),
         typing=_typing(conv_id, user["id"]),
         seen=_seen_label(peer["last_seen_at"]) if peer else "")
 
@@ -770,6 +797,23 @@ def react(msg_id):
     return _json(html=str(chips(_reactions([msg_id], user["id"]).get(msg_id, []), msg_id)), added=added, emoji=emoji)
 
 
+@bp.route("/mensagem/<int:msg_id>/ouvido", methods=["POST"])
+@login_required
+def listened(msg_id):
+    """A mensagem de voz começou a tocar: fica marcada como ouvida por esta pessoa."""
+    verify_csrf()
+    user = current_user()
+    db = get_db()
+    m = db.execute("SELECT conversation_id, sender_id FROM messages WHERE id = ? AND deleted = 0 AND file_kind = 'audio'",
+                   (msg_id,)).fetchone()
+    if not m or not _member(m["conversation_id"], user["id"]):
+        abort(404)
+    if m["sender_id"] != user["id"]:  # ouvir o próprio áudio não conta
+        db.execute("INSERT OR IGNORE INTO audio_listens (message_id, user_id) VALUES (?, ?)", (msg_id, user["id"]))
+        db.commit()
+    return _json(ok=True)
+
+
 @bp.route("/mensagem/<int:msg_id>/apagar", methods=["POST"])
 @login_required
 def delete_message(msg_id):
@@ -784,6 +828,7 @@ def delete_message(msg_id):
     db.execute("UPDATE messages SET deleted = 1, body = '', file_stored = NULL, file_original = NULL, file_kind = NULL, "
                "project_id = NULL, audio_secs = NULL, audio_wave = NULL WHERE id = ?", (msg_id,))
     db.execute("DELETE FROM message_reactions WHERE message_id = ?", (msg_id,))
+    db.execute("DELETE FROM audio_listens WHERE message_id = ?", (msg_id,))
     db.execute("DELETE FROM poll_votes WHERE message_id = ?", (msg_id,))
     db.execute("DELETE FROM poll_options WHERE message_id = ?", (msg_id,))
     db.commit()

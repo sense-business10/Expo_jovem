@@ -5,7 +5,7 @@
 {% block app_back %}{{ url_for('projects.detail', project_id=project.id) if project else url_for('main.home') }}{% endblock %}
 {% block content %}
 {% set looking = (values.looking_for or '').split(',') %}
-{% set more_keys = ['phase', 'province', 'video_url', 'apply_url', 'description'] %}
+{% set more_keys = ['phase', 'province', 'video_url', 'apply_url', 'description', 'pdf'] %}
 {% set more_open = errors is defined and errors and (errors.keys()|list|select('in', more_keys)|list) %}
 <div class="cmp-wrap">
 <form method="post" enctype="multipart/form-data" class="cmp" id="pub-form" novalidate>
@@ -21,6 +21,8 @@
     {{ avatar_html(current_user.full_name, current_user.avatar, "avatar-md") }}
     <div><b>{{ current_user.full_name }}</b><small>{{ 'Visível para todos no Início' if current_user.role != 'admin' else 'Equipa Expo Jovem' }}</small></div>
   </div>
+
+  <p class="cmp-tip">Preenche só o que quiseres. Basta um texto, uma foto ou um vídeo para publicar.</p>
 
   {# ---- Fotos ---- #}
   <div class="cmp-photos">
@@ -50,21 +52,21 @@
   {# ---- Texto ---- #}
   <div class="cmp-text">
     <label class="sr-only" for="title">Título</label>
-    <input type="text" id="title" name="title" class="cmp-title" value="{{ values.title or '' }}" maxlength="80" required
+    <input type="text" id="title" name="title" class="cmp-title" value="{{ values.title or '' }}" maxlength="80"
            placeholder="{{ 'Nome da oportunidade' if current_user.role in ('investidor', 'instituicao') else 'Dá um nome à tua ideia' }}"{{ finv('title', errors) }}>
     {{ ferr('title', errors) }}
     <label class="sr-only" for="summary">Texto da publicação</label>
-    <textarea id="summary" name="summary" class="cmp-body" rows="4" maxlength="2200" required data-autogrow
+    <textarea id="summary" name="summary" class="cmp-body" rows="4" maxlength="2200" data-autogrow
               placeholder="{{ 'O que oferecem, para quem é e como se candidatar…' if current_user.role in ('investidor', 'instituicao') else 'Conta o que estás a construir, para quem é e que ajuda procuras…' }}"{{ finv('summary', errors) }}>{{ values.summary or '' }}</textarea>
     {{ ferr('summary', errors) }}
   </div>
 
   {# ---- Onde publicar ---- #}
   <div class="cmp-field">
-    <span class="cmp-label">Onde publicar</span>
+    <span class="cmp-label">Onde publicar <small>opcional</small></span>
     <div class="cmp-chips" role="radiogroup" aria-label="Expo">
       {% for k in expos %}{% set e = EXPOS[k] %}
-      <label class="cmp-chip x-{{ k }}"><input type="radio" name="category" value="{{ k }}" {{ 'checked' if values.category == k or expos|length == 1 }} required>
+      <label class="cmp-chip x-{{ k }}"><input type="radio" name="category" value="{{ k }}" {{ 'checked' if values.category == k or expos|length == 1 }}>
         <span>{{ expo_icon(k, 16, 2) }}{{ e.short }}</span></label>
       {% endfor %}
     </div>
@@ -79,8 +81,8 @@
   </div>
 
   <div class="cmp-field for-opp">
-    <label class="cmp-label" for="deadline">Candidaturas até</label>
-    <input type="date" id="deadline" name="deadline" value="{{ values.deadline or '' }}" required{{ finv('deadline', errors) }}>{{ ferr('deadline', errors) }}
+    <label class="cmp-label" for="deadline">Candidaturas até <small>opcional</small></label>
+    <input type="date" id="deadline" name="deadline" value="{{ values.deadline or '' }}"{{ finv('deadline', errors) }}>{{ ferr('deadline', errors) }}
   </div>
 
   {# ---- Opcional ---- #}

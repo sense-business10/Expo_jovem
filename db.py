@@ -28,6 +28,9 @@ def init_db():
     db.executescript(schema)
     _migrate(db)
     db.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('voting_open', '0')")
+    # Áudios anteriores a esta função: não se sabe quem os ouviu, por isso não aparecem como «Por ouvir»
+    db.execute("""INSERT OR IGNORE INTO settings (key, value)
+                  SELECT 'audio_listens_from', COALESCE(MAX(id), 0) FROM messages""")
     db.commit()
 
 
@@ -70,6 +73,10 @@ def _migrate(db):
                      ("in_directory", "INTEGER NOT NULL DEFAULT 1"), ("profile_done", "INTEGER NOT NULL DEFAULT 1")):
         if ucols and col not in ucols:
             db.execute(f"ALTER TABLE users ADD COLUMN {col} {ddl}")  # registo simples e pesquisa de profissionais
+    if ucols and "verified" not in ucols:
+        # As organizações passaram a ativar a conta sozinhas; as que já estavam ativas tinham sido aprovadas pela equipa
+        db.execute("ALTER TABLE users ADD COLUMN verified INTEGER NOT NULL DEFAULT 0")
+        db.execute("UPDATE users SET verified = 1 WHERE role IN ('investidor', 'instituicao') AND status = 'ativa'")
     icols = {r[1] for r in db.execute("PRAGMA table_info(project_images)").fetchall()}
     if icols and "width" not in icols:
         db.execute("ALTER TABLE project_images ADD COLUMN width INTEGER")
@@ -226,14 +233,14 @@ def seed_demo():
 
     add_user("Administração Expo Jovem", "admin@expojovem.ao", "admin", "Lunda Norte", is_jury=1)
 
-    inst_user = add_user("Universidade Lueji A'Nkonde", "uni@expojovem.ao", "instituicao", "Lunda Norte")
+    inst_user = add_user("Universidade Lueji A'Nkonde", "uni@expojovem.ao", "instituicao", "Lunda Norte", verified=1)
     inst_id = db.execute(
         "INSERT INTO institutions (name, type, province, user_id, status) VALUES (?, 'universidade', 'Lunda Norte', ?, 'aprovada')",
         ("Universidade Lueji A'Nkonde", inst_user),
     ).lastrowid
     db.execute("UPDATE users SET institution_id = ? WHERE id = ?", (inst_id, inst_user))
 
-    inv = add_user("Marta Kiala", "investidor@expojovem.ao", "investidor", "Luanda", phone="+244 923 000 111")
+    inv = add_user("Marta Kiala", "investidor@expojovem.ao", "investidor", "Luanda", phone="+244 923 000 111", verified=1)
     db.execute(
         "INSERT INTO investor_profiles (user_id, company, position, sectors) VALUES (?, 'Kwanza Ventures', 'Diretora de Investimento', 'Agro, Tecnologia, Energia')",
         (inv,),
