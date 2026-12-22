@@ -463,7 +463,7 @@ def test_email_command(para):
     from mailer import build_message, deliver, mail_configured
     cfg = current_app.config
     if not mail_configured(cfg):
-        raise click.ClickException("Falta configurar MAIL_SERVER e MAIL_FROM no ficheiro .env.")
+        raise click.ClickException("Falta configurar BREVO_API_KEY (ou MAIL_SERVER) e MAIL_FROM.")
     msg = build_message(cfg, para, "Email de teste — Expo Jovem", cfg["BASE_URL"],
                         "Se estás a ler isto, o envio de emails da Expo Jovem está a funcionar.", "Abrir a Expo Jovem")
     ok = deliver(cfg, msg, current_app.logger)

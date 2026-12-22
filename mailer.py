@@ -1,9 +1,14 @@
-"""Envio de email real (SMTP) com um modelo simples e profissional.
+"""Envio de email real com um modelo simples e profissional.
 
-Sem MAIL_SERVER no .env, os emails ficam no terminal (modo desenvolvimento).
-Com MAIL_SERVER preenchido, chegam à caixa de correio das pessoas.
+- BREVO_API_KEY (recomendado no Railway): envia pela API da Brevo, por HTTPS. O Railway bloqueia SMTP
+  nos planos Trial e Hobby, por isso esta é a forma que funciona lá.
+- MAIL_SERVER: envia por SMTP (servidores próprios, ou Railway no plano Pro).
+- Nenhum dos dois: os emails ficam no terminal (modo desenvolvimento).
 """
+import json
 import smtplib
+import urllib.error
+import urllib.request
 import ssl
 import threading
 from email.message import EmailMessage
@@ -13,8 +18,11 @@ from html import escape
 BRAND = "#a8427b"
 
 
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
+
+
 def mail_configured(cfg):
-    return bool(cfg.get("MAIL_SERVER")) and bool(cfg.get("MAIL_FROM"))
+    return bool(cfg.get("MAIL_FROM")) and bool(cfg.get("BREVO_API_KEY") or cfg.get("MAIL_SERVER"))
 
 
 def build_message(cfg, to, subject, link, intro, button, code=None, heading=None):
@@ -46,7 +54,31 @@ def build_message(cfg, to, subject, link, intro, button, code=None, heading=None
     return msg
 
 
+def deliver_brevo(cfg, msg, logger):
+    """Envia pela API da Brevo (HTTPS)."""
+    text = msg.get_body(("plain",)).get_content()
+    html = msg.get_body(("html",)).get_content()
+    payload = {"sender": {"name": "Expo Jovem", "email": cfg["MAIL_FROM"]}, "to": [{"email": msg["To"]}],
+               "subject": msg["Subject"], "htmlContent": html, "textContent": text}
+    req = urllib.request.Request(BREVO_URL, data=json.dumps(payload).encode(), method="POST", headers={
+        "api-key": cfg["BREVO_API_KEY"], "accept": "application/json", "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            r.read()
+        logger.info("Email enviado (Brevo) para %s: %s", msg["To"], msg["Subject"])
+        return True
+    except urllib.error.HTTPError as exc:  # 401 chave errada, 400 remetente por validar…
+        detail = exc.read().decode("utf-8", "replace")[:300]
+        logger.error("Brevo recusou o email para %s (%s): %s", msg["To"], exc.code, detail)
+        return False
+    except Exception as exc:  # o pedido do utilizador não falha por causa do email
+        logger.error("Falha ao enviar email (Brevo) para %s: %s", msg["To"], exc)
+        return False
+
+
 def deliver(cfg, msg, logger):
+    if cfg.get("BREVO_API_KEY"):
+        return deliver_brevo(cfg, msg, logger)
     host, port = cfg["MAIL_SERVER"], int(cfg.get("MAIL_PORT") or 587)
     security = (cfg.get("MAIL_SECURITY") or "starttls").lower()
     try:
