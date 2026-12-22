@@ -4778,3 +4778,4 @@ html.splash-on .auth-shell.lgx .auth-sheet { animation-delay: 3.1s; }
 .cs-none { margin: 6px 0 4px; color: var(--muted); font-size: .9rem; }
 [data-cs-people][aria-busy="true"] { opacity: .55; transition: opacity .15s; }
 @media (prefers-reduced-motion: reduce) { .cs { animation: none; } }
+.lgx-social.is-one { grid-template-columns: 1fr; }

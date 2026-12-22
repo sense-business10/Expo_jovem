@@ -58,14 +58,17 @@
   </div>
   <button class="login-btn lgx-btn" type="submit"><span>Entrar</span></button>
 </form>
+{% set g_ok, a_ok = social_ready('google'), social_ready('apple') %}
+{% if g_ok or a_ok %}
 <div class="lgx-alt">
   <p class="lgx-or"><span>ou continua com</span></p>
-  <div class="lgx-social">
-    <a href="{{ url_for('oauth.start', provider='google') }}" data-social>{{ social_logo('google', 22) }}<span>Google</span></a>
-    <a href="{{ url_for('oauth.start', provider='apple') }}" data-social>{{ social_logo('apple', 22) }}<span>Apple</span></a>
+  <div class="lgx-social{{ ' is-one' if not (g_ok and a_ok) }}">
+    {% if g_ok %}<a href="{{ url_for('oauth.start', provider='google') }}" data-social>{{ social_logo('google', 22) }}<span>{{ 'Continuar com Google' if not a_ok else 'Google' }}</span></a>{% endif %}
+    {% if a_ok %}<a href="{{ url_for('oauth.start', provider='apple') }}" data-social>{{ social_logo('apple', 22) }}<span>{{ 'Continuar com Apple' if not g_ok else 'Apple' }}</span></a>{% endif %}
   </div>
   {{ ferr('_social', errors) }}
 </div>
+{% endif %}
 <div class="lgx-end">
   <p class="lgx-new">Novo por aqui? <a href="{{ url_for('auth.register') }}">Criar conta</a></p>
   <p class="lgx-skip"><a href="{{ url_for('main.home', explorar=1) }}">Ver a plataforma sem conta</a></p>

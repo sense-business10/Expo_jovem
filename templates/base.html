@@ -18,7 +18,7 @@
   <meta name="theme-color" content="{{ '#ffffff' if ui_theme == 'claro' else '#17101a' }}" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="{{ 'dark' if ui_theme == 'escuro' else ('light dark' if ui_theme == 'auto' else 'light') }}">
   <script src="{{ url_for('static', filename='js/splash.js') }}"></script>
-  {% if request.endpoint in ('auth.login', 'auth.register') and firebase_cfg() %}
+  {% if request.endpoint in ('auth.login', 'auth.register', 'main.welcome') and firebase_cfg() %}
   {# Entrar com Google pelo Firebase: carrega já, para a janela do Google abrir logo no toque #}
   <meta name="ej-firebase" content='{{ firebase_cfg()|tojson }}'>
   <script src="{{ url_for('static', filename='js/firebase-google.js') }}" defer></script>
