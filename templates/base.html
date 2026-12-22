@@ -18,10 +18,15 @@
   <meta name="theme-color" content="{{ '#ffffff' if ui_theme == 'claro' else '#17101a' }}" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="{{ 'dark' if ui_theme == 'escuro' else ('light dark' if ui_theme == 'auto' else 'light') }}">
   <script src="{{ url_for('static', filename='js/splash.js') }}"></script>
+  {% if request.endpoint in ('auth.login', 'auth.register') and firebase_cfg() %}
+  {# Entrar com Google pelo Firebase: carrega já, para a janela do Google abrir logo no toque #}
+  <meta name="ej-firebase" content='{{ firebase_cfg()|tojson }}'>
+  <script src="{{ url_for('static', filename='js/firebase-google.js') }}" defer></script>
+  {% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% if ui_theme != 'claro' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dark.css') }}">{% endif %}
 </head>
-<body class="{% block body_class %}{% endblock %}{{ ' in-app' if in_app }}{{ ' is-sub' if is_subpage() }}"{% if js_i18n %} data-i18n="{{ js_i18n }}"{% endif %}{% if current_user %} data-me{% endif %}>
+<body class="{% block body_class %}{% endblock %}{{ ' in-app' if in_app }}{{ ' is-sub' if is_subpage() }}"{% if js_i18n %} data-i18n="{{ js_i18n }}"{% endif %}{% if current_user and current_user["profile_done"] %} data-me{% endif %}>
 {% set u = current_user %}
 <div id="splash" aria-hidden="true">
   <canvas class="splash-fx"></canvas>

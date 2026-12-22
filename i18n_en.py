@@ -759,6 +759,11 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "Não foi possível entrar com Google. Tenta de novo.": "Couldn't sign in with Google. Please try again.",
+    "O navegador bloqueou a janela do Google. Permite janelas para este site e tenta de novo.": "Your browser blocked the Google window. Allow pop-ups for this site and try again.",
+    "Sem ligação à Internet. Tenta de novo.": "No internet connection. Please try again.",
+    "Este endereço ainda não está autorizado no Firebase.": "This address isn't authorised in Firebase yet.",
+    "A entrada com Google ainda não está ligada no Firebase.": "Google sign-in isn't enabled in Firebase yet.",
     "Vídeo": "Video", "Foto": "Photo", ", escolhida": ", selected", ", por escolher": ", not selected", "1 escolhida": "1 selected",
     "escolhidas": "selected", "Já escolheste o máximo de ": "You've already selected the maximum of ", ". Tira uma para pôr esta.": ". Remove one to add this one.",
     "Podes publicar até ": "You can post up to ", " fotos e 2 vídeos. Toca nas fotos para escolher quais vão.": " photos and 2 videos. Tap the photos to choose which ones go.",

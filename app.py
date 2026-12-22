@@ -416,7 +416,12 @@ def register_template_helpers(app):
     def is_subpage():
         return request.endpoint in MENU_PAGES
 
-    app.jinja_env.globals.update(linked_accounts=linked_accounts, social_ready=social_ready, is_subpage=is_subpage)
+    def firebase_cfg():
+        from routes.oauth import firebase_config
+        return firebase_config()
+
+    app.jinja_env.globals.update(linked_accounts=linked_accounts, social_ready=social_ready, is_subpage=is_subpage,
+                                 firebase_cfg=firebase_cfg)
 
 
 def initials(name):

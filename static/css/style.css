@@ -4731,3 +4731,15 @@ html.splash-on .auth-shell.lgx .auth-sheet { animation-delay: 3.1s; }
   .lgx-in::after, .lgx-in label { transition: none; }
 }
 .auth-sheet .lgx-in input[aria-invalid="true"], .auth-sheet .lgx-in input[aria-invalid="true"]:focus { background-color: transparent !important; border: 0; box-shadow: none !important; }
+
+/* ===================================================== v68 conta nova com Google/Apple: quem és + a área */
+.rso-id { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; padding: 10px 12px; border: 1.5px solid #ece3e9; border-radius: 16px; background: #fff; }
+.rso-av { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 800; font-size: .9rem; }
+.rso-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.rso-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: .95rem; }
+.rso-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .8rem; }
+.rso-via { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; background: #f6f1f4; color: #5e5262; font-size: .74rem; font-weight: 700; }
+.reg-social-one .reg-top { justify-content: flex-start; gap: 10px; }
+.lgx-social a.is-busy, .login-social a.is-busy, .reg-social a.is-busy { opacity: .6; pointer-events: none; }
+.lgx-social a.is-busy svg { animation: fbPulse 1s ease-in-out infinite alternate; }
+@keyframes fbPulse { to { opacity: .35; } }

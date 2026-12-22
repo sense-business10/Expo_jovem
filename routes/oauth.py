@@ -9,6 +9,7 @@ Como funciona:
    nome e o email já preenchidos, sem palavra-passe nem código de confirmação.
 """
 import json
+import re
 import secrets
 import time
 import urllib.parse
@@ -50,6 +51,41 @@ class OAuthError(Exception):
     pass
 
 
+FIREBASE_JWKS = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+
+
+def firebase_config():
+    """A «firebaseConfig» para o navegador, ou None se o Firebase não estiver configurado."""
+    cfg = current_app.config
+    if not (cfg.get("FIREBASE_API_KEY") and cfg.get("FIREBASE_AUTH_DOMAIN") and cfg.get("FIREBASE_PROJECT_ID")):
+        return None
+    out = {"apiKey": cfg["FIREBASE_API_KEY"], "authDomain": cfg["FIREBASE_AUTH_DOMAIN"], "projectId": cfg["FIREBASE_PROJECT_ID"]}
+    if cfg.get("FIREBASE_APP_ID"):
+        out["appId"] = cfg["FIREBASE_APP_ID"]
+    return out
+
+
+def verify_firebase_token(token):
+    """Valida o ID token do Firebase: assinatura (chaves públicas da Google), projeto, emissor, validade e Google."""
+    import jwt
+    pid = current_app.config["FIREBASE_PROJECT_ID"]
+    try:
+        client = _jwk_clients.get("firebase")
+        if client is None:
+            client = _jwk_clients["firebase"] = jwt.PyJWKClient(FIREBASE_JWKS, cache_keys=True)
+        key = client.get_signing_key_from_jwt(token).key
+        claims = jwt.decode(token, key, algorithms=["RS256"], audience=pid, issuer=f"https://securetoken.google.com/{pid}",
+                            options={"require": ["exp", "iat", "sub", "iss", "aud"]}, leeway=60)
+    except Exception as exc:
+        current_app.logger.error("Firebase: ID token inválido: %s", exc)
+        raise OAuthError("firebase")
+    if not claims.get("sub") or (claims.get("firebase") or {}).get("sign_in_provider") != "google.com":
+        raise OAuthError("firebase-provider")
+    if time.time() - float(claims.get("auth_time", 0)) > 600:  # a entrada tem de ser de agora
+        raise OAuthError("firebase-old")
+    return claims
+
+
 def provider_ready(name):
     try:
         import jwt  # noqa: F401  (PyJWT[crypto]: valida os tokens do Google/Apple)
@@ -57,7 +93,7 @@ def provider_ready(name):
         return False
     cfg = current_app.config
     if name == "google":
-        return bool(cfg.get("GOOGLE_CLIENT_ID") and cfg.get("GOOGLE_CLIENT_SECRET"))
+        return bool((cfg.get("GOOGLE_CLIENT_ID") and cfg.get("GOOGLE_CLIENT_SECRET")) or firebase_config())
     if name == "apple":
         return bool(cfg.get("APPLE_CLIENT_ID") and cfg.get("APPLE_TEAM_ID") and cfg.get("APPLE_KEY_ID")
                     and _apple_key())
@@ -145,6 +181,10 @@ def verify_id_token(name, token, nonce):
     return claims
 
 
+# navegadores dentro de outras apps, que o Google recusa («disallowed_useragent»)
+EMBEDDED_UA = re.compile(r"FBAN|FBAV|FB_IAB|Instagram|BytedanceWebview|musical_ly|TikTok|Line/|Snapchat|; wv\)", re.I)
+
+
 @bp.route("/entrar/<provider>")
 def start(provider):
     if provider not in PROVIDERS:
@@ -152,6 +192,13 @@ def start(provider):
     label = PROVIDERS[provider]["label"]
     if not provider_ready(provider):
         return _fail(f"A entrada com {label} ainda não está disponível. Entra com o teu email e palavra-passe.")
+    if provider == "google" and not (current_app.config.get("GOOGLE_CLIENT_ID") and current_app.config.get("GOOGLE_CLIENT_SECRET")):
+        # Só Firebase: o botão entra por JavaScript; sem JavaScript, explica
+        return _fail("Para entrares com Google, atualiza a página e toca outra vez no botão Google.")
+    if provider == "google" and EMBEDDED_UA.search(request.headers.get("User-Agent", "")):
+        # O Google não deixa entrar dentro do navegador do Instagram, Facebook, TikTok…
+        return _fail("Para entrares com Google, abre a Expo Jovem no Chrome ou no Safari: toca nos três pontos (⋯) "
+                     "e escolhe «Abrir no navegador».")
     state, nonce = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
     params = {"client_id": _client_id(provider), "redirect_uri": _redirect_uri(provider), "response_type": "code",
               "scope": PROVIDERS[provider]["scope"], "state": state, "nonce": nonce}
@@ -165,6 +212,32 @@ def start(provider):
     resp.set_cookie(COOKIE, _serializer().dumps({"p": provider, "s": state, "n": nonce}), max_age=MAX_AGE,
                     path="/entrar", httponly=True, secure=bool(secure), samesite="None" if secure else "Lax")
     return resp
+
+
+@bp.route("/entrar/google/firebase", methods=["POST"])
+def firebase_login():
+    """O navegador entrou com Google no Firebase e envia o ID token; aqui confirma-se e entra-se na Expo Jovem."""
+    from flask import jsonify
+    from security import verify_csrf
+    verify_csrf()
+    if not firebase_config():
+        return jsonify(error="A entrada com Google ainda não está disponível."), 404
+    try:
+        claims = verify_firebase_token(str(request.form.get("token", ""))[:4096])
+    except OAuthError:
+        return jsonify(error="Não foi possível entrar com Google. Tenta de novo ou usa o teu email."), 400
+    email = (claims.get("email") or "").strip().lower()
+    if not email or claims.get("email_verified") not in (True, "true"):
+        return jsonify(error="A tua conta Google não tem um email confirmado. Entra com o teu email e palavra-passe."), 400
+    # o mesmo identificador da conta Google que a entrada direta com Google usa: as duas formas dão na mesma conta
+    gid = ((claims.get("firebase") or {}).get("identities") or {}).get("google.com") or []
+    subject = str(gid[0]) if gid else "fb:" + str(claims["sub"])
+    resp = _finish("google", subject, email, (claims.get("name") or "").strip()[:120])
+    if isinstance(resp, str):  # conta à espera de aprovação: a página de aviso abre-se no início de sessão
+        field_errors_later({"_form": "A tua conta ainda está à espera de aprovação. Vais receber um aviso por email."})
+        return jsonify(go=url_for("auth.login"))
+    go = resp.headers.get("Location") if resp.status_code in (301, 302, 303) else url_for("auth.login")
+    return jsonify(go=go)
 
 
 @bp.route("/entrar/<provider>/retorno", methods=["GET", "POST"])

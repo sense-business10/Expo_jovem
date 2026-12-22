@@ -540,6 +540,39 @@
     requestAnimationFrame(function () { t.classList.add("in"); });
     setTimeout(function () { t.classList.remove("in"); setTimeout(function () { t.remove(); }, 300); }, link ? 4000 : 2200);
   };
+  // Entrar com Google pelo Firebase (como no Império Muambumba e na Townly): abre a janela do Google com as contas
+  // do aparelho; depois o servidor confirma o token e entra na Expo Jovem.
+  var fbMeta = document.querySelector('meta[name="ej-firebase"]');
+  if (fbMeta) {
+    var fbCfg = null; try { fbCfg = JSON.parse(fbMeta.getAttribute("content")); } catch (e) {}
+    var fbBusy = false;
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[data-social][href*="/entrar/google"]');
+      if (!a || !fbCfg || !window.EJ_firebase) return;
+      e.preventDefault();
+      if (fbBusy) return;
+      fbBusy = true; a.classList.add("is-busy"); a.setAttribute("aria-busy", "true");
+      var done = function () { fbBusy = false; a.classList.remove("is-busy"); a.removeAttribute("aria-busy"); };
+      window.EJ_firebase.google(fbCfg).then(function (token) {
+        var fd = new FormData(); fd.append("csrf_token", csrfValue()); fd.append("token", token);
+        return fetch("/entrar/google/firebase", { method: "POST", body: fd, credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (d) {
+            if (d && d.go) { location.href = d.go; return; }
+            done(); toast((d && d.error) || T("Não foi possível entrar com Google. Tenta de novo."), true);
+          });
+      }).catch(function (err) {
+        done();
+        var code = (err && err.code) || "";
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return;
+        if (code === "auth/popup-blocked") { toast(T("O navegador bloqueou a janela do Google. Permite janelas para este site e tenta de novo."), true); return; }
+        if (code === "auth/network-request-failed") { toast(T("Sem ligação à Internet. Tenta de novo."), true); return; }
+        if (code === "auth/unauthorized-domain") { toast(T("Este endereço ainda não está autorizado no Firebase."), true); return; }
+        if (code === "auth/operation-not-allowed") { toast(T("A entrada com Google ainda não está ligada no Firebase."), true); return; }
+        toast(T("Não foi possível entrar com Google. Tenta de novo."), true);
+      });
+    });
+  }
   document.querySelectorAll("form[data-autosave]").forEach(function (form) {
     form.addEventListener("change", function () {
       fetch(form.action, { method: "POST", body: new FormData(form), credentials: "same-origin", redirect: "follow" })

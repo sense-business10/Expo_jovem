@@ -80,6 +80,13 @@ class Config:
     MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
     MAIL_FROM = os.getenv("MAIL_FROM", "")
     # Entrar com Google / Apple (vazio = botão mostra que ainda não está ativo)
+    # Entrar com Google pelo Firebase Authentication (como no Império Muambumba e na Townly).
+    # Estes valores são a «firebaseConfig» da app Web no Firebase: são públicos (vão para o navegador), não são segredos.
+    # O projeto Firebase da Expo Jovem já vem aqui; no Railway basta pôr FIREBASE_API_KEY.
+    FIREBASE_API_KEY = os.getenv("FIREBASE_API_KEY", "")
+    FIREBASE_AUTH_DOMAIN = os.getenv("FIREBASE_AUTH_DOMAIN", "expo-jovem.firebaseapp.com")
+    FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "expo-jovem")
+    FIREBASE_APP_ID = os.getenv("FIREBASE_APP_ID", "1:663018518065:web:a9b382c15099aa05258710")
     GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
     GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
     APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID", "")      # o "Services ID", ex.: ao.expojovem.web

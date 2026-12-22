@@ -2,6 +2,7 @@
 
 Cada função indica a regra do guia que cumpre (S1–S11, R2.x, R3.x).
 """
+import re
 import hmac
 import secrets
 from functools import wraps
@@ -355,9 +356,16 @@ def security_headers(response):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
+    script, connect, frames = "'self'", "'self'", "https://www.youtube-nocookie.com"
+    fb_domain = re.sub(r"[^a-z0-9.-]", "", (current_app.config.get("FIREBASE_AUTH_DOMAIN") or "").lower())
+    if fb_domain and current_app.config.get("FIREBASE_API_KEY"):
+        # Entrar com Google pelo Firebase: o script do Google, as chamadas ao Firebase e a moldura de autenticação
+        script += " https://apis.google.com"
+        connect += " https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com"
+        frames += f" https://{fb_domain} https://apis.google.com https://accounts.google.com"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; "
-        "font-src 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com; "
+        f"default-src 'self'; style-src 'self'; script-src {script}; img-src 'self' data: blob:; media-src 'self' blob:; "
+        f"connect-src {connect}; font-src 'self'; object-src 'none'; frame-src {frames}; "
         "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     )
     return response
