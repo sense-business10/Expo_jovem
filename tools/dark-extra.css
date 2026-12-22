@@ -221,3 +221,4 @@ html[data-theme="escuro"] .lgx-brand, html[data-theme="escuro"] .lgx-brand:hover
 html[data-theme="escuro"] .auth-sheet .lgx-in input[aria-invalid="true"] { background-color: transparent !important; border: 0; box-shadow: none !important; }
 html[data-theme="escuro"] .rso-id { background: #241a26; border-color: #3a2d3b; }
 html[data-theme="escuro"] .rso-via { background: #33202c; color: #e7cfe0; }
+html[data-theme="escuro"] .org-badge { background: #33202c; color: #e7a6c8; }

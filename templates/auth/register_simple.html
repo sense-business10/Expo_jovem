@@ -1,6 +1,5 @@
 {% extends "auth/_layout.html" %}
 {% from "partials/macros.html" import csrf, social_logo with context %}
-{% from "auth/_area_pick.html" import area_pick with context %}
 {% block title %}Criar conta — Expo Jovem{% endblock %}
 {% block shell_class %}reg{% endblock %}
 {% block body_class %}auth-page reg-page{% endblock %}
@@ -14,14 +13,14 @@
     <button type="button" class="reg-icon-btn" id="reg-back" aria-label="Passo anterior" hidden>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Jovem" width="30" height="30">
-    <div class="reg-bar" aria-hidden="true"><span></span><span></span><span></span></div>
-    <span class="reg-count" id="reg-count" aria-live="polite">1 de 3</span>
+    <div class="reg-bar" aria-hidden="true"><span></span><span></span></div>
+    <span class="reg-count" id="reg-count" aria-live="polite">1 de 2</span>
   </div>
 
   <!-- 1 · Email -->
   <section class="reg-step" data-step="1">
     <h1>Cria a tua conta</h1>
-    <p class="reg-lead">São só 3 passos. Começa pelo teu email.</p>
+    <p class="reg-lead">São só 2 passos: o teu email e uma palavra-passe.</p>
     <div class="reg-fields">
       <div class="fx">
         <label for="email">Email</label>
@@ -63,15 +62,6 @@
           <li data-rule="mix">Letras e números</li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- 3 · Área -->
-  <section class="reg-step" data-step="3">
-    <h1>Qual é a tua área?</h1>
-    <p class="reg-lead">O teu curso ou profissão. É assim que empresas e pessoas te encontram.</p>
-    <div class="reg-fields">
-      {{ area_pick(form.area, errors, area_groups, popular_areas) }}
       <p class="reg-legal">Ao criar conta, aceitas os <a href="{{ url_for('main.terms') }}" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="{{ url_for('main.privacy') }}" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
     </div>
   </section>

@@ -297,11 +297,10 @@ def _finish(provider, subject, email, name):
             log_action(user["id"], "OAUTH_LINK", label)
 
     if not user or user["status"] == "eliminada":
-        # Conta nova: segue para o registo com o nome e o email já preenchidos
+        # Conta nova: criada já, com o nome e o email confirmados; segue para «completar perfil»
+        from routes.auth import create_social_account
         session.pop("field_errors", None)
-        session["oauth_signup"] = {"p": provider, "sub": subject, "email": email, "name": name,
-                                   "exp": int(time.time()) + 1800}
-        return redirect(url_for("auth.register", via=provider))
+        return create_social_account({"p": provider, "sub": subject, "email": email, "name": name, "label": label})
 
     if user["status"] == "suspensa":
         field_errors_later({"_form": "Esta conta está suspensa. Contacta a equipa Expo Jovem."})

@@ -4743,3 +4743,22 @@ html.splash-on .auth-shell.lgx .auth-sheet { animation-delay: 3.1s; }
 .lgx-social a.is-busy, .login-social a.is-busy, .reg-social a.is-busy { opacity: .6; pointer-events: none; }
 .lgx-social a.is-busy svg { animation: fbPulse 1s ease-in-out infinite alternate; }
 @keyframes fbPulse { to { opacity: .35; } }
+
+/* ===================================================== v69 conta de organização (nome, email, telefone do responsável, palavra-passe) */
+.org-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 99px;
+  background: #f6eef3; color: var(--brand); font-size: .76rem; font-weight: 800; letter-spacing: .01em; }
+.reg-org-form .reg-fields { gap: 14px; }
+@media (max-width: 560px) {
+  /* 4 campos: a área dos campos desliza se o ecrã for curto; o botão fica sempre à vista */
+  body.reg-page .reg-org-form .reg-step:not([hidden]) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: 0 -6px; padding: 0 6px 6px; }
+  body.reg-page .reg-org-form .reg-step::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 560px) and (max-height: 760px) {
+  body.reg-page .reg-org-form .reg-lead { font-size: .86rem; margin-bottom: 12px; }
+  body.reg-page .reg-org-form .fx-help { display: none; }
+  body.reg-page .reg-org-form .reg-fields { gap: 10px; }
+  body.reg-page .reg-org-form .fx > label { margin-bottom: 5px; }
+}
+@media (max-width: 560px) and (max-height: 560px) {
+  body.reg-page .reg-org-form .reg-step .fx > label { display: block; }
+}

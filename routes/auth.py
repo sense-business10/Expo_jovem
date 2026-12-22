@@ -32,19 +32,19 @@ def register():
         return redirect(url_for("dashboard.index"))
     tipo = request.values.get("tipo", "")
     social = pending_signup()
-    # Registo simples (email → palavra-passe → área). Investidores, organizações e entradas com Google/Apple
-    # continuam no formulário completo.
+    # Contas normais: email + palavra-passe (o resto pede-se no «completar perfil»).
+    # Organizações e empresas: nome, email, telefone do responsável e palavra-passe.
     legacy_youth = request.method == "POST" and tipo == "jovem" and request.form.get("full_name")  # página antiga aberta
-    if (not social and not legacy_youth and tipo not in ("investidor", "instituicao")
-            and request.values.get("conta") != "organizacao"):
+    if request.values.get("conta") == "organizacao" and tipo not in ("investidor", "instituicao"):
+        return _register_org()
+    if (not social and not legacy_youth and tipo not in ("investidor", "instituicao")):
         return _register_simple()
     if social and request.method == "GET" and request.args.get("via") is None:
         social = None  # abriu o registo normal: esquece a entrada com Google/Apple que ficou a meio
         session.pop("oauth_signup", None)
-    if social and tipo not in ("investidor", "instituicao") and request.values.get("conta") != "organizacao" \
-            and not legacy_youth:
-        # Conta nova com Google/Apple: o nome e o email já vêm confirmados; só falta a área
-        return _register_social(dict(social, label=PROVIDERS[social["p"]]["label"]))
+    if social and tipo not in ("investidor", "instituicao") and not legacy_youth:
+        # Conta nova com Google/Apple que ficou a meio: cria-se já (o nome e o email vêm confirmados)
+        return create_social_account(dict(social, label=PROVIDERS[social["p"]]["label"]))
     if social:
         social = dict(social, label=PROVIDERS[social["p"]]["label"])
     form = request.form
@@ -105,7 +105,7 @@ def _area_ctx():
 
 
 def _register_simple():
-    """Criar conta em 3 passos: 1) email, 2) palavra-passe, 3) curso ou profissão. O resto pede-se depois."""
+    """Criar conta em 2 passos: 1) email, 2) palavra-passe. O nome, a idade e a área pedem-se a seguir."""
     form = request.form
     if request.method == "POST":
         verify_csrf()
@@ -115,12 +115,10 @@ def _register_simple():
             errors["email"] = "Escreve um email válido, por exemplo nome@exemplo.ao."
         for prob in password_problems(form.get("password", ""), None):
             errors.setdefault("password", prob)
-        area = match_area(form.get("area"))
-        if len(area) < 2:
-            errors["area"] = "Escolhe o teu curso ou profissão (ou escreve-o)."
+        area = match_area(form.get("area")) if form.get("area") else ""  # páginas antigas ainda podem enviar a área
         if errors:
-            start = 1 if "email" in errors else (2 if "password" in errors else 3)
-            return render_template("auth/register_simple.html", form=form, errors=errors, start=start, **_area_ctx()), 400
+            start = 1 if "email" in errors else 2
+            return render_template("auth/register_simple.html", form=form, errors=errors, start=start), 400
         db = get_db()
         if db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
             # Não revelar que o email já tem conta (enumeração — 2.7)
@@ -134,47 +132,85 @@ def _register_simple():
                 """INSERT INTO users (full_name, email, password_hash, role, status, area, interest_area, profile_done,
                                       email_token)
                    VALUES (?, ?, ?, 'jovem', 'pendente_email', ?, ?, 0, ?)""",
-                (name_from_email(email), email, generate_password_hash(form["password"]), area, area,
+                (name_from_email(email), email, generate_password_hash(form["password"]), area or None, area or None,
                  secrets.token_urlsafe(32))).lastrowid
             db.commit()
-            log_action(uid, "REGISTER", f"Nova conta (registo simples) · {area}")
+            log_action(uid, "REGISTER", "Nova conta (email e palavra-passe)")
             _send_code(uid)
             session["verify_uid"] = uid
         session["reg_email"] = email
         return redirect(url_for("auth.verify_email"))
-    return render_template("auth/register_simple.html", form=form, errors={}, start=1, **_area_ctx())
+    return render_template("auth/register_simple.html", form=form, errors={}, start=1)
 
 
-def _register_social(social):
-    """Conta nova com Google/Apple, como nas outras apps: escolhe-se a conta, depois só a área, e já se entra."""
-    from routes.oauth import link_after_signup
+def _register_org():
+    """Conta de organização ou empresa: nome, email, telefone do responsável e palavra-passe.
+    Depois de confirmar o email, a equipa Expo Jovem aprova a conta."""
     form = request.form
     if request.method == "POST":
         verify_csrf()
-        area = match_area(form.get("area"))
-        if len(area) < 2:
-            return render_template("auth/register_social.html", social=social, form=form,
-                                   errors={"area": "Escolhe o teu curso ou profissão (ou escreve-o)."}, **_area_ctx()), 400
+        errors = {}
+        org = clean(form.get("org_name"), 160)
+        if len(org) < 2:
+            errors["org_name"] = "Escreve o nome da empresa ou instituição."
+        email = clean(form.get("email"), 190).lower()
+        if not valid_email(email):
+            errors["email"] = "Escreve um email válido, por exemplo geral@empresa.ao."
+        phone = clean(form.get("phone"), 20)
+        if not phone:
+            errors["phone"] = "Indica o número de telefone do responsável."
+        elif not valid_phone(phone):
+            errors["phone"] = "O número deve ter entre 9 e 16 dígitos (ex.: +244 923 000 000)."
+        for prob in password_problems(form.get("password", ""), None):
+            errors.setdefault("password", prob)
+        if errors:
+            return render_template("auth/register_org.html", form=form, errors=errors), 400
         db = get_db()
-        email = social["email"]
-        if db.execute("SELECT id FROM users WHERE email = ? AND status != 'eliminada'", (email,)).fetchone():
-            session.pop("oauth_signup", None)
-            field_errors_later({"_form": f"Este email já tem conta. Entra com o botão {social['label']} outra vez."})
-            return redirect(url_for("auth.login"))
-        name = clean(social.get("name"), 120) or name_from_email(email)
-        # Sem palavra-passe própria: entra sempre com o Google/Apple (pode criar uma em «Esqueceste a palavra-passe?»)
-        uid = db.execute(
-            """INSERT INTO users (full_name, email, password_hash, role, status, area, interest_area, profile_done, email_token)
-               VALUES (?, ?, ?, 'jovem', 'pendente_email', ?, ?, 0, NULL)""",
-            (name, email, generate_password_hash(secrets.token_urlsafe(32)), area, area)).lastrowid
-        link_after_signup(uid, social)
-        db.commit()
-        log_action(uid, "REGISTER", f"Nova conta com {social['label']} · {area}")
-        log_action(uid, "OAUTH_LINK", social["label"])
+        if db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
+            # Não revelar que o email já tem conta (enumeração — 2.7)
+            send_email(email, "Já tens conta na Expo Jovem", _link("auth.forgot_password"),
+                       intro="Alguém tentou criar uma conta de organização com este email, mas ele já está registado. "
+                             "Se foste tu e não te lembras da palavra-passe, cria uma nova aqui.",
+                       button="Recuperar palavra-passe")
+            session["verify_uid"] = None
+        else:
+            uid = db.execute(
+                """INSERT INTO users (full_name, email, phone, password_hash, role, status, profile_done, email_token)
+                   VALUES (?, ?, ?, ?, 'investidor', 'pendente_email', 1, ?)""",
+                (org, email, phone, generate_password_hash(form["password"]), secrets.token_urlsafe(32))).lastrowid
+            db.execute("INSERT INTO investor_profiles (user_id, company) VALUES (?, ?)", (uid, org))
+            db.commit()
+            log_action(uid, "REGISTER", f"Nova conta de organização · {org}")
+            _send_code(uid)
+            session["verify_uid"] = uid
+        session["reg_email"] = email
+        return redirect(url_for("auth.verify_email"))
+    return render_template("auth/register_org.html", form=form, errors={})
+
+
+def create_social_account(social):
+    """Conta nova com Google/Apple, como nas outras apps: escolhe-se a conta e já se entra.
+    O nome e o email vêm confirmados; a idade e a área pedem-se no «completar perfil»."""
+    from routes.oauth import link_after_signup
+    db = get_db()
+    email = social["email"]
+    if db.execute("SELECT id FROM users WHERE email = ? AND status != 'eliminada'", (email,)).fetchone():
         session.pop("oauth_signup", None)
-        user = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
-        return _after_activation(user, _activate(user))
-    return render_template("auth/register_social.html", social=social, form=form, errors={}, **_area_ctx())
+        field_errors_later({"_form": f"Este email já tem conta. Entra com o botão {social['label']} outra vez."})
+        return redirect(url_for("auth.login"))
+    name = clean(social.get("name"), 120) or name_from_email(email)
+    # Sem palavra-passe própria: entra sempre com o Google/Apple (pode criar uma em «Esqueceste a palavra-passe?»)
+    uid = db.execute(
+        """INSERT INTO users (full_name, email, password_hash, role, status, profile_done, email_token)
+           VALUES (?, ?, ?, 'jovem', 'pendente_email', 0, NULL)""",
+        (name, email, generate_password_hash(secrets.token_urlsafe(32)))).lastrowid
+    link_after_signup(uid, social)
+    db.commit()
+    log_action(uid, "REGISTER", f"Nova conta com {social['label']}")
+    log_action(uid, "OAUTH_LINK", social["label"])
+    session.pop("oauth_signup", None)
+    user = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+    return _after_activation(user, _activate(user))
 
 
 def _ask_guardian(user):

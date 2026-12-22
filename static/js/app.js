@@ -397,12 +397,13 @@
     var show = function (n, focus) {
       current = n;
       steps.forEach(function (s) { s.hidden = parseInt(s.getAttribute("data-step"), 10) !== n; });
+      var total = steps.length;
       bars.forEach(function (b, i) { b.classList.toggle("on", i < n); });
-      count.textContent = n + " de 3";
-      btnBack.hidden = n === 1;
-      btnExit.hidden = n !== 1;
-      btnNext.hidden = n === 3;
-      btnSubmit.hidden = n !== 3;
+      if (count) count.textContent = n + " " + T("de") + " " + total;
+      if (btnBack) btnBack.hidden = n === 1;
+      if (btnExit) btnExit.hidden = n !== 1;
+      btnNext.hidden = n === total;
+      btnSubmit.hidden = n !== total;
       reg.setAttribute("data-current", String(n));
       window.scrollTo(0, 0);
       if (focus && n > 1) {
@@ -423,7 +424,7 @@
       });
     });
     btnNext.addEventListener("click", function () { if (valid(steps[current - 1])) show(current + 1, true); });
-    btnBack.addEventListener("click", function () { show(current - 1); });
+    if (btnBack) btnBack.addEventListener("click", function () { show(current - 1); });
     reg.addEventListener("submit", function (e) {
       for (var j = 0; j < steps.length; j++) {
         steps[j].hidden = false;
