@@ -2,9 +2,10 @@
 import threading
 import time
 
-from flask import Blueprint, current_app, jsonify, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, jsonify, render_template, request, send_file, session, url_for
 
 import assistant as engine
+import tts
 from security import current_user, verify_csrf
 from utils import clean
 
@@ -92,4 +93,21 @@ def ask():
         history = []
     voice = request.form.get("voice") == "1"
     res = engine.answer(question, history, url_for, current_app.config, _ctx(), voice=voice)
+    token = tts.prepare(res.get("speech"))
+    if token:
+        res["audio"] = url_for("assistant.voice", token=token)
+        tts.warm(token, current_app.logger)
     return jsonify(res)
+
+
+@bp.route("/voz/<token>.mp3")
+def voice(token):
+    """A resposta do assistente lida em voz alta (só para textos que o próprio assistente escreveu)."""
+    if not tts.TOKEN.match(token):
+        abort(404)
+    path = tts.synth(token, current_app.logger)
+    if not path:
+        abort(404)
+    resp = send_file(path, mimetype="audio/mpeg", conditional=True, max_age=86400)
+    resp.headers["Cache-Control"] = "private, max-age=86400"
+    return resp

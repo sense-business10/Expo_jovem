@@ -26,6 +26,12 @@ CATALOG = {
     'Tira dúvidas com o assistente, consulta as perguntas frequentes e as regras.': 'Ask the assistant, read the FAQ and the rules.',
     'Assistente Empodera+': 'Empodera+ Assistant',
     'Online · responde por texto e voz': 'Online · replies by text and voice',
+    'Conta oficial da Expo Empodera+': 'Official Expo Empodera+ account',
+    'Conta verificada': 'Verified account',
+    'Conta verificada da Expo Empodera+': 'Verified Expo Empodera+ account',
+    'Assistente oficial da Expo Empodera+': 'Official Expo Empodera+ assistant',
+    ', com IA': ', with AI',
+    'As respostas são lidas em voz alta.': 'Replies are read aloud.',
     'Ler as respostas em voz alta': 'Read replies aloud',
     'Respostas em voz': 'Spoken replies',
     'Fechar o assistente': 'Close the assistant',
@@ -873,6 +879,12 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    'Assistente virtual': 'Virtual assistant',
+    'A falar…': 'Speaking…',
+    'Online · responde por texto e voz': 'Online · replies by text and voice',
+    'Parar a leitura': 'Stop reading',
+    'Ouvir esta resposta': 'Listen to this reply',
+    'Toca no altifalante da mensagem para ouvir a resposta.': 'Tap the speaker on the message to hear the reply.',
     "Escolhe a que se aplica": "Pick the one that applies",
     'Ouvir': 'Listen',
     'Parar': 'Stop',

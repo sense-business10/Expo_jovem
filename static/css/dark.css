@@ -1611,6 +1611,7 @@ html[data-theme="escuro"] .feed-notice.is-soft:hover { border-color: var(--brand
 html[data-theme="escuro"] .as-title { color: var(--ink); }
 html[data-theme="escuro"] .as-wave i { background: var(--brand); }
 html[data-theme="escuro"] .as-widget .as-bar { background: var(--surface, #1f1f1f); border-top: 1px solid var(--line); }
+html[data-theme="escuro"] .is-bot .as-bub { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.088); }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }
@@ -1885,4 +1886,9 @@ html[data-theme="escuro"] .tt-group + .tt-sec, html[data-theme="escuro"] .tt-sep
 html[data-theme="escuro"] .tt-chev { border-color: #7d707b; }
 html[data-theme="escuro"] .tt-row:active { background: #241b26; }
 html[data-theme="escuro"] .mn-tt .mn-list { background: #1d151f; }
+html[data-theme="escuro"] .as-who b, html[data-theme="escuro"] .as-name-v { color: #f3ecf1; }
+html[data-theme="escuro"] .as-say { color: #b9a9b4; }
+html[data-theme="escuro"] .as-say:hover { background: rgba(255,255,255,.08); color: #fff; }
+html[data-theme="escuro"] .as-msg.is-speaking .as-av { box-shadow: 0 0 0 2px #161116, 0 0 0 4px #e06bb4; }
+html[data-theme="escuro"] .as-voice-btn.is-on { color: #f0a6d3; border-color: #f0a6d3; }
 

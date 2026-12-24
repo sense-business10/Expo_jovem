@@ -437,6 +437,8 @@ def speech_text(paras):
     for p in paras or []:
         t = p[2:] if p.startswith("• ") else p
         t = re.sub(r"[→←«»“”\"*#]", "", t).replace("…", ".").replace(" · ", ", ")
+        t = re.sub(r"Expo Empodera\s*\+", "Expo Empodera Mais", t)
+        t = re.sub(r"(\d)\s?Kz\b", r"\1 kwanzas", t)
         t = re.sub(r"\s+", " ", t).strip()
         if t and t[-1] not in ".!?:":
             t += "."

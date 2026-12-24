@@ -2063,12 +2063,15 @@
       get: function () { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]") || []; } catch (e) { return []; } },
       set: function (h) { try { sessionStorage.setItem(KEY, JSON.stringify(h.slice(-30))); } catch (e) { /* ok */ } }
     };
-    var voicePref = function () { try { return localStorage.getItem(VKEY) === "1"; } catch (e) { return false; } };
+    // voz ligada por defeito: só fica desligada se a pessoa a desligar
+    var voicePref = function () { try { return localStorage.getItem(VKEY) !== "0"; } catch (e) { return true; } };
     var setVoicePref = function (on) { try { localStorage.setItem(VKEY, on ? "1" : "0"); } catch (e) { /* ok */ } };
     var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
-    // ---------- voz que fala (síntese) ----------
-    var synth = window.speechSynthesis || null, voice = null, speakingBtn = null;
+    // ---------- voz que fala ----------
+    // 1) áudio feito no servidor (voz neural, igual em todos os telemóveis);
+    // 2) se falhar, a voz do próprio aparelho.
+    var synth = window.speechSynthesis || null, voice = null, speakingMsg = null, player = null, unlocked = false;
     var pickVoice = function () {
       if (!synth) return null;
       var vs = synth.getVoices() || [], best = null, bestScore = -1;
@@ -2078,38 +2081,74 @@
         if (l === "pt-pt" || l === "pt-ao") sc += 30; else if (l === "pt-br") sc += 18; else sc += 10;
         if (/natural|neural|premium|enhanced|melhorad|online/.test(n)) sc += 25;
         if (/google/.test(n)) sc += 15;
-        if (/joana|catarina|duarte|raquel|francisca|antonio|ant[oó]nio|luciana|thiago|helena/.test(n)) sc += 6;
+        if (/duarte|joana|catarina|raquel|francisca|antonio|ant[oó]nio|luciana|thiago|helena/.test(n)) sc += 6;
         if (v.localService === false) sc += 3;
         if (sc > bestScore) { bestScore = sc; best = v; }
       });
       return best;
     };
     if (synth) { voice = pickVoice(); if (synth.addEventListener) synth.addEventListener("voiceschanged", function () { voice = pickVoice(); }); }
+    // meio segundo de silêncio, para "acordar" o som do telemóvel no momento do toque
+    var silence = function () {
+      var n = 4000, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      var w = function (o, str) { for (var i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+      w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    };
+    var getPlayer = function () {
+      if (!player && window.Audio) { player = new Audio(); player.preload = "auto"; player.setAttribute("playsinline", ""); }
+      return player;
+    };
+    var setSpeaking = function (msg) {
+      if (speakingMsg && speakingMsg !== msg) speakingMsg.classList.remove("is-speaking");
+      speakingMsg = msg || null;
+      if (speakingMsg) speakingMsg.classList.add("is-speaking");
+      document.querySelectorAll("[data-as-status]").forEach(function (s) { s.textContent = msg ? T("A falar…") : T("Online · responde por texto e voz"); });
+      document.querySelectorAll(".as-say").forEach(function (b) { var on = b.closest(".as-msg") === speakingMsg; b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", on ? T("Parar a leitura") : T("Ouvir esta resposta")); });
+    };
     var stopSpeaking = function () {
       if (synth) synth.cancel();
-      if (speakingBtn) { speakingBtn.classList.remove("is-on"); speakingBtn.setAttribute("aria-pressed", "false"); speakingBtn.querySelector("span").textContent = T("Ouvir"); }
-      speakingBtn = null;
+      if (player) { player.onended = player.onerror = null; try { player.pause(); } catch (e) { /* ok */ } }
+      setSpeaking(null);
     };
-    var speak = function (text, btn) {
-      if (!synth || !text) return;
-      stopSpeaking();
+    var speakDevice = function (text, msg) {
+      if (!synth || !text) { setSpeaking(null); return; }
+      synth.cancel();
       // frases curtas: alguns telemóveis cortam textos longos a meio
       var parts = text.match(/[^.!?]+[.!?]*/g) || [text];
-      speakingBtn = btn || null;
-      if (btn) { btn.classList.add("is-on"); btn.setAttribute("aria-pressed", "true"); btn.querySelector("span").textContent = T("Parar"); }
+      setSpeaking(msg);
       parts.forEach(function (p, i) {
         var u = new SpeechSynthesisUtterance(p.trim());
         u.lang = voice ? voice.lang : "pt-PT"; if (voice) u.voice = voice;
-        u.rate = 1.02; u.pitch = 1;
-        if (i === parts.length - 1) u.onend = function () { if (speakingBtn === btn) stopSpeaking(); };
+        u.rate = 1; u.pitch = 1;
+        if (i === parts.length - 1) u.onend = function () { if (speakingMsg === msg) setSpeaking(null); };
         synth.speak(u);
       });
     };
-    var unlockSpeech = function () { // iPhone: a primeira fala tem de nascer de um toque
-      if (!synth || unlockSpeech.done) return;
-      try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } catch (e) { /* ok */ }
-      unlockSpeech.done = true;
+    var speak = function (d, msg) {
+      if (!d || !d.speech) return;
+      stopSpeaking();
+      var pl = getPlayer(), fellBack = false;
+      var fallback = function () { if (fellBack) return; fellBack = true; if (pl) { pl.onended = pl.onerror = null; } speakDevice(d.speech, msg); };
+      if (pl && d.audio && /^\/[^/]/.test(d.audio)) {
+        setSpeaking(msg);
+        pl.onended = function () { if (speakingMsg === msg) setSpeaking(null); };
+        pl.onerror = fallback;
+        pl.src = d.audio;
+        var pr = pl.play();
+        if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "NotAllowedError" && !unlocked) { setSpeaking(null); toast(T("Toca no altifalante da mensagem para ouvir a resposta.")); } else fallback(); });
+      } else fallback();
     };
+    var unlockSpeech = function () { // telemóveis: o som tem de começar num toque da pessoa
+      if (unlocked) return;
+      unlocked = true;
+      var pl = getPlayer();
+      if (pl) { try { pl.src = silence(); var pr = pl.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "NotAllowedError") unlocked = false; }); } catch (e) { unlocked = false; } }
+      if (synth) { try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } catch (e) { /* ok */ } }
+    };
+    var canSpeak = !!(window.Audio || synth);
 
     // ---------- voz que ouve (ditado) ----------
     var Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -2132,9 +2171,23 @@
         });
       };
       var started = function (on) { if (hero) hero.hidden = on; if (head) head.hidden = !on; };
+      var badgeTpl = root.querySelector("template[data-as-badge]");
       var botAvatar = function () {
         var a = el("span", "as-av"); a.setAttribute("aria-hidden", "true");
         var i = el("img"); i.src = avatar; i.alt = ""; i.width = 30; i.height = 30; a.appendChild(i); return a;
+      };
+      var botName = function (d, li) {
+        var h = el("p", "as-who"), n = el("b", null, T("Assistente virtual"));
+        h.appendChild(n);
+        if (badgeTpl && badgeTpl.content) h.appendChild(badgeTpl.content.cloneNode(true));
+        if (d && d.speech && canSpeak) {
+          var say = el("button", "as-say"); say.type = "button"; say.setAttribute("aria-pressed", "false"); say.setAttribute("aria-label", T("Ouvir esta resposta"));
+          say.title = T("Ouvir");
+          say.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+          say.addEventListener("click", function () { unlockSpeech(); if (speakingMsg === li) stopSpeaking(); else speak(d, li); });
+          h.appendChild(say);
+        }
+        return h;
       };
       var addMe = function (text, viaVoice) {
         var li = el("li", "as-msg is-me"), b = el("div", "as-bub");
@@ -2148,6 +2201,7 @@
       var addBot = function (d, autoplay) {
         var li = el("li", "as-msg is-bot"); li.appendChild(botAvatar());
         var body = el("div", "as-body"), bub = el("div", "as-bub"), ul = null;
+        body.appendChild(botName(d, li));
         (d.text || []).forEach(function (line) {
           if (line.indexOf("• ") === 0) {
             if (!ul) { ul = el("ul"); bub.appendChild(ul); }
@@ -2155,38 +2209,15 @@
           } else { ul = null; bub.appendChild(el("p", null, line)); }
         });
         body.appendChild(bub);
-        var tools = el("div", "as-tools");
-        if (synth && d.speech) {
-          var play = el("button", "as-play"); play.type = "button"; play.setAttribute("aria-pressed", "false");
-          play.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
-          play.appendChild(el("span", null, T("Ouvir")));
-          play.addEventListener("click", function () { if (speakingBtn === play) stopSpeaking(); else speak(d.speech, play); });
-          tools.appendChild(play);
-          if (autoplay) setTimeout(function () { speak(d.speech, play); }, 60);
-        }
-        if (tools.childNodes.length) body.appendChild(tools);
-        var links = (d.links || []).filter(function (l) { return l && typeof l.href === "string" && l.href.charAt(0) === "/" && l.href.charAt(1) !== "/"; });
-        if (links.length) {
-          var lw = el("div", "as-links");
-          links.forEach(function (l) {
-            var a = el("a", "as-link", l.label); a.href = l.href;
-            var ar = el("span", "as-link-ar", "→"); ar.setAttribute("aria-hidden", "true"); a.appendChild(ar);
-            lw.appendChild(a);
-          });
-          body.appendChild(lw);
-        }
-        if ((d.related || []).length) {
-          var rw = el("div", "as-rel"); rw.appendChild(el("p", "as-rel-h", d.related_h ? T(d.related_h) : T("Também te pode interessar")));
-          d.related.forEach(function (r) { var b = el("button", "as-chip as-chip-sm", r.q); b.type = "button"; b.setAttribute("data-as-ask", r.q); rw.appendChild(b); });
-          body.appendChild(rw);
-        }
         li.appendChild(body); log.appendChild(li);
+        if (autoplay && d.speech) setTimeout(function () { speak(d, li); }, 40);
       };
       var typing = function () {
         var li = el("li", "as-msg is-bot is-typing"); li.appendChild(botAvatar());
+        var body = el("div", "as-body"); body.appendChild(botName(null, li));
         var b = el("div", "as-bub"); b.setAttribute("aria-label", T("O assistente está a escrever"));
         for (var i = 0; i < 3; i++) b.appendChild(el("i"));
-        li.appendChild(b); log.appendChild(li); return li;
+        body.appendChild(b); li.appendChild(body); log.appendChild(li); return li;
       };
       var sync = function () {
         var has = !!input.value.trim();
@@ -2203,7 +2234,8 @@
         q = (q || "").trim().slice(0, 500);
         if (!q || busy) return;
         busy = true; lastWasVoice = !!viaVoice; started(true);
-        unlockSpeech(); stopSpeaking();
+        if (voicePref()) unlockSpeech();
+        stopSpeaking();
         addMe(q, viaVoice); input.value = ""; sync();
         var wait = typing(); toBottom();
         var fd = new FormData(); fd.append("csrf_token", (form.querySelector("input[name=csrf_token]") || {}).value || csrfValue());
@@ -2215,7 +2247,7 @@
           .then(function (d) {
             wait.remove();
             if (d.error) d = { text: [d.error], links: [], related: [] };
-            addBot(d, lastWasVoice || voicePref()); history.push({ role: "assistant", data: d }); store.set(history);
+            addBot(d, voicePref()); history.push({ role: "assistant", data: d }); store.set(history);
           })
           .catch(function () { wait.remove(); addBot({ text: [T("Sem ligação à Internet. Tenta de novo.")], links: [], related: [] }, false); })
           .then(function () { busy = false; sync(); toBottom(); if (window.matchMedia("(pointer: fine)").matches) input.focus(); });
@@ -2228,7 +2260,8 @@
         mic.hidden = false;
         mic.addEventListener("click", function () {
           if (rec) { stopListening(); return; }
-          unlockSpeech(); stopSpeaking();
+          if (voicePref()) unlockSpeech();
+          stopSpeaking();
           heard = "";
           rec = new Rec(); rec.lang = "pt-PT"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
           rec.onresult = function (e) {
@@ -2269,7 +2302,7 @@
           toast(on ? T("Respostas em voz ligadas.") : T("Respostas em voz desligadas."));
         }
       });
-      root.querySelectorAll("[data-as-voice-toggle]").forEach(function (x) { var on = voicePref(); x.setAttribute("aria-pressed", on ? "true" : "false"); x.classList.toggle("is-on", on); if (!synth) x.hidden = true; });
+      root.querySelectorAll("[data-as-voice-toggle]").forEach(function (x) { var on = voicePref(); x.setAttribute("aria-pressed", on ? "true" : "false"); x.classList.toggle("is-on", on); if (!canSpeak) x.hidden = true; });
       form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value, false); });
       input.addEventListener("input", sync);
       input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value, false); } });

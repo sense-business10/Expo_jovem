@@ -4,8 +4,8 @@
   {% if mode == 'widget' %}
   <header class="asw-head">
     <span class="asw-av"><img src="{{ av }}" alt="" width="40" height="40"><i class="as-dot" aria-hidden="true"></i></span>
-    <span class="asw-id"><b id="asw-title">Assistente virtual</b><small>Online · texto e voz</small></span>
-    <button type="button" class="asw-btn" data-as-voice-toggle aria-pressed="false" aria-label="Ler as respostas em voz alta" title="Respostas em voz">
+    <span class="asw-id"><b id="asw-title"><span>Assistente virtual</span>{% include "partials/verified.html" %}</b><small data-as-status>Online · responde por texto e voz</small></span>
+    <button type="button" class="asw-btn" data-as-voice-toggle aria-pressed="true" aria-label="Ler as respostas em voz alta" title="Respostas em voz">
       <svg class="i-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
       <svg class="i-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
     </button>
@@ -18,7 +18,7 @@
     <div class="as-wrap">
       <section class="as-hero" data-as-hero>
         <span class="as-face" aria-hidden="true"><img src="{{ url_for('static', filename='img/assistente-512.webp') }}" alt="" width="88" height="88"></span>
-        <p class="as-kicker"><span class="as-dot" aria-hidden="true"></span>Assistente virtual · disponível 24 horas</p>
+        <p class="as-kicker"><b class="as-name-v">Assistente virtual</b>{% include "partials/verified.html" %}<span class="as-kick-sep" aria-hidden="true">·</span>Conta oficial da Expo Empodera+</p>
         <h1 class="as-title">{{ 'Olá, ' ~ as.first_name ~ '!' if as.first_name else 'Olá!' }} Em que posso ajudar?</h1>
         <p class="as-lead">Tira dúvidas sobre a plataforma ou pede ajuda para estruturar a tua ideia de negócio. Podes escrever ou falar comigo.</p>
         <div class="as-starters" role="list" aria-label="Sugestões">
@@ -28,11 +28,12 @@
       {% if mode == 'page' %}
       <div class="as-thread-head" data-as-head hidden>
         <span class="as-av"><img src="{{ av }}" alt="" width="34" height="34"></span>
-        <span><b>Assistente virtual</b><small><span class="as-dot" aria-hidden="true"></span>Online · texto e voz</small></span>
-        <button type="button" class="as-reset" data-as-voice-toggle aria-pressed="false" title="Respostas em voz">Voz</button>
+        <span><b class="as-name-v">Assistente virtual{% include "partials/verified.html" %}</b><small><span class="as-dot" aria-hidden="true"></span><span data-as-status>Online · responde por texto e voz</span></small></span>
+        <button type="button" class="as-reset as-voice-btn" data-as-voice-toggle aria-pressed="true" title="Ler as respostas em voz alta"><svg class="i-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><svg class="i-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>Voz</button>
         <button type="button" class="as-reset" data-as-reset>Nova conversa</button>
       </div>
       {% endif %}
+      <template data-as-badge>{% include "partials/verified.html" %}</template>
       <ol class="as-log" data-as-log aria-live="polite" aria-label="Conversa com o assistente"></ol>
     </div>
   </div>
@@ -50,6 +51,6 @@
       </button>
     </div>
     <p class="as-listen" data-as-listen hidden><span class="as-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-as-listen-txt>A ouvir… fala à vontade</span><button type="button" class="as-listen-stop" data-as-mic-stop>Parar</button></p>
-    <p class="as-note">Respostas automáticas{{ ' com IA' if as.ai }}, com base na informação da Expo Empodera+. Nunca partilhes palavras-passe, códigos ou dados bancários.</p>
+    <p class="as-note">Assistente oficial da Expo Empodera+{{ ', com IA' if as.ai }}. As respostas são lidas em voz alta. Nunca partilhes palavras-passe, códigos ou dados bancários.</p>
   </form>
 </div>

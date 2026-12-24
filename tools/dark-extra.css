@@ -272,3 +272,8 @@ html[data-theme="escuro"] .tt-group + .tt-sec, html[data-theme="escuro"] .tt-sep
 html[data-theme="escuro"] .tt-chev { border-color: #7d707b; }
 html[data-theme="escuro"] .tt-row:active { background: #241b26; }
 html[data-theme="escuro"] .mn-tt .mn-list { background: #1d151f; }
+html[data-theme="escuro"] .as-who b, html[data-theme="escuro"] .as-name-v { color: #f3ecf1; }
+html[data-theme="escuro"] .as-say { color: #b9a9b4; }
+html[data-theme="escuro"] .as-say:hover { background: rgba(255,255,255,.08); color: #fff; }
+html[data-theme="escuro"] .as-msg.is-speaking .as-av { box-shadow: 0 0 0 2px #161116, 0 0 0 4px #e06bb4; }
+html[data-theme="escuro"] .as-voice-btn.is-on { color: #f0a6d3; border-color: #f0a6d3; }

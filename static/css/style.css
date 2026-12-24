@@ -5125,3 +5125,44 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
   .mn-tt .mn-sec { margin: 16px 8px 8px; }
   .mn-tt .mn-list { background: var(--surface, #fff); }
 }
+
+/* ---------- Assistente virtual: selo de conta verificada, nome em cada resposta e voz ---------- */
+.vbadge { flex: none; display: inline-block; vertical-align: -3px; }
+.vbadge-seal { fill: #1d9bf0; stroke: #1d9bf0; stroke-width: 1.4; stroke-linejoin: round; }
+.vbadge-tick { fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.asw-id b { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.asw-id b > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.as-name-v { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: 700; }
+.as-kicker .vbadge { margin-left: -2px; }
+.as-kick-sep { opacity: .5; }
+
+.as-msg.is-bot .as-body { gap: 5px; }
+.as-who { display: flex; align-items: center; gap: 5px; margin: 1px 0 0; min-height: 26px; font-size: .8rem; line-height: 1; }
+.as-who b { color: var(--ink); font-weight: 700; letter-spacing: .005em; }
+.as-say { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: 2px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); cursor: pointer; transition: background-color .15s, color .15s; }
+.as-say:hover { background: rgba(0,0,0,.05); color: var(--ink); }
+.as-say:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.as-say[aria-pressed="true"] { color: #fff; background: var(--brand); }
+.as-say[aria-pressed="true"] .w1 { animation: asWave 1s ease-in-out infinite; }
+.as-say[aria-pressed="true"] .w2 { animation: asWave 1s ease-in-out .25s infinite; }
+@keyframes asWave { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+/* enquanto fala: um anel à volta da foto */
+.as-msg.is-bot .as-av { box-shadow: 0 0 0 0 rgba(29,155,240,0); transition: box-shadow .2s; }
+.as-msg.is-speaking .as-av { box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px var(--brand); animation: asRing 1.4s ease-in-out infinite; }
+@keyframes asRing { 50% { box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 6px rgba(160, 48, 120, .35); } }
+/* a resposta do assistente: cartão limpo, à esquerda; as minhas mensagens à direita, na cor da marca */
+.is-bot .as-bub { border-top-left-radius: 4px; box-shadow: 0 1px 2px rgba(20, 10, 18, .04); }
+.as-voice-btn { display: inline-flex; align-items: center; gap: 6px; }
+.as-voice-btn .i-on, .as-voice-btn.is-on .i-off { display: none; }
+.as-voice-btn.is-on .i-on { display: block; }
+.as-voice-btn.is-on { color: var(--brand); border-color: var(--brand); }
+@media (prefers-reduced-motion: reduce) { .as-say[aria-pressed="true"] .w1, .as-say[aria-pressed="true"] .w2, .as-msg.is-speaking .as-av { animation: none; } }
+.as-thread-head > span:nth-child(2) { min-width: 0; }
+.as-thread-head b, .as-thread-head small { white-space: nowrap; }
+.as-thread-head small { overflow: hidden; text-overflow: ellipsis; display: flex; }
+.as-thread-head small [data-as-status] { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) {
+  .as-voice-btn { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .as-voice-btn svg { width: 18px; height: 18px; }
+}
