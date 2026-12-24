@@ -326,6 +326,7 @@ CREATE TABLE IF NOT EXISTS announcements (           -- comunicados enviados pel
     recipients    INTEGER NOT NULL DEFAULT 0,
     emailed       INTEGER NOT NULL DEFAULT 0,
     author_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    key           TEXT,                               -- comunicado automático: sai uma só vez
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

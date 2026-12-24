@@ -1,0 +1,101 @@
+"""Comunicados da conta do sistema «Expo Empodera+»: chegam às Conversas de todas as contas ativas.
+
+A conta não pertence a ninguém (ninguém consegue entrar nela). Os comunicados saem de duas formas:
+- pela Administração → Comunicados;
+- automaticamente, ao publicar a app: os de SCHEDULED que ainda não foram enviados saem uma única vez.
+"""
+import re
+
+from db import get_db
+
+# Comunicados automáticos. Cada um sai uma só vez (a «key» fica guardada). Para enviar outro, junta um novo com outra key.
+SCHEDULED = [
+    {
+        "key": "2026-12-novidades-testes",
+        "title": "A Expo Empodera+ está de cara nova, e precisamos de ti",
+        "survey": 1,
+        "body": """Olá, {nome}!
+
+A Expo Empodera+ nasceu para dar palco às ideias dos jovens angolanos e ligá-las a quem as pode fazer crescer. Nas últimas semanas trabalhámos para que a plataforma esteja à altura do que tens para mostrar. Agora queremos que sejas tu a pô-la à prova.
+
+Antes da feira presencial no Dundo, de 26 a 28 de março de 2027, pedimos-te uns minutos para experimentares as áreas abaixo. Cada erro que encontrares e cada sugestão que deres ajudam a construir uma plataforma melhor para todos.
+
+O que deves experimentar:
+
+1. Assistente virtual: toca na foto no canto do ecrã. Faz uma pergunta sobre a app e outra sobre a tua ideia de negócio. Experimenta também falar pelo microfone e ouvir a resposta em voz alta.
+
+2. Menu: toca no ☰ no topo do ecrã. Abre o Centro de atividade, as Ferramentas de negócio e as Definições e privacidade, e vê se encontras tudo com facilidade.
+
+3. Conversas: toca na lupa, procura uma pessoa pelo nome e envia-lhe uma mensagem.
+
+4. Publicar: publica uma ideia, um projecto ou uma oportunidade, com fotos e uma descrição.
+
+5. A tua conta: em Menu → Definições e privacidade, revê os teus dados pessoais, a palavra-passe e segurança, e quem pode ver a tua atividade.
+
+6. Aparência: em Definições, muda para o tema escuro e troca o idioma para English e de volta.
+
+Quando terminares, avalia a experiência com as estrelas aqui em baixo. Se algo falhou, conta-nos no comentário em que ecrã aconteceu e o que estavas a fazer. Cada comentário é lido pela equipa de desenvolvimento.
+
+Obrigado por fazeres parte desta construção. O futuro do empreendedorismo jovem em Angola também passa por ti.
+
+Equipa Expo Empodera+""",
+    },
+]
+
+
+def personalize(text, full_name):
+    """«{nome}» passa a ser o primeiro nome da pessoa (ou desaparece, se não houver nome)."""
+    first = (full_name or "").split()[0] if (full_name or "").strip() else ""
+    if first:
+        return text.replace("{nome}", first)
+    return re.sub(r",?\s*\{nome\}", "", text)
+
+
+def audience():
+    return get_db().execute("SELECT id, email, full_name FROM users WHERE status = 'ativa' AND role != 'admin' AND official = 0 "
+                            "ORDER BY id").fetchall()
+
+
+def send(title, body, survey=1, author_id=None, emailed=0, key=None):
+    """Envia o comunicado pela conta oficial a todas as contas ativas. Devolve (id do comunicado, n.º de contas).
+
+    Com key: se já existir um comunicado com essa key, não envia de novo (devolve (None, 0))."""
+    from models import official_account
+    from routes.chat import direct_conversation, post_message
+    db = get_db()
+    official = official_account()
+    try:
+        aid = db.execute("INSERT INTO announcements (title, body, survey, recipients, emailed, author_id, key) VALUES (?, ?, ?, 0, ?, ?, ?)",
+                         (title, body, 1 if survey else 0, emailed, author_id, key)).lastrowid
+        db.commit()  # a key fica reservada já: outro processo que arranque ao mesmo tempo não envia em duplicado
+    except Exception:  # noqa: BLE001 - key repetida: já foi enviado
+        db.rollback()
+        return None, 0
+    n = 0
+    for p in audience():
+        person = db.execute("SELECT * FROM users WHERE id = ?", (p["id"],)).fetchone()
+        cid, _why = direct_conversation(official, person)
+        if cid:
+            mid = post_message(cid, official, title + "\n\n" + personalize(body, p["full_name"]))
+            db.execute("UPDATE messages SET announcement_id = ? WHERE id = ?", (aid, mid))
+            n += 1
+    db.execute("UPDATE announcements SET recipients = ? WHERE id = ?", (n, aid))
+    db.commit()
+    return aid, n
+
+
+def send_scheduled(logger=None):
+    """Envia, uma única vez, os comunicados de SCHEDULED que ainda não saíram."""
+    from security import log_action
+    db = get_db()
+    for a in SCHEDULED:
+        if db.execute("SELECT 1 FROM announcements WHERE key = ?", (a["key"],)).fetchone():
+            continue
+        aid, n = send(a["title"], a["body"], a.get("survey", 1), key=a["key"])
+        if aid:
+            try:
+                log_action(None, "ANNOUNCEMENT_SENT", f"{a['title']} · {n} contas · automático")
+            except Exception:  # noqa: BLE001
+                pass
+            if logger:
+                logger.info("Comunicado automático «%s» enviado a %s contas", a["key"], n)

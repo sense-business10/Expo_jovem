@@ -34,6 +34,13 @@ def create_app(config_class=Config):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     with app.app_context():
         db.init_db()
+        # comunicados automáticos da conta do sistema (só no servidor publicado; cada um sai uma única vez)
+        if os.getenv("AUTO_ANNOUNCE", "1" if app.config.get("ON_RAILWAY") or any(k.startswith("RAILWAY_") for k in os.environ) else "0") == "1":
+            try:
+                from announcements import send_scheduled
+                send_scheduled(app.logger)
+            except Exception as exc:  # noqa: BLE001 - nunca impede a app de arrancar
+                app.logger.error("Comunicados automáticos: %s", exc)
         if app.config.get("DEMO_MODE"):
             db.seed_demo()  # versão de demonstração (Vercel): há sempre contas e publicações para ver
 

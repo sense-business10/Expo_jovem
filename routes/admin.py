@@ -520,17 +520,11 @@ def audit():
 # ------------------------------------------------------------------ Comunicados (conta oficial)
 
 def _audience():
-    return get_db().execute("SELECT id, email, full_name FROM users WHERE status = 'ativa' AND role != 'admin' AND official = 0 "
-                            "ORDER BY id").fetchall()
+    from announcements import audience
+    return audience()
 
 
-def personalize(text, full_name):
-    """«{nome}» passa a ser o primeiro nome da pessoa (ou desaparece, se não houver nome)."""
-    import re
-    first = (full_name or "").split()[0] if (full_name or "").strip() else ""
-    if first:
-        return text.replace("{nome}", first)
-    return re.sub(r",?\s*\{nome\}", "", text)
+from announcements import personalize  # noqa: E402
 
 
 def _email_all(cfg, logger, people, subject, body, link):
@@ -571,8 +565,6 @@ def _results(ann_id):
 def announcements():
     """Mensagem da conta oficial «Expo Empodera+» (com selo) para as Conversas de todas as contas, com avaliação."""
     from mailer import mail_configured
-    from models import official_account
-    from routes.chat import direct_conversation, post_message
     db = get_db()
     people = _audience()
     with_email = [p for p in people if p["email"] and "@" in p["email"] and not p["email"].endswith(".invalid")]
@@ -591,20 +583,9 @@ def announcements():
                 errors["confirm"] = "Confirma que queres enviar a todas as contas."
             else:
                 me = current_user()
-                official = official_account()
-                survey = 1 if values["survey"] == "1" else 0
+                from announcements import send
                 emailed = len(with_email) if (values["email"] == "1" and mail_configured(current_app.config)) else 0
-                aid = db.execute("INSERT INTO announcements (title, body, survey, recipients, emailed, author_id) VALUES (?, ?, ?, 0, ?, ?)",
-                                 (values["title"], values["body"], survey, emailed, me["id"])).lastrowid
-                n = 0
-                for p in people:
-                    cid, _why = direct_conversation(official, db.execute("SELECT * FROM users WHERE id = ?", (p["id"],)).fetchone())
-                    if cid:
-                        mid = post_message(cid, official, values["title"] + "\n\n" + personalize(values["body"], p["full_name"]))
-                        db.execute("UPDATE messages SET announcement_id = ? WHERE id = ?", (aid, mid))
-                        n += 1
-                db.execute("UPDATE announcements SET recipients = ? WHERE id = ?", (n, aid))
-                db.commit()
+                aid, n = send(values["title"], values["body"], values["survey"] == "1", author_id=me["id"], emailed=emailed)
                 if emailed:
                     _email_all(dict(current_app.config), current_app.logger, [dict(p) for p in with_email], values["title"],
                                values["body"], url_for("chat.index", _external=True))
