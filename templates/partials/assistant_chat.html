@@ -4,7 +4,7 @@
   {% if mode == 'widget' %}
   <header class="asw-head">
     <span class="asw-av"><img src="{{ av }}" alt="" width="40" height="40"><i class="as-dot" aria-hidden="true"></i></span>
-    <span class="asw-id"><b id="asw-title">Assistente Empodera+</b><small>Online · texto e voz</small></span>
+    <span class="asw-id"><b id="asw-title">Assistente virtual</b><small>Online · texto e voz</small></span>
     <button type="button" class="asw-btn" data-as-voice-toggle aria-pressed="false" aria-label="Ler as respostas em voz alta" title="Respostas em voz">
       <svg class="i-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
       <svg class="i-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
@@ -18,7 +18,7 @@
     <div class="as-wrap">
       <section class="as-hero" data-as-hero>
         <span class="as-face" aria-hidden="true"><img src="{{ url_for('static', filename='img/assistente-512.webp') }}" alt="" width="88" height="88"></span>
-        <p class="as-kicker"><span class="as-dot" aria-hidden="true"></span>Assistente Empodera+ · disponível 24 horas</p>
+        <p class="as-kicker"><span class="as-dot" aria-hidden="true"></span>Assistente virtual · disponível 24 horas</p>
         <h1 class="as-title">{{ 'Olá, ' ~ as.first_name ~ '!' if as.first_name else 'Olá!' }} Em que posso ajudar?</h1>
         <p class="as-lead">Tira dúvidas sobre a plataforma ou pede ajuda para estruturar a tua ideia de negócio. Podes escrever ou falar comigo.</p>
         <div class="as-starters" role="list" aria-label="Sugestões">
@@ -28,7 +28,7 @@
       {% if mode == 'page' %}
       <div class="as-thread-head" data-as-head hidden>
         <span class="as-av"><img src="{{ av }}" alt="" width="34" height="34"></span>
-        <span><b>Assistente Empodera+</b><small><span class="as-dot" aria-hidden="true"></span>Online · texto e voz</small></span>
+        <span><b>Assistente virtual</b><small><span class="as-dot" aria-hidden="true"></span>Online · texto e voz</small></span>
         <button type="button" class="as-reset" data-as-voice-toggle aria-pressed="false" title="Respostas em voz">Voz</button>
         <button type="button" class="as-reset" data-as-reset>Nova conversa</button>
       </div>

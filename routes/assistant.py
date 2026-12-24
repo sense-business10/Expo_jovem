@@ -36,7 +36,9 @@ def _ctx():
         kind = "anon"
     elif user["role"] == "jovem":
         kind = "jovem"
-    elif user["role"] in ("investidor", "instituicao"):
+    elif user["role"] == "instituicao":
+        kind = "inst"
+    elif user["role"] == "investidor":
         kind = "org"
     else:
         kind = "anon"

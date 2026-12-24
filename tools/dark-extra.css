@@ -265,3 +265,10 @@ html[data-theme="escuro"] .mn-go { color: #f3ecf1; }
 html[data-theme="escuro"] .mn-go + .mn-go::before { background: #2d2330; }
 html[data-theme="escuro"] .mn-grab { background: #3a2f3c; }
 html[data-theme="escuro"] .mn-title, html[data-theme="escuro"] .mn-back { color: #f3ecf1; }
+html[data-theme="escuro"] .mn-tt .drawer-panel, html[data-theme="escuro"] .mn-tt .mn-view { background: #161116; }
+html[data-theme="escuro"] .tt-row, html[data-theme="escuro"] .tt-ico { color: #f3ecf1; }
+html[data-theme="escuro"] .tt-sec { color: #9c8f9a; }
+html[data-theme="escuro"] .tt-group + .tt-sec, html[data-theme="escuro"] .tt-sep { border-color: #2d2330; }
+html[data-theme="escuro"] .tt-chev { border-color: #7d707b; }
+html[data-theme="escuro"] .tt-row:active { background: #241b26; }
+html[data-theme="escuro"] .mn-tt .mn-list { background: #1d151f; }

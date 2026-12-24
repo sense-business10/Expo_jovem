@@ -174,56 +174,52 @@
 </nav>
 
 {# Menu (três barras): tudo o que não precisa de estar sempre à vista #}
-<div class="drawer mn-sheet" id="menu" hidden>
+<div class="drawer mn-tt" id="menu" hidden>
   <div class="drawer-backdrop" data-menu-close></div>
   <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" tabindex="-1">
-    <span class="mn-grab" aria-hidden="true"></span>
     <div class="mn-views" data-mn-views>
       <section class="mn-view is-on" data-mn-view="root">
-        <header class="mn-head"><p class="mn-title" id="menu-title">Menu</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+        <header class="mn-head tt-top"><p class="mn-title sr-only" id="menu-title">Menu</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
         <div class="mn-body">
-      {% if u %}
-      <a class="drawer-me" href="{{ url_for('dashboard.index') }}">
-        {{ avatar_html(u.full_name, u.avatar) }}
-        <span class="drawer-me-t"><b>{{ u.full_name }}</b><small>{{ 'Equipa Expo Empodera+' if u.role == 'admin' else ROLE_LABELS[u.role] }} · {{ u.email }}</small></span>
-        <span class="chev" aria-hidden="true"></span>
-      </a>
-      {% else %}
-      <div class="drawer-guest">
-        <b>Junta-te à Expo Empodera+</b>
-        <p>Cria conta para publicar a tua ideia, comentar e candidatar-te a oportunidades.</p>
-        <div class="drawer-guest-act"><a class="adm-btn adm-btn-ok" href="{{ url_for('auth.register') }}">Criar conta</a><a class="adm-btn adm-btn-ghost" href="{{ url_for('auth.login') }}">Entrar</a></div>
-      </div>
-      {% endif %}
-
-      <nav class="mn-short" aria-label="Menu">
-        {% if u and u.role == 'admin' %}{% set ac = admin_counts or {} %}
-        <button type="button" class="mn-go" data-mn-go="gestao"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.8"/><rect x="14" y="3" width="7" height="5" rx="1.8"/><rect x="14" y="12" width="7" height="9" rx="1.8"/><rect x="3" y="16" width="7" height="5" rx="1.8"/></svg></span><span class="mn-go-t">Gestão</span>{% if ac.total %}<i class="mn-badge">{{ ac.total if ac.total < 100 else '99+' }}</i>{% endif %}<span class="mn-chev" aria-hidden="true"></span></button>
-        {% endif %}
-        <button type="button" class="mn-go" data-mn-go="descobrir"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><span class="mn-go-t">Descobrir</span><span class="mn-chev" aria-hidden="true"></span></button>
-        {% if u and u.role != 'admin' %}{% set nu = unread_count() %}
-        <button type="button" class="mn-go" data-mn-go="atividade"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><span class="mn-go-t">A minha atividade</span><i class="mn-badge" data-bell="99"{% if not nu %} hidden{% endif %}>{{ nu if nu < 100 else '99+' }}</i><span class="mn-chev" aria-hidden="true"></span></button>
-        {% endif %}
-        {% if u %}
-        <button type="button" class="mn-go" data-mn-go="conta"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span><span class="mn-go-t">Conta e privacidade</span><span class="mn-chev" aria-hidden="true"></span></button>
-        {% endif %}
-        <button type="button" class="mn-go" data-mn-go="ajuda"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17h.01"/></svg></span><span class="mn-go-t">Ajuda e assistente</span><span class="mn-chev" aria-hidden="true"></span></button>
+      {% if u and u.role == 'admin' %}{% set ac = admin_counts or {} %}
+      <p class="tt-sec">Gestão</p>
+      <nav class="tt-group" aria-label="Gestão">
+        <button type="button" class="tt-row" data-mn-go="gestao"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><span class="tt-t">Painel de gestão</span>{% if ac.total %}<i class="mn-badge">{{ ac.total if ac.total < 100 else '99+' }}</i>{% endif %}<span class="tt-chev" aria-hidden="true"></span></button>
       </nav>
-      {% if u %}
-      <form method="post" action="{{ url_for('auth.logout') }}" class="drawer-out">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></span>Sair da conta</button>
-      </form>
+      {% elif u %}{% set nu = unread_count() %}
+      <p class="tt-sec">Ferramentas pessoais</p>
+      <nav class="tt-group" aria-label="Ferramentas pessoais">
+        <button type="button" class="tt-row" data-mn-go="atividade"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span class="tt-t">Centro de atividade</span><i class="mn-badge" data-bell="99"{% if not nu %} hidden{% endif %}>{{ nu if nu < 100 else '99+' }}</i><span class="tt-chev" aria-hidden="true"></span></button>
+        <a class="tt-row" href="{{ url_for('assistant.index') }}"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span><span class="tt-t">Assistente virtual</span><span class="tt-chev" aria-hidden="true"></span></a>
+      </nav>
+      {% else %}
+      <p class="tt-sec">Começar</p>
+      <nav class="tt-group" aria-label="Começar">
+        <a class="tt-row" href="{{ url_for('auth.login') }}"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l4-4-4-4"/><path d="M14 12H4"/></svg></span><span class="tt-t">Entrar</span><span class="tt-chev" aria-hidden="true"></span></a>
+        <a class="tt-row" href="{{ url_for('auth.register') }}"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></span><span class="tt-t">Criar conta</span><span class="tt-chev" aria-hidden="true"></span></a>
+      </nav>
       {% endif %}
-      <p class="drawer-foot">Expo Empodera+ · Mercado digital de ideias · Angola</p>
+      <p class="tt-sec">Ferramentas de negócio</p>
+      <nav class="tt-group" aria-label="Ferramentas de negócio">
+      {% if u and u.role != 'admin' %}
+        <a class="tt-row" href="{{ url_for('projects.create') }}"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg></span><span class="tt-t">{{ 'Publicar ideia ou projecto' if u.role == 'jovem' else 'Publicar oportunidade' }}</span><span class="tt-chev" aria-hidden="true"></span></a>
+      {% endif %}
+        <a class="tt-row" href="{{ url_for('projects.explore') }}"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><span class="tt-t">Pesquisar projectos</span><span class="tt-chev" aria-hidden="true"></span></a>
+        <a class="tt-row" href="{{ url_for('directory.index') }}"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg></span><span class="tt-t">Profissionais e fornecedores</span><span class="tt-chev" aria-hidden="true"></span></a>
+        <a class="tt-row" href="{{ url_for('main.event') }}"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="tt-t">Feira presencial</span><span class="tt-chev" aria-hidden="true"></span></a>
+      </nav>
+      <div class="tt-sep" role="presentation"></div>
+      <nav class="tt-group" aria-label="Definições e privacidade">
+        <button type="button" class="tt-row" data-mn-go="definicoes"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="tt-t">Definições e privacidade</span><span class="tt-chev" aria-hidden="true"></span></button>
+      </nav>
         </div>
       </section>
       {% if u and u.role == 'admin' %}{% set ac = admin_counts or {} %}
-      <section class="mn-view" data-mn-view="gestao" aria-label="Gestão" inert>
+      <section class="mn-view" data-mn-view="gestao" aria-label="Painel de gestão" inert>
         <header class="mn-head"><button type="button" class="mn-back" data-mn-back aria-label="Voltar ao menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <p class="mn-title">Gestão</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+          <p class="mn-title">Painel de gestão</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
         <div class="mn-body">
-        <p class="mn-intro">Tudo o que a equipa precisa para moderar e acompanhar a plataforma.</p>
+        <p class="mn-intro">Moderação e acompanhamento da plataforma.</p>
       <nav class="mn-list" aria-label="Gestão">
         <a href="{{ url_for('admin.index') }}" class="{{ 'on' if ep == 'admin.index' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.8"/><rect x="14" y="3" width="7" height="5" rx="1.8"/><rect x="14" y="12" width="7" height="9" rx="1.8"/><rect x="3" y="16" width="7" height="5" rx="1.8"/></svg></span><span class="mn-t">Painel</span><span class="mn-chev" aria-hidden="true"></span></a>
         <a href="{{ url_for('admin.projects') }}" class="{{ 'on' if ep == 'admin.projects' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14.5l2 2 4-4"/></svg></span><span class="mn-t">Publicações</span>{% if ac.review %}<i class="mn-badge">{{ ac.review if ac.review < 100 else '99+' }}</i>{% endif %}<span class="mn-chev" aria-hidden="true"></span></a>
@@ -235,24 +231,12 @@
         </div>
       </section>
       {% endif %}
-      <section class="mn-view" data-mn-view="descobrir" aria-label="Descobrir" inert>
-        <header class="mn-head"><button type="button" class="mn-back" data-mn-back aria-label="Voltar ao menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <p class="mn-title">Descobrir</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-        <div class="mn-body">
-        <p class="mn-intro">Encontra projectos, pessoas e tudo sobre a feira presencial.</p>
-      <nav class="mn-list" aria-label="Descobrir">
-        <a href="{{ url_for('projects.explore') }}" class="{{ 'on' if ep == 'projects.explore' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><span class="mn-t">Pesquisar<small>Projectos, pessoas e oportunidades</small></span><span class="mn-chev" aria-hidden="true"></span></a>
-        <a href="{{ url_for('directory.index') }}" class="{{ 'on' if ep == 'directory.index' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5 1.5 0 2.9.5 4 1.4"/><circle cx="17.5" cy="15.5" r="3"/><path d="M21.5 19.5l-1.8-1.8"/></svg></span><span class="mn-t">Profissionais e fornecedores<small>Por província, município e serviço</small></span><span class="mn-chev" aria-hidden="true"></span></a>
-        <a href="{{ url_for('main.event') }}" class="{{ 'on' if ep == 'main.event' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span><span class="mn-t">Feira presencial<small>Dundo, 26–28 mar 2027</small></span><span class="mn-chev" aria-hidden="true"></span></a>
-      </nav>
-        </div>
-      </section>
       {% if u and u.role != 'admin' %}{% set nu = unread_count() %}
-      <section class="mn-view" data-mn-view="atividade" aria-label="A minha atividade" inert>
+      <section class="mn-view" data-mn-view="atividade" aria-label="Centro de atividade" inert>
         <header class="mn-head"><button type="button" class="mn-back" data-mn-back aria-label="Voltar ao menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <p class="mn-title">A minha atividade</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+          <p class="mn-title">Centro de atividade</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
         <div class="mn-body">
-        <p class="mn-intro">O que se passa contigo: avisos, pedidos, candidaturas e o que guardaste.</p>
+        <p class="mn-intro">Tudo o que acontece contigo: avisos, pedidos, candidaturas e o que guardaste.</p>
       <nav class="mn-list" aria-label="A minha atividade">
         <a href="{{ url_for('dashboard.notifications_page') }}" class="{{ 'on' if ep == 'dashboard.notifications_page' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><span class="mn-t">Notificações<small>Novidades sobre ti e as tuas publicações</small></span><i class="mn-badge" data-bell="99"{% if not nu %} hidden{% endif %}>{{ nu if nu < 100 else '99+' }}</i><span class="mn-chev" aria-hidden="true"></span></a>
         <a href="{{ url_for('dashboard.activity', kind='recebidos') }}" class="{{ 'on' if ep == 'dashboard.activity' and request.view_args.kind == 'recebidos' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8"/><path d="M3 13v6a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-6h-5l-1.5 2.5h-5L8 13z"/></svg></span><span class="mn-t">{{ 'Pedidos recebidos' if u.role == 'jovem' else 'Candidaturas recebidas' }}<small>{{ 'Quem quer falar contigo' if u.role == 'jovem' else 'Jovens que se candidataram' }}</small></span><span class="mn-chev" aria-hidden="true"></span></a>
@@ -262,32 +246,34 @@
         </div>
       </section>
       {% endif %}
-      {% if u %}
-      <section class="mn-view" data-mn-view="conta" aria-label="Conta e privacidade" inert>
+      <section class="mn-view" data-mn-view="definicoes" aria-label="Definições e privacidade" inert>
         <header class="mn-head"><button type="button" class="mn-back" data-mn-back aria-label="Voltar ao menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <p class="mn-title">Conta e privacidade</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+          <p class="mn-title">Definições e privacidade</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
         <div class="mn-body">
-        <p class="mn-intro">Gere o teu perfil, a segurança da conta, a privacidade e as preferências da app.</p>
+        <p class="mn-intro">A tua conta, a segurança, a privacidade, as preferências da app e a ajuda.</p>
+      {% if u %}
+      <p class="mn-sec">Conta</p>
       <nav class="mn-list" aria-label="A minha conta">
         <a href="{{ url_for('dashboard.profile') }}" class="{{ 'on' if ep == 'dashboard.profile' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="mn-t">Dados pessoais<small>Foto, nome e o que mostras no perfil</small></span><span class="mn-chev" aria-hidden="true"></span></a>
         <a href="{{ url_for('dashboard.security') }}" class="{{ 'on' if ep == 'dashboard.security' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span><span class="mn-t">Palavra-passe e segurança<small>Palavra-passe, email e sessões</small></span><span class="mn-chev" aria-hidden="true"></span></a>
         <a href="{{ url_for('dashboard.privacy_data') }}" class="{{ 'on' if ep == 'dashboard.privacy_data' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span><span class="mn-t">Privacidade e dados<small>Quem te vê, os teus dados, eliminar conta</small></span><span class="mn-chev" aria-hidden="true"></span></a>
         <a href="{{ url_for('dashboard.settings') }}" class="{{ 'on' if ep == 'dashboard.settings' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="mn-t">Definições<small>Aparência, idioma e emails</small></span><span class="mn-chev" aria-hidden="true"></span></a>
       </nav>
-        </div>
-      </section>
       {% endif %}
-      <section class="mn-view" data-mn-view="ajuda" aria-label="Ajuda e assistente" inert>
-        <header class="mn-head"><button type="button" class="mn-back" data-mn-back aria-label="Voltar ao menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <p class="mn-title">Ajuda e assistente</p><button type="button" class="drawer-x" data-menu-close aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-        <div class="mn-body">
-        <p class="mn-intro">Tira dúvidas com o assistente, consulta as perguntas frequentes e as regras.</p>
+      <p class="mn-sec">Ajuda e informação</p>
       <nav class="mn-list" aria-label="Ajuda">
         <a href="{{ url_for('assistant.index') }}" class="{{ 'on' if ep == 'assistant.index' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M12 8.5v5M9.5 11h5"/></svg></span><span class="mn-t">Assistente virtual<small>Tira dúvidas e pede ideias, por texto ou voz</small></span><span class="mn-chev" aria-hidden="true"></span></a>
         <a href="{{ url_for('main.help') }}" class="{{ 'on' if ep == 'main.help' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17h.01"/></svg></span><span class="mn-t">Perguntas frequentes<small>As dúvidas mais comuns, respondidas</small></span><span class="mn-chev" aria-hidden="true"></span></a>
         <a href="{{ url_for('main.terms') }}" class="{{ 'on' if ep == 'main.terms' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="mn-t">Termos de Uso<small>As regras da plataforma</small></span><span class="mn-chev" aria-hidden="true"></span></a>
         <a href="{{ url_for('main.privacy') }}" class="{{ 'on' if ep == 'main.privacy' }}"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="mn-t">Política de Privacidade<small>O que guardamos e porquê</small></span><span class="mn-chev" aria-hidden="true"></span></a>
       </nav>
+      {% if u %}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="drawer-out">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></span>Sair da conta</button>
+      </form>
+      {% endif %}
+      <p class="drawer-foot">Expo Empodera+ · versão 1.0</p>
         </div>
       </section>
     </div>

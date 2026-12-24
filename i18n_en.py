@@ -3,6 +3,19 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    'Ferramentas pessoais': 'Personal tools',
+    'Centro de atividade': 'Activity centre',
+    'Ferramentas de negócio': 'Business tools',
+    'Publicar ideia ou projecto': 'Post an idea or project',
+    'Pesquisar projectos': 'Search projects',
+    'Definições e privacidade': 'Settings and privacy',
+    'Painel de gestão': 'Management panel',
+    'Começar': 'Get started',
+    'Ajuda e informação': 'Help and information',
+    'Moderação e acompanhamento da plataforma.': 'Moderation and oversight of the platform.',
+    'Tudo o que acontece contigo: avisos, pedidos, candidaturas e o que guardaste.': 'Everything happening with you: alerts, requests, applications and what you saved.',
+    'A tua conta, a segurança, a privacidade, as preferências da app e a ajuda.': 'Your account, security, privacy, app preferences and help.',
+    'Assistente virtual · disponível 24 horas': 'Virtual assistant · available 24/7',
     'Conta e privacidade': 'Account and privacy',
     'Ajuda e assistente': 'Help and assistant',
     'Voltar ao menu': 'Back to menu',

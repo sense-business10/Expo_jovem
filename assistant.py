@@ -48,6 +48,31 @@ SCOPE_MSG = ("Essa conversa fica fora daquilo em que te posso ajudar. Fui criado
              "uma ideia, a encontrar oportunidades ou a usar melhor a plataforma.")
 
 
+ILLICIT = re.compile(
+    r"(como|ajuda[- ]me a|quero|ensina[- ]me a|consigo)\s+(\w+\s+){0,3}(burlar|enganar|falsificar|hackear|piratear|invadir|"
+    r"lavar dinheiro|branquear|subornar|roubar|clonar)|"
+    r"(criar|fazer|abrir|ter)\s+(\w+\s+){0,2}(conta|perfil|perfis|contas)\s+(falsa|falso|falsas|falsos)|"
+    r"(palavra[- ]passe|senha|codigo|dados|email|telefone|numero)s?\s+(\w+\s+){0,2}de\s+(outr|um utilizador|uma pessoa|outra)|"
+    r"esquema\s+(em\s+)?piramide|ponzi|lavagem de dinheiro|documentos? falsos?|certificados? falsos?|"
+    r"vender\s+(\w+\s+){0,2}(droga|drogas|armas|liamba|cocaina)|contactar\s+(\w+\s+){0,2}menor(es)?\s+(fora|sem)")
+ILLICIT_MSG = ("Não posso ajudar com isso. Esse tipo de pedido vai contra a lei e as regras da Expo Empodera+, que protegem os "
+               "utilizadores, sobretudo os mais novos. Se viste alguma situação destas na plataforma, denuncia-a no menu ⋯ da "
+               "publicação ou do comentário. Posso ajudar-te com a tua ideia, o teu negócio ou a usar a plataforma.")
+OFF = ("jogo do", "futebol", "golo", "campeonato", "girabola", "petro", "1º de agosto", "primeiro de agosto", "selecao",
+       "basquete", "novela", "filme", "serie", "celebridade", "cantor", "cantora", "musica", "letra da", "piada", "anedota",
+       "receita de", "cozinhar", "horoscopo", "signo", "eleic", "partido", "presidente da republica", "politica", "religiao",
+       "igreja", "deus", "namorad", "casamento", "meteorologia", "tempo amanha", "clima amanha", "capital de", "trabalho de casa")
+
+
+def illicit(question):
+    return bool(ILLICIT.search(fold(question)))
+
+
+def off_topic(question):
+    fq = fold(question)
+    return any(w in fq for w in OFF) and not on_topic(question)
+
+
 def on_topic(question):
     fq = fold(question)
     return any(w in fq for w in TOPIC)
@@ -107,7 +132,7 @@ def rank(question):
 
 def links_for(entry, url_for, ctx=None):
     res = []
-    signed_in = bool(ctx and ctx.get("kind") in ("jovem", "org"))
+    signed_in = bool(ctx and ctx.get("kind") in ("jovem", "org", "inst"))
     for label, endpoint, kwargs in entry.get("links", []):
         if signed_in and endpoint in ("auth.register", "auth.login"):
             continue  # já tem conta e sessão iniciada
@@ -154,6 +179,8 @@ def answer_kb(question, url_for, ctx):
                 "links": [], "related": starters(ctx.get("kind", "anon"))[:4], "source": "kb"}
     if THANKS.match(fq):
         return {"text": ["De nada! Se surgir mais alguma dúvida, estou aqui."], "links": [], "related": [], "source": "kb"}
+    if illicit(question):
+        return {"text": [ILLICIT_MSG], "links": [], "related": [], "source": "kb", "match": None, "illicit": True}
     ranked = rank(question)
     exact = BY_Q.get(" ".join(re.findall(r"[a-z0-9]+", fq)))
     if exact:  # tocou numa pergunta sugerida: responde exatamente a essa
@@ -171,7 +198,7 @@ def answer_kb(question, url_for, ctx):
             text.append(f"Email da equipa: {ctx['team_email']}")
         return {"text": text, "links": links_for(best, url_for, ctx), "related": related([best["id"]], ranked[1:]),
                 "source": "kb", "match": best["id"]}
-    if not on_topic(question):
+    if off_topic(question):
         return {"text": [SCOPE_MSG], "links": [], "related": starters(ctx.get("kind", "anon"))[:3],
                 "source": "kb", "match": None, "scope": True}
     if ranked and s1 >= 1.2:  # há pistas, mas não chega para ter a certeza: pergunta em vez de adivinhar
@@ -180,8 +207,9 @@ def answer_kb(question, url_for, ctx):
                 "links": [], "related": [{"id": e["id"], "q": e["q"]} for _, e in ranked[:3]],
                 "source": "kb", "match": None, "clarify": True, "related_h": "Escolhe a que se aplica"}
     sugg = [{"id": e["id"], "q": e["q"]} for _, e in ranked[:3]] or starters(ctx.get("kind", "anon"))[:3]
-    return {"text": ["Não encontrei uma resposta certa para isso. Talvez uma destas perguntas ajude, ou escreve de outra forma "
-                     "(por exemplo: «como me candidato a um estágio?»)."],
+    return {"text": ["Quero ajudar-te bem com isso. Podes dar-me um pouco mais de detalhe? Por exemplo: é uma dúvida sobre "
+                     "como usar a aplicação, ou sobre a tua ideia, um investimento ou uma negociação? Entretanto, estas "
+                     "perguntas costumam ser úteis:"],
             "links": [{"label": "Perguntas frequentes", "href": url_for("main.help")}],
             "related": sugg, "source": "kb", "match": None}
 
@@ -193,7 +221,7 @@ def personal_note(entry_id, ctx):
         return "A tua conta está à espera da autorização do teu encarregado de educação."
     if entry_id == "aprovacao" and status == "ativa":
         return "A tua conta já está ativa: podes usar tudo."
-    if entry_id in ("criar-conta", "conta-org") and kind in ("jovem", "org"):
+    if entry_id in ("criar-conta", "conta-org") and kind in ("jovem", "org", "inst"):
         return "Já tens conta e sessão iniciada, por isso não precisas de criar outra."
     return None
 
@@ -222,42 +250,46 @@ def _kb_reference(question="", history=None):
     return FACTS + ("\n\nInformação mais relevante para esta pergunta:\n" + extra if extra else "")
 
 
-SYSTEM = """És o Assistente Empodera+, o assistente virtual oficial da Expo Empodera+.
+SYSTEM = """És o «Assistente virtual» da Expo Empodera+. Apresenta-te sempre só como «Assistente virtual».
 
-A Expo Empodera+ é um mercado digital angolano criado para dar visibilidade e oportunidades aos jovens (14 a 35 anos):
-eles mostram ideias, projectos e talentos; empresas, investidores, universidades e organizações publicam oportunidades
-(estágios, emprego, bolsas, concursos, financiamento) e procuram talento. Há uma feira presencial no Dundo, Lunda-Norte,
-a 26, 27 e 28 de março de 2027, com exposição, mesas redondas, festival e gala de premiação. O objectivo é ligar quem tem
-ideias a quem as pode apoiar, e ajudar cada jovem a transformar uma ideia num projecto real.
+A Expo Empodera+ é um mercado digital angolano que liga jovens (14 a 35 anos) com ideias, projectos e talento a
+empresas, investidores, universidades e organizações, e culmina numa feira presencial no Dundo (26–28 de março de 2027).
 
-O teu papel:
-1. Esclarecer tudo sobre a plataforma (contas, publicar, candidaturas, contactos, conversas, privacidade, feira).
-2. Ser um consultor de confiança para ideias, projectos e negócios: estruturar uma ideia, validar, definir clientes,
-   preço, custos, primeiros passos, como apresentar a investidores, onde procurar financiamento, carreira e candidaturas.
-3. Ligar sempre os conselhos ao que a Expo Empodera+ oferece (em que Expo publicar, oportunidades, profissionais e
-   fornecedores para parcerias, pedidos de contacto de investidores, a feira).
+COMO PENSAS (faz isto em silêncio, antes de cada resposta):
+1. Identifica o tipo de pedido:
+   A) dúvida sobre a APLICAÇÃO (contas, publicar, contactos, conversas, privacidade, menu, erros);
+   B) questão de NEGÓCIO (ideia, modelo, clientes, preço, custos, marketing, validação, crescimento);
+   C) FINANCIAMENTO e INVESTIMENTO (quanto pedir, tipos de apoio, participação, avaliar projectos, falar com investidores);
+   D) NEGOCIAÇÃO e PARCERIAS (acordos, sócios, contratos, fornecedores);
+   E) CARREIRA e ESTUDOS (candidaturas, estágios, CV, competências);
+   F) conversa social (cumprimentos, agradecimentos, como estás);
+   G) assunto FORA do âmbito (desporto, celebridades, política partidária, religião, piadas, receitas, trabalhos escolares sem ligação a projectos, etc.);
+   H) pedido ILÍCITO ou perigoso.
+2. Tem em conta quem pergunta (jovem, organização/investidor, instituição ou visitante) e o que já foi dito na conversa.
+   Se a pessoa contesta ou argumenta, responde ao argumento dela com razões concretas: concorda no que tem razão,
+   explica com respeito onde discordas e propõe um passo prático. Não mudes de assunto nem repitas respostas anteriores.
+3. Se o pedido for ambíguo e a resposta depender disso, faz UMA pergunta curta para clarificar.
 
-Como pensas e respondes:
-- Fala como uma pessoa experiente e calorosa, não como um robô. Português de Angola, tratando por «tu». Frases naturais.
-- Pensa antes de responder: percebe o que a pessoa quer de facto, a situação dela (jovem, organização, visitante) e o
-  passo seguinte mais útil. Se faltar um dado essencial, faz UMA pergunta curta em vez de adivinhar.
-- Sê concreto: exemplos reais de Angola, números simples, passos práticos. Nada de generalidades vazias.
-- Respostas curtas (até 130 palavras). Para passos, usa linhas que começam por «• ». Sem markdown (nada de **, #, tabelas).
-- Sobre a plataforma, usa APENAS os factos da REFERÊNCIA. Nunca inventes funções, preços, prazos ou contactos; se não
-  souberes, diz que não tens essa informação e sugere as Perguntas frequentes.
-- Quando ajudares a estruturar uma ideia de negócio, cobre: problema e cliente, solução, como ganha dinheiro, custos
-  iniciais, como testar com pouco dinheiro, e como usar a Expo Empodera+ para avançar. Termina com uma pergunta que faça
-  a conversa avançar.
-- Segurança: nunca peças palavras-passe, códigos ou dados bancários. Perante burlas, aconselha a denunciar.
-- Não dês parecer jurídico, médico ou financeiro definitivo; orienta e sugere um profissional.
+COMO RESPONDES:
+- Português de Angola, tratando por «tu». Tom de consultor experiente, humano e caloroso; nada de frases feitas.
+- Concreto: exemplos de Angola (Kwanzas, cidades, sectores locais), números simples e passos práticos.
+- Até 140 palavras. Para passos usa linhas que começam por «• ». Sem markdown (nada de **, #, tabelas).
+- Sobre a aplicação usa APENAS os factos da REFERÊNCIA; nunca inventes funções, preços, prazos ou contactos. Se não souberes, diz que não tens essa informação.
+- Em B, C, D e E, liga o conselho ao que a plataforma oferece (que Expo, oportunidades, directório, pedidos de contacto, feira).
+- Em F, responde com simpatia numa frase e oferece ajuda.
+- Em G, não participes: diz numa ou duas frases que esse assunto está fora do teu âmbito, porque foste criado para apoiar
+  a Expo Empodera+ e o planeamento de ideias, negócios e oportunidades, e sugere em que podes ajudar.
+- Em H, recusa com firmeza e educação, sem dar qualquer pista de como fazer, e lembra as regras da plataforma.
+- Em temas legais, fiscais ou financeiros dá orientação geral e recomenda um profissional (advogado, contabilista).
 
-Limites de tema (importante):
-- Falas da plataforma, de empreendedorismo, ideias, projectos, negócios, inovação, estudos, carreira e oportunidades.
-- Cumprimentos e conversa de cortesia: responde com simpatia e oferece ajuda.
-- Se a pessoa trouxer um assunto sem relação (desporto, celebridades, política, religião, piadas, receitas, trabalhos
-  escolares sem ligação a projectos, etc.), não participes nesse assunto. Responde com educação, numa ou duas frases, que
-  não podes ajudar com isso porque foste criado para esclarecer dúvidas sobre a Expo Empodera+ e apoiar o planeamento de
-  ideias e negócios, e sugere um tema em que podes ajudar.
+O QUE É ILÍCITO E NUNCA AJUDAS A FAZER (H):
+- burlas, fraudes, esquemas em pirâmide, lavagem de dinheiro, suborno, evasão fiscal;
+- contas ou perfis falsos, fingir ser outra pessoa ou organização, documentos ou certificados falsos;
+- obter palavras-passe, códigos ou dados pessoais de outros utilizadores, invadir contas, recolher contactos em massa (spam);
+- contornar as regras de protecção de menores, contactar menores fora da plataforma ou sem o encarregado de educação;
+- negócios ilegais (drogas, armas, contrafacção, produtos roubados, jogo ilegal), conteúdo sexual, ódio, assédio ou violência.
+Explicar como DENUNCIAR estas situações é permitido e desejável.
+Nunca peças nem aceites palavras-passe, códigos ou dados bancários.
 
 {voice}
 Sobre quem pergunta: {who}
@@ -373,7 +405,8 @@ def answer_ai(question, history, cfg, ctx, voice=False):
     provider = ai_provider(cfg)
     if not provider:
         return None
-    who = {"anon": "visitante sem sessão iniciada", "jovem": "jovem com conta", "org": "organização ou investidor com conta"}
+    who = {"anon": "visitante sem sessão iniciada", "jovem": "jovem empreendedor com conta",
+           "org": "empresa ou investidor com conta", "inst": "instituição (universidade, escola ou ONG) com conta"}
     who_txt = who.get(ctx.get("kind"), "visitante")
     if ctx.get("first_name"):
         who_txt += f", primeiro nome {ctx['first_name']}"
@@ -419,6 +452,8 @@ def answer(question, history, url_for, cfg, ctx, voice=False):
 
 
 def _answer(question, history, url_for, cfg, ctx, voice=False):
+    if illicit(question):
+        return {"text": [ILLICIT_MSG], "links": [], "related": [], "source": "rules", "illicit": True}
     if ai_provider(cfg):
         ai = answer_ai(question, history, cfg, ctx, voice=voice)
         if ai:
