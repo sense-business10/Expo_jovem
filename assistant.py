@@ -263,11 +263,24 @@ def ai_provider(cfg):
     return None
 
 
+UA = "ExpoEmpodera/1.0 (+https://expojovem-production.up.railway.app)"
+
+
 def _http_json(url, body, headers, timeout=30):
+    # User-Agent próprio: alguns serviços (atrás da Cloudflare) recusam o «Python-urllib» com 403
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                 headers=dict({"content-type": "application/json"}, **headers))
+                                 headers=dict({"content-type": "application/json", "accept": "application/json",
+                                               "user-agent": UA}, **headers))
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def _why(exc):
+    """O motivo de uma recusa (sem chaves), para os registos."""
+    try:
+        return exc.read().decode("utf-8", "replace")[:300].replace("\n", " ")
+    except Exception:
+        return ""
 
 
 def _turns(history, question):
@@ -319,11 +332,25 @@ def _ask_gemini(cfg, system, msgs):
 
 
 def _ask_groq(cfg, system, msgs):
-    data = _http_json("https://api.groq.com/openai/v1/chat/completions",
-                      {"model": cfg.get("GROQ_MODEL") or "openai/gpt-oss-120b", "max_tokens": 1500, "temperature": 0.6,
-                       "messages": [{"role": "system", "content": system}] + msgs},
-                      {"authorization": "Bearer " + cfg["GROQ_API_KEY"].strip()})
-    return ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+    headers = {"authorization": "Bearer " + cfg["GROQ_API_KEY"].strip()}
+    models = [m for m in (cfg.get("GROQ_MODEL"), "openai/gpt-oss-120b", "llama-3.3-70b-versatile",
+                          "qwen/qwen3-32b", "openai/gpt-oss-20b", "llama-3.1-8b-instant") if m]
+    last = None
+    for model in dict.fromkeys(models):  # se um modelo deixar de existir no plano grátis, tenta o seguinte
+        body = {"model": model, "max_tokens": 1500, "temperature": 0.6,
+                "messages": [{"role": "system", "content": system}] + msgs}
+        if "gpt-oss" in model:
+            body["reasoning_effort"] = "medium"  # pensa antes de responder
+        try:
+            data = _http_json("https://api.groq.com/openai/v1/chat/completions", body, headers)
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code in (400, 404):
+                log.warning("Assistente: modelo Groq %s indisponível (%s): %s", model, exc.code, _why(exc))
+                continue
+            raise
+        return ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+    raise last
 
 
 def answer_ai(question, history, cfg, ctx, voice=False):
@@ -342,7 +369,7 @@ def answer_ai(question, history, cfg, ctx, voice=False):
     try:
         text = {"anthropic": _ask_anthropic, "gemini": _ask_gemini, "groq": _ask_groq}[provider](cfg, system, msgs)
     except urllib.error.HTTPError as exc:
-        log.warning("Assistente: a IA (%s) respondeu %s", provider, exc.code)
+        log.warning("Assistente: a IA (%s) respondeu %s: %s", provider, exc.code, _why(exc))
         return None
     except Exception as exc:  # rede, tempo esgotado, resposta inválida
         log.warning("Assistente: IA (%s) indisponível (%s)", provider, exc.__class__.__name__)
