@@ -19,7 +19,7 @@
       <h1 class="ps-name">{{ person.full_name }}{% if person.badge %}{{ vbadge(20) }}{% endif %}</h1>
       {% if activity %}<p class="ps-active{{ ' is-now' if activity == 'Ativo agora' }}" data-active-label="{{ person.id }}"><i aria-hidden="true"></i><span>{{ activity }}</span></p>{% endif %}
       {% if person.area %}<p class="ps-area">{{ person.area }}</p>{% endif %}
-      <p class="ps-loc">{% if not person.area %}{{ ROLE_LABELS[person.role] }} · {% endif %}{% if person.municipality %}{{ person.municipality }}, {% endif %}{{ person.province or '' }}</p>
+      <p class="ps-loc">{% if person.official %}Conta oficial da Expo Empodera+{% elif not person.area %}{{ ROLE_LABELS[person.role] }} · {% endif %}{% if not person.official %}{% if person.municipality %}{{ person.municipality }}, {% endif %}{{ person.province or '' }}{% endif %}</p>
       <dl class="ps-stats">
         <div><dd>{{ posts|length }}</dd><dt>{{ 'publicação' if posts|length == 1 else 'publicações' }}</dt></div>
         <a href="{{ url_for('social.people', user_id=person.id, kind='seguidores') }}"><dd data-followers="{{ person.id }}">{{ counts.followers }}</dd><dt>{{ 'seguidor' if counts.followers == 1 else 'seguidores' }}</dt></a>
@@ -41,6 +41,7 @@
   <div class="ps-actions">
     {{ follow_btn(person.id, 'is-lg') }}
     {% if follows_me %}<span class="ps-tag">Segue-te</span>{% endif %}
+    {% if person.official %}<p class="ps-official">{{ vbadge(14) }}Conta oficial: publica as novidades da plataforma. Não recebe mensagens, partilhas nem comentários.</p>{% endif %}
   </div>
 
   {% if posts %}
@@ -54,7 +55,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <div class="empty-soft"><b>Ainda sem publicações</b><p>Quando {{ person.full_name.split()[0] }} publicar, aparece aqui.</p></div>
+  <div class="empty-soft"><b>Ainda sem publicações</b><p>{% if person.official %}As novidades oficiais da Expo Empodera+ aparecem aqui.{% else %}Quando {{ person.full_name.split()[0] }} publicar, aparece aqui.{% endif %}</p></div>
   {% endif %}
 </div>
 {% endblock %}

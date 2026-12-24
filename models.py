@@ -2,7 +2,7 @@
 from db import get_db
 
 CARD_SELECT = """
-    SELECT p.*, u.full_name AS author_name, u.avatar AS author_avatar, u.status AS author_status, u.badge AS author_verified,
+    SELECT p.*, u.full_name AS author_name, u.avatar AS author_avatar, u.status AS author_status, u.badge AS author_verified, u.official AS author_official,
            (SELECT stored_name FROM project_images i WHERE i.project_id = p.id ORDER BY position, id LIMIT 1) AS cover,
            (SELECT COALESCE(width, 0) || 'x' || COALESCE(height, 0) FROM project_images i3 WHERE i3.project_id = p.id
              ORDER BY position, id LIMIT 1) AS cover_dims,
@@ -203,6 +203,10 @@ def official_account(create=True):
     from werkzeug.security import generate_password_hash
     db = get_db()
     row = db.execute("SELECT * FROM users WHERE official = 1 ORDER BY id LIMIT 1").fetchone()
+    if row and not row["badge"]:
+        db.execute("UPDATE users SET badge = 1 WHERE id = ?", (row["id"],))
+        db.commit()
+        row = db.execute("SELECT * FROM users WHERE id = ?", (row["id"],)).fetchone()
     if row or not create:
         return row
     try:
@@ -217,5 +221,6 @@ def official_account(create=True):
            VALUES (?, ?, ?, 'admin', 'ativa', 1, 1, 1, ?, 0, 0, ?)""",
         (OFFICIAL_NAME, OFFICIAL_EMAIL, generate_password_hash(secrets.token_urlsafe(48)), OFFICIAL_AVATAR,
          "Conta oficial da Expo Empodera+. Comunicados importantes para toda a comunidade."))
+    db.execute("UPDATE users SET badge = 1 WHERE official = 1")
     db.commit()
     return db.execute("SELECT * FROM users WHERE official = 1 ORDER BY id LIMIT 1").fetchone()

@@ -1,0 +1,38 @@
+{% extends "admin/_layout.html" %}
+{% from "partials/macros.html" import csrf, expo_icon %}
+{% from "admin/_ui.html" import i, empty %}
+{% block title %}Publicar oficial — Administração Expo Empodera+{% endblock %}
+{% block heading %}Publicar como Expo Empodera+{% endblock %}
+{% block lead %}A publicação aparece no Início e no perfil da conta oficial, com o selo azul. Toda a gente pode gostar, guardar, partilhar e seguir a conta; ninguém lhe escreve nem comenta.{% endblock %}
+{% block actions %}<a class="adm-btn adm-btn-ghost" href="{{ url_for('social.person', user_id=official.id) }}">Ver o perfil oficial · {{ followers }} {{ 'seguidor' if followers == 1 else 'seguidores' }}</a>{% endblock %}
+{% block admin %}
+<div class="adm-grid ann">
+  <section class="adm-card">
+    <form method="post" enctype="multipart/form-data" novalidate class="ann-form">
+      {{ csrf() }}
+      <label class="adm-label" for="op-title">Título</label>
+      <input id="op-title" type="text" name="title" maxlength="140" value="{{ values.title }}" placeholder="Ex.: Inscrições abertas para a feira no Dundo"{{ finv('title', errors) }}>{{ ferr('title', errors) }}
+      <label class="adm-label" for="op-text">Texto</label>
+      <textarea id="op-text" name="text" rows="9" maxlength="8000" placeholder="A primeira linha aparece como resumo no Início."{{ finv('text', errors) }}>{{ values.text }}</textarea>{{ ferr('text', errors) }}
+      <label class="adm-label" for="op-cat">Expo</label>
+      <select id="op-cat" name="category">{% for k, e in EXPOS.items() %}<option value="{{ k }}"{{ ' selected' if values.category == k }}>{{ e.name }}</option>{% endfor %}</select>
+      <label class="adm-label" for="op-img">Fotos ou vídeos <small>(opcional, até 10; no máximo 2 vídeos)</small></label>
+      <input id="op-img" type="file" name="images" accept="image/*,video/mp4,video/quicktime,video/webm" multiple>
+      <div class="ann-act"><button class="adm-btn adm-btn-ok" type="submit">Publicar no Início</button></div>
+    </form>
+  </section>
+  <section class="adm-card">
+    <header class="adm-card-h"><h2>Publicações oficiais</h2><span class="adm-card-note">{{ posts|length }}</span></header>
+    {% if posts %}
+    <ul class="ann-list">
+      {% for p in posts %}
+      <li><a href="{{ url_for('projects.detail', project_id=p.id) }}"><b>{{ p.title }}</b></a>
+        <small>{{ p.approved_at|ago }} · {{ p.like_count }} gostos · {{ p.views }} visualizações</small>
+        <form method="post" action="{{ url_for('admin.moderate', project_id=p.id) }}" data-confirm="Retirar «{{ p.title }}» do Início?">{{ csrf() }}<input type="hidden" name="back" value="{{ url_for('admin.official_post') }}">
+          <button class="adm-btn adm-btn-quiet" name="action" value="archive" type="submit">{{ i('box', 16) }}Retirar</button></form></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="adm-more">Ainda não há publicações oficiais.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

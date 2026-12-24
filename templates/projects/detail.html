@@ -62,10 +62,12 @@
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.5-9.4-9.1C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.8 1.3 5.2 3 1.4-1.7 3-3 5.2-3 3.6 0 5.7 3.6 4.2 7.1-1.9 4.6-9.4 9.1-9.4 9.1z"/></svg>
         <span class="post-n">{{ p.like_count }}</span></a>
       {% endif %}
+      {% if not official_post %}
       <a class="post-btn" href="#comentarios" data-focus-comment aria-label="Comentários">
         <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg>
         <span class="post-n" data-comment-count>{{ n_comments }}</span>
       </a>
+      {% endif %}
       <button type="button" class="post-btn" data-share="{{ url_for('projects.detail', project_id=p.id, _external=True) }}" data-share-title="{{ p.title }}"{% if social %} data-share-sheet="{{ url_for('social.share_sheet', project_id=p.id) }}"{% endif %} aria-label="Partilhar">
         <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3L10 14.5M21.5 3l-7 18-3.5-7.5L3.5 10z"/></svg>
       </button>
@@ -113,8 +115,8 @@
     {# Só aparece o que interessa a quem está a ver #}
     {% set has_details = p.description or p.pdf_stored %}
     {% if has_details %}
-    <details class="pd-more"{% if can_details and opp %} open{% endif %}>
-      <summary><span>{{ 'Mais sobre a oportunidade' if opp else 'Detalhes para investidores' }}</span>{% if not can_details %}<small>protegido</small>{% endif %}<i aria-hidden="true"></i></summary>
+    <details class="pd-more"{% if can_details and (opp or official_post) %} open{% endif %}>
+      <summary><span>{{ 'Mais sobre a oportunidade' if opp else ('Ler tudo' if official_post else 'Detalhes para investidores') }}</span>{% if not can_details %}<small>protegido</small>{% endif %}<i aria-hidden="true"></i></summary>
       <div class="pd-more-in">
         {% if can_details %}
           {% if p.description %}<div class="pd-text" translate="no" data-clamp="10" data-clamp-style="bloco">{{ p.description|mentions|nl2br }}</div>{% endif %}
@@ -127,8 +129,10 @@
     </details>
     {% endif %}
 
-    {# Contacto / candidatura: um só botão, que abre o formulário #}
-    {% if show_contacts and not (u and u.role == 'admin') %}
+    {# Contacto / candidatura: um só botão, que abre o formulário (nunca nas publicações oficiais) #}
+    {% if official_post %}
+    <div class="pd-box pd-official">{{ vbadge(15) }}<span>Publicação oficial da Expo Empodera+. Podes gostar, guardar e partilhar; a conta oficial não recebe mensagens nem comentários.</span></div>
+    {% elif show_contacts and not (u and u.role == 'admin') %}
     <div class="pd-box"><b>Contacto de {{ author.full_name.split()[0] }}</b>
       <span><a href="mailto:{{ author.email }}">{{ author.email }}</a>{% if author.phone %} · {{ author.phone }}{% endif %}</span></div>
     {% elif contact %}
@@ -166,7 +170,7 @@
       <a class="btn btn-dark btn-block pd-cta" href="{{ url_for('auth.register', tipo='investidor') }}">Sou investidor: quero contactar</a>
     {% endif %}
 
-    {% if p.status == 'aprovado' and voting_open and not opp %}
+    {% if p.status == 'aprovado' and voting_open and not opp and not official_post %}
     <div class="pd-box pd-vote">
       {% if u and u.role == 'admin' %}
         <span><b>{{ insp.votes }}</b> voto{{ 's' if insp.votes != 1 }} nesta publicação. <a href="{{ url_for('admin.voting') }}">Ver resultados</a></span>
@@ -186,7 +190,9 @@
   {# Comentários #}
   <section class="pd-cm c-scope" id="comentarios">
     <h2 class="pd-cm-h">Comentários <span class="cm-n" data-comment-count>{{ n_comments }}</span></h2>
-    {% if p.status == 'aprovado' %}
+    {% if p.status == 'aprovado' and cctx.closed %}
+      <p class="c-staff">As publicações oficiais da Expo Empodera+ não recebem comentários.</p>
+    {% elif p.status == 'aprovado' %}
       {% if u and u.role == 'admin' %}
       <p class="c-staff">Como equipa, não comentas: vês as denúncias e decides se cada comentário fica ou sai.</p>
       {% elif cctx.can_act %}
@@ -196,7 +202,7 @@
       <p class="c-login"><a href="{{ url_for('auth.login', next=request.path) }}">Entra</a> para comentar.</p>
       {% endif %}
     {% endif %}
-    <div class="c-list cm-list" data-comment-list>{{ thread(comments, cctx) }}</div>
+    {% if not cctx.closed or comments %}<div class="c-list cm-list" data-comment-list>{{ thread(comments, cctx) }}</div>{% endif %}
   </section>
 </div>
 {% endblock %}

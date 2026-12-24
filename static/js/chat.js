@@ -339,7 +339,7 @@
     if (target) target.classList.remove("is-picked"); target = null;
   };
   var openBar = function (msg) {
-    if (msg.classList.contains("is-deleted") || msg.classList.contains("is-pending")) return;
+    if (msg.classList.contains("is-deleted") || msg.classList.contains("is-pending") || msg.classList.contains("is-official")) return; // a conta oficial não recebe reações nem respostas
     target = msg; msg.classList.add("is-picked");
     bar.querySelector("[data-delete]").hidden = !msg.classList.contains("is-mine");
     bar.querySelector("[data-copy]").hidden = !msg.querySelector(".msg-t");

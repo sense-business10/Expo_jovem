@@ -120,6 +120,9 @@ def can_view_details(user, project):
     """Regra 3.3 / 5.2: descrição completa e PDF. Oportunidades são públicas por natureza."""
     if project["category"] == "oportunidades":
         return True
+    au = get_db().execute("SELECT official FROM users WHERE id = ?", (project["author_id"],)).fetchone()
+    if au and au["official"]:  # publicações oficiais: tudo público
+        return True
     if not user:
         return False
     if user["role"] == "admin" or is_member(user["id"], project["id"]):

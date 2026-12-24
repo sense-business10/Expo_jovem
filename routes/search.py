@@ -113,7 +113,7 @@ def find_people(q, me, limit=None):
         f"""SELECT id, full_name, avatar, role, area, service, occupation, province, municipality, badge AS verified,
                    CASE WHEN COALESCE(show_active, 1) = 1 AND last_seen_at >= datetime('now', '-{ONLINE_SECONDS} seconds')
                         THEN 1 ELSE 0 END AS online
-            FROM users WHERE status = 'ativa' AND role IN ('jovem', 'investidor', 'instituicao') AND profile_done = 1""").fetchall()
+            FROM users WHERE status = 'ativa' AND (role IN ('jovem', 'investidor', 'instituicao') OR official = 1) AND profile_done = 1""").fetchall()
     fq = fold(q).strip()
     hits = []
     for r in rows:

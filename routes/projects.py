@@ -153,6 +153,7 @@ def detail(project_id):
         can_edit=can_edit_project(user, project), can_details=can_view_details(user, project),
         author_is_minor=(age_from(author["birth_date"]) or 99) < 18,
         voting_open=get_setting("voting_open") == "1", video_id=youtube_id(project["video_url"]),
+        official_post=_official_author(project["author_id"]),
     )
 
 
@@ -570,7 +571,13 @@ def comment_ctx(user, project):
         "u": user, "admin": bool(user) and user["role"] == "admin",
         "can_act": bool(user) and user["status"] == "ativa" and user["role"] in COMMENT_ROLES,
         "post_author": project["author_id"],
+        "closed": _official_author(project["author_id"]),
     }
+
+
+def _official_author(user_id):
+    row = get_db().execute("SELECT official FROM users WHERE id = ?", (user_id,)).fetchone()
+    return bool(row and row["official"])
 
 
 def comment_thread(project_id, user):
@@ -616,6 +623,10 @@ def comment(project_id):
     user = current_user()
     db = get_db()
     wants_json = request.headers.get("X-Requested-With") == "fetch"
+    if _official_author(project["author_id"]):  # a conta oficial não recebe comentários
+        if wants_json:
+            return jsonify(error="As publicações oficiais não recebem comentários."), 403
+        abort(403)
     body = clean(request.form.get("body"), 500)
     photo = request.files.get("image")
     has_photo = bool(photo and photo.filename)
@@ -834,6 +845,8 @@ def request_contact(project_id):
     verify_csrf()
     user = current_user()
     project = _approved_or_404(project_id)
+    if _official_author(project["author_id"]):
+        abort(403)
     is_opp = project["category"] == OPPORTUNITY
     # Jovens candidatam-se a Oportunidades; investidores e organizações contactam projetos
     if (user["role"] == "jovem") != is_opp:

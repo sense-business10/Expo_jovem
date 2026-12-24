@@ -15,7 +15,7 @@ MAX_SHARE = 20
 def _person_or_404(user_id):
     """Só contas ativas que publicam têm perfil público (a equipa não)."""
     row = get_db().execute(
-        "SELECT * FROM users WHERE id = ? AND status = 'ativa' AND role IN ('jovem', 'instituicao', 'investidor')",
+        "SELECT * FROM users WHERE id = ? AND status = 'ativa' AND (role IN ('jovem', 'instituicao', 'investidor') OR official = 1)",
         (user_id,)).fetchone()
     if not row:
         abort(404)
@@ -101,7 +101,7 @@ def share_sheet(project_id):
 @role_required(*SOCIAL_ROLES)
 def share(project_id):
     """Envia a publicação para as conversas escolhidas (aparece como um cartão, como no Instagram)."""
-    from routes.chat import direct_conversation, post_message
+    from routes.chat import can_post_in, direct_conversation, post_message
     verify_csrf()
     me = current_user()
     db = get_db()
@@ -114,8 +114,7 @@ def share(project_id):
         if not num.isdigit():
             continue
         if kind == "c":  # conversa onde já estou (pessoa ou grupo)
-            if db.execute("SELECT 1 FROM conversation_members WHERE conversation_id = ? AND user_id = ?",
-                          (int(num), me["id"])).fetchone():
+            if can_post_in(int(num), me):  # nunca na conversa com a conta oficial ou com a equipa
                 convs.append(int(num))
         elif kind == "u" and int(num) in following_ids(me["id"]):  # alguém que eu sigo
             other = db.execute("SELECT * FROM users WHERE id = ?", (int(num),)).fetchone()

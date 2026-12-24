@@ -32,7 +32,7 @@
 {%- else -%}
 {%- set mine = m.sender_id == u.id -%}
 {%- set big = (not m.deleted) and (not m.file_kind) and (m.body|emoji_only) -%}
-<div class="msg {{ 'is-mine' if mine else 'is-theirs' }}{{ ' is-share' if m.kind == 'post' and not m.deleted }}{{ ' is-poll' if m.kind == 'poll' and not m.deleted }}{{ ' is-big' if big }}{{ ' is-heart' if big and m.body.strip() in ('❤️', '❤', '😍', '🥰') }}{{ ' is-deleted' if m.deleted }}{{ ' is-voice' if m.file_kind == 'audio' and not m.deleted }}" id="m{{ m.id }}" data-mid="{{ m.id }}" data-day="{{ m.created_at|chat_day }}" data-sender="{{ m.sender_id }}" data-qname="{{ m.full_name or '' }}" data-qtext="{{ m.snippet }}"{% if m.file_kind == 'image' and not m.deleted %} data-qimg="{{ url_for('chat.file', name=m.file_stored) }}"{% endif %}>
+<div class="msg {{ 'is-mine' if mine else 'is-theirs' }}{{ ' is-share' if m.kind == 'post' and not m.deleted }}{{ ' is-poll' if m.kind == 'poll' and not m.deleted }}{{ ' is-big' if big }}{{ ' is-heart' if big and m.body.strip() in ('❤️', '❤', '😍', '🥰') }}{{ ' is-deleted' if m.deleted }}{{ ' is-voice' if m.file_kind == 'audio' and not m.deleted }}{{ ' is-official' if m.official }}" id="m{{ m.id }}" data-mid="{{ m.id }}" data-day="{{ m.created_at|chat_day }}" data-sender="{{ m.sender_id }}" data-qname="{{ m.full_name or '' }}" data-qtext="{{ m.snippet }}"{% if m.file_kind == 'image' and not m.deleted %} data-qimg="{{ url_for('chat.file', name=m.file_stored) }}"{% endif %}>
   {% if conv.kind == 'group' and not mine %}<span class="msg-av" aria-hidden="true">{{ avatar_html(m.full_name or '?', m.avatar) }}</span>{% endif %}
   <div class="msg-col">
     <div class="msg-b">

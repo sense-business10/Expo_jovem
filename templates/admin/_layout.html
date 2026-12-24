@@ -7,7 +7,7 @@
 {% set ac = admin_counts or {} %}
 <div class="adm">
   <nav class="adm-tabs" aria-label="Secções da administração">
-    {% for key, label, n in [('admin.index', 'Painel', 0), ('admin.projects', 'Publicações', ac.review), ('admin.users', 'Contas', 0), ('admin.comments', 'Denúncias', ac.reported), ('admin.voting', 'Votação', 0), ('admin.announcements', 'Comunicados', 0), ('admin.feedback', 'Avaliações', ac.feedback), ('admin.audit', 'Registo', 0)] %}
+    {% for key, label, n in [('admin.index', 'Painel', 0), ('admin.projects', 'Publicações', ac.review), ('admin.users', 'Contas', 0), ('admin.comments', 'Denúncias', ac.reported), ('admin.voting', 'Votação', 0), ('admin.announcements', 'Comunicados', 0), ('admin.official_post', 'Publicar oficial', 0), ('admin.feedback', 'Avaliações', ac.feedback), ('admin.audit', 'Registo', 0)] %}
     <a href="{{ url_for(key) }}" class="{{ 'on' if ep == key }}"{% if ep == key %} aria-current="page"{% endif %}>{{ label }}{% if n %}<i>{{ n }}</i>{% endif %}</a>
     {% endfor %}
   </nav>

@@ -528,8 +528,8 @@ def recent_conversations(user_id, limit=8):
     out = []
     for r in rows:
         others = _others(r["id"], user_id)
-        if r["kind"] == "direct" and not others:
-            continue
+        if r["kind"] == "direct" and (not others or others[0]["official"] or others[0]["role"] == "admin"):
+            continue  # a conta oficial e a equipa não recebem mensagens nem partilhas
         out.append({"id": r["id"], "kind": r["kind"], "title": _title(r, others), "photo": r["photo"],
                     "peer": others[0] if r["kind"] == "direct" else None, "n": len(others) + 1})
     return out
@@ -629,6 +629,16 @@ def info(conv_id):
 
 def _json(**kw):
     return jsonify(**kw)
+
+
+def can_post_in(conv_id, user):
+    """Pode esta pessoa pôr alguma coisa nesta conversa? (nunca na conversa com a conta oficial)"""
+    db = get_db()
+    conv = db.execute("SELECT * FROM conversations WHERE id = ?", (conv_id,)).fetchone()
+    me = db.execute("SELECT * FROM conversation_members WHERE conversation_id = ? AND user_id = ?", (conv_id, user["id"])).fetchone()
+    if not conv or not me:
+        return False
+    return _send_problem(conv, me, user, count=False) is None
 
 
 def _send_problem(conv, me, user, count=True):
@@ -830,6 +840,8 @@ def react(msg_id):
     m = db.execute("SELECT * FROM messages WHERE id = ? AND deleted = 0 AND kind IN ('text', 'post', 'poll')", (msg_id,)).fetchone()
     if not m or not _member(m["conversation_id"], user["id"]):
         abort(404)
+    if db.execute("SELECT 1 FROM users WHERE id = ? AND official = 1", (m["sender_id"] or 0,)).fetchone():
+        return _json(error="A conta oficial não recebe respostas nem reações."), 403
     emoji = request.form.get("emoji", "")
     if emoji not in REACTIONS:
         abort(400)

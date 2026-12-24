@@ -41,6 +41,7 @@ ACTION_LABELS = {
     "USER_BADGE": ("Deu o selo azul", "admin"),
     "USER_UNBADGE": ("Tirou o selo azul", "admin"),
     "ANNOUNCEMENT_SENT": ("Comunicado enviado a todas as contas", "admin"),
+    "OFFICIAL_POST": ("Publicação da conta oficial", "admin"),
     "ANNOUNCEMENT_RATED": ("Avaliou um comunicado", "conta"),
     "OAUTH_LINK": ("Ligou a conta Google ou Apple", "sessao"),
     "LOGIN_FAILED": ("Tentativa de entrada falhada", "sessao"),
@@ -694,3 +695,39 @@ def feedback():
     set_setting("feedback_seen_id", str(last))
     return render_template("admin/feedback.html", anns=anns, ann=ann, estado=estado, q=q, stars=stars, rows=rows,
                            pending=pending, summary=summary, tabs=FEEDBACK_TABS, tab_counts=counts, seen=seen)
+
+
+# ------------------------------------------------------------------ Publicações da conta oficial
+
+@bp.route("/publicar-oficial", methods=["GET", "POST"])
+@role_required("admin")
+def official_post():
+    """A equipa publica no Início em nome da conta oficial «Expo Empodera+» (com selo)."""
+    from models import official_account
+    from routes.projects import _handle_files
+    db = get_db()
+    official = official_account()
+    values, errors = {"title": "", "text": "", "category": "comunidades"}, {}
+    if request.method == "POST":
+        verify_csrf()
+        values = {"title": clean(request.form.get("title"), 140).strip(), "text": clean(request.form.get("text"), 8000).strip(),
+                  "category": request.form.get("category") if request.form.get("category") in EXPOS else "comunidades"}
+        if len(values["title"]) < 4:
+            errors["title"] = "Escreve um título."
+        if len(values["text"]) < 10:
+            errors["text"] = "Escreve o texto da publicação."
+        if not errors:
+            summary = values["text"].split("\n")[0][:300]
+            pid = db.execute(
+                """INSERT INTO projects (author_id, title, summary, description, category, phase, pdf_visibility, status, approved_at)
+                   VALUES (?, ?, ?, ?, ?, '', 'investidores', 'aprovado', CURRENT_TIMESTAMP)""",
+                (official["id"], values["title"], summary, values["text"], values["category"])).lastrowid
+            db.commit()
+            problems = _handle_files(pid, 0)
+            log_action(current_user()["id"], "OFFICIAL_POST", values["title"])
+            flash("Publicado no Início pela conta oficial Expo Empodera+." + (" " + " ".join(problems) if problems else ""), "success")
+            return redirect(url_for("admin.official_post"))
+    posts = project_cards("p.author_id = ? AND p.status = 'aprovado'", (official["id"],), "p.approved_at DESC", limit=30)
+    from models import follow_counts
+    return render_template("admin/official_post.html", values=values, errors=errors, posts=posts, official=official,
+                           followers=follow_counts(official["id"])["followers"])

@@ -5348,3 +5348,11 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 .pr-place { display: inline-flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pr-place svg { flex: none; color: var(--brand); }
 .pr-txt mark { background: none; color: var(--brand); font-weight: 800; padding: 0; }
+.ps-official { display: flex; align-items: flex-start; gap: 6px; width: 100%; margin: 8px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.ps-official .vbadge { flex: none; margin-top: 1px; }
+.pd-official { display: flex; align-items: flex-start; gap: 8px; }
+.pd-official .vbadge { flex: none; margin-top: 2px; }
+.ann-list li form { margin-top: 4px; }
+.ps-actions { flex-wrap: wrap; }
+.ps-official { flex-basis: 100%; }
+.pd-box.pd-official { flex-wrap: nowrap; justify-content: flex-start; align-items: flex-start; gap: 8px; }
