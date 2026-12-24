@@ -229,10 +229,10 @@ def complete_profile():
                                     "Se representas uma empresa ou organização, cria uma conta de organização.")
         elif age < 18:
             minor = True
-            if len(clean(form.get("guardian_name"), 120)) < 3:
-                errors["guardian_name"] = "Indica o nome do encarregado de educação."
-            if not valid_email(clean(form.get("guardian_contact"), 190)):
-                errors["guardian_contact"] = "Indica o email do encarregado de educação."
+            # encarregado opcional: se indicado, recebe os contactos que o jovem aceitar (a conta não espera por ele)
+            gc = clean(form.get("guardian_contact"), 190)
+            if gc and not valid_email(gc):
+                errors["guardian_contact"] = "Confirma o email do encarregado (ou deixa em branco)."
         if form.get("province") not in PROVINCES:
             errors["province"] = "Escolhe a província."
         municipality = clean_place(form.get("municipality"))
@@ -262,17 +262,12 @@ def complete_profile():
                       WHERE id = ?""",
                    (name, form.get("birth_date"), form["province"], municipality, area, area, service or None,
                     ",".join(stored) or None, 0 if minor or form.get("in_directory") != "on" else 1, user["id"]))
-        if minor:
-            db.execute("INSERT OR REPLACE INTO guardians (user_id, name, contact, token) VALUES (?, ?, ?, ?)",
-                       (user["id"], clean(form.get("guardian_name"), 120),
+        if minor and clean(form.get("guardian_contact"), 190):
+            db.execute("INSERT OR REPLACE INTO guardians (user_id, name, contact, token, approved_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)",
+                       (user["id"], clean(form.get("guardian_name"), 120) or "Encarregado de educação",
                         clean(form.get("guardian_contact"), 190).lower(), secrets.token_urlsafe(32)))
-            db.execute("UPDATE users SET status = 'pendente_encarregado' WHERE id = ? AND status = 'ativa'", (user["id"],))
         db.commit()
         log_action(user["id"], "PROFILE_COMPLETED", area)
-        fresh = db.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
-        if minor:
-            _ask_guardian(fresh)
-            return render_template("auth/pending.html", state="pendente_encarregado", name=name.split()[0])
         return redirect(url_for("auth.welcome"))
     return render_template("auth/complete.html", form=form, errors=errors, provinces=PROVINCES, **_area_ctx())
 
@@ -337,22 +332,9 @@ def _activate(user, confirmed=True):
     """Decide o estado da conta (ativa, ou à espera do encarregado se for menor) e devolve-o.
     confirmed=True quando o email ficou confirmado (código, link, Google/Apple)."""
     db = get_db()
-    if user["role"] == "jovem":
-        guardian = db.execute("SELECT * FROM guardians WHERE user_id = ?", (user["id"],)).fetchone()
-        if guardian and not guardian["approved_at"]:
-            new_status = "pendente_encarregado"
-            send_email(guardian["contact"], f"Autorização para {user['full_name']} — Expo Empodera+",
-                       _link("auth.guardian_approve", token=guardian["token"]),
-                       intro=f"{user['full_name']} criou conta na Expo Empodera+, a plataforma onde jovens angolanos partilham "
-                             "ideias e se candidatam a oportunidades. Como tem menos de 18 anos, precisa da tua autorização "
-                             "antes de publicar.",
-                       button="Ver e autorizar", show_link=False)
-        else:
-            new_status = "ativa"
-    else:
-        # Organizações e empresas não dependem de ninguém: confirmado o email, a conta fica logo ativa.
-        # A verificação da equipa é um passo à parte (users.verified) e não bloqueia a conta.
-        new_status = "ativa"
+    # Todas as contas ficam logo ativas, menores incluídos: ninguém espera pela aprovação do encarregado.
+    # A verificação das organizações pela equipa é um passo à parte (users.verified) e não bloqueia a conta.
+    new_status = "ativa"
     if confirmed:
         db.execute("""UPDATE users SET status = ?, email_confirmed = 1, email_token = NULL, email_code_hash = NULL,
                       email_code_expires = NULL, email_code_attempts = 0 WHERE id = ?""", (new_status, user["id"]))
@@ -483,10 +465,9 @@ def _validate_registration(tipo, form, social=False):
         elif age > cfg["MAX_AGE"]:
             add("birth_date", f"A Expo Empodera+ é para jovens até {cfg['MAX_AGE']} anos. Podes registar-te como investidor ou organização.")
         elif age < 18:
-            if len(clean(form.get("guardian_name"), 120)) < 3:
-                add("guardian_name", "Indica o nome do encarregado de educação.")
-            if not valid_email(clean(form.get("guardian_contact"), 190)):
-                add("guardian_contact", "Indica o email do encarregado de educação.")
+            gc = clean(form.get("guardian_contact"), 190)
+            if gc and not valid_email(gc):
+                add("guardian_contact", "Confirma o email do encarregado (ou deixa em branco).")
         if form.get("occupation") and form.get("occupation") not in OCCUPATIONS:
             add("occupation", "Escolhe uma ocupação da lista.")
     elif tipo == "instituicao":
@@ -525,10 +506,10 @@ def _create_account(tipo, form, email, social=None):
     )
     uid = cur.lastrowid
 
-    if tipo == "jovem" and (age_from(form.get("birth_date")) or 99) < 18:
-        db.execute("INSERT INTO guardians (user_id, name, contact, token) VALUES (?, ?, ?, ?)",
-                   (uid, clean(form.get("guardian_name"), 120), clean(form.get("guardian_contact"), 190).lower(),
-                    secrets.token_urlsafe(32)))
+    if tipo == "jovem" and (age_from(form.get("birth_date")) or 99) < 18 and clean(form.get("guardian_contact"), 190):
+        db.execute("INSERT INTO guardians (user_id, name, contact, token, approved_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)",
+                   (uid, clean(form.get("guardian_name"), 120) or "Encarregado de educação",
+                    clean(form.get("guardian_contact"), 190).lower(), secrets.token_urlsafe(32)))
     elif tipo == "instituicao":
         inst = db.execute(
             "INSERT INTO institutions (name, type, nif, province, user_id, status) VALUES (?, ?, ?, ?, ?, 'pendente')",

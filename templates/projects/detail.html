@@ -136,7 +136,7 @@
       {% elif contact.status == 'recusado' %}<div class="pd-box is-no">{{ 'A entidade não avançou com a tua candidatura.' if opp else 'O autor recusou o pedido de contacto.' }}</div>
       {% elif author_is_minor and guardian %}<div class="pd-box"><b>Pedido aceite. Fala com o encarregado de educação</b>
         <span>{{ guardian.name }} · <a href="mailto:{{ guardian.contact }}">{{ guardian.contact }}</a>. O autor é menor, por isso o contacto faz-se com a família.</span></div>
-      {% elif author_is_minor %}<div class="pd-box">Pedido aceite. O autor é menor: o encarregado de educação recebeu os teus dados e vai entrar em contacto.</div>{% endif %}
+      {% elif author_is_minor %}<div class="pd-box">Pedido aceite. O autor é menor, por isso os dados de contacto dele não são partilhados. Para avançar, fala com a equipa Expo Empodera+, que faz a ligação em segurança.</div>{% endif %}
     {% elif opp and p.status == 'aprovado' and (p.deadline|days_left or 0) >= 0 %}
       {% if p.apply_url %}<a class="btn btn-primary btn-block pd-cta" href="{{ p.apply_url }}" target="_blank" rel="noopener noreferrer">Candidatar-me no site da entidade</a>{% endif %}
       {% if u and u.role == 'jovem' and u.status == 'ativa' and u.id != p.author_id %}

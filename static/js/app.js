@@ -345,7 +345,7 @@
       var age = t.getFullYear() - b.getFullYear() - ((t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) ? 1 : 0);
       guardian.classList.toggle("hidden", age >= 18);
       var dirF = document.getElementById("dir-field"); if (dirF) dirF.hidden = age < 18;
-      guardian.querySelectorAll("input").forEach(function (i) { i.required = age < 18; });
+      guardian.querySelectorAll("input").forEach(function (i) { i.required = false; }); // encarregado opcional
     };
     birth.addEventListener("change", check);
     check();

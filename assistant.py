@@ -229,7 +229,7 @@ def personal_note(entry_id, ctx):
 # ------------------------------------------------------------------------------------------------- IA (opcional)
 
 FACTS = """- Contas: qualquer pessoa cria conta com email e palavra-passe (ou Google) e entra logo; confirmar o email é opcional. Organizações/empresas criam «Conta de organização» (nome, email, telefone do responsável). Ninguém da equipa aprova contas; a equipa só modera denúncias e pode suspender.
-- Jovens dos 14 aos 35 anos. Menores de 18: o encarregado de educação autoriza a conta por email; se um menor aceitar um pedido de contacto, quem pediu recebe o contacto do encarregado, nunca o do menor.
+- Jovens dos 14 aos 35 anos. Contas de menores de 18 ficam ativas logo (sem autorização do encarregado). Os contactos de um menor nunca são mostrados; o encarregado de educação é opcional e, se indicado, recebe os contactos que o menor aceitar.
 - 7 Expos: Empreendedorismo, Academia, Ciência e Investigação, Tecnologia e Inovação, Talentos, Comunidades, e Oportunidades (só organizações publicam: estágios, emprego, bolsas, concursos, financiamento).
 - Publicar: botão + ; aparece logo no Início. O autor escolhe se o plano/PDF fica visível a qualquer investidor com conta ou só a quem ele aceitar.
 - Investidores/organizações: exploram as Expos e tocam em «Pedir contacto» (mensagem com 20+ caracteres). O jovem aceita ou recusa em Perfil → Pedidos recebidos; ao aceitar, quem pediu vê email e telefone.

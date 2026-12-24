@@ -70,10 +70,10 @@ def _migrate(db):
         db.execute("ALTER TABLE users ADD COLUMN email_confirmed INTEGER NOT NULL DEFAULT 0")
         db.execute("UPDATE users SET email_confirmed = 1 WHERE status != 'pendente_email'")
     if ucols0:
-        db.execute("""UPDATE users SET status = CASE WHEN EXISTS (SELECT 1 FROM guardians g WHERE g.user_id = users.id
-                                                              AND g.approved_at IS NULL) THEN 'pendente_encarregado'
-                                                ELSE 'ativa' END
-                      WHERE status = 'pendente_email'""")
+        db.execute("UPDATE users SET status = 'ativa' WHERE status = 'pendente_email'")
+        # menores: a conta deixou de esperar pelo encarregado; o encarregado indicado passa a receber os contactos
+        db.execute("UPDATE users SET status = 'ativa' WHERE status = 'pendente_encarregado'")
+        db.execute("UPDATE guardians SET approved_at = CURRENT_TIMESTAMP WHERE approved_at IS NULL")
     from constants import LEGACY_CATEGORIES
     cols = {r[1] for r in db.execute("PRAGMA table_info(projects)").fetchall()}
     for col in ("subtype", "deadline", "apply_url"):

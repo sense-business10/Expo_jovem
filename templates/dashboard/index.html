@@ -131,7 +131,7 @@
           {% if (age_from(c.author_birth) or 99) >= 18 %}
           <p>✉ <a href="mailto:{{ c.author_email }}">{{ c.author_email }}</a>{% if c.author_phone %} · {{ c.author_phone }}{% endif %}</p>
           {% elif c.guardian_contact %}<p>O autor é menor. Fala com o encarregado de educação, {{ c.guardian_name }}: ✉ <a href="mailto:{{ c.guardian_contact }}">{{ c.guardian_contact }}</a>. Já recebeu os teus dados por email.</p>
-          {% else %}<p>O autor é menor. O encarregado de educação recebeu os teus dados por email e vai entrar em contacto.</p>{% endif %}
+          {% else %}<p>O autor é menor, por isso os dados de contacto dele não são partilhados. Para avançar, fala com a equipa Expo Empodera+, que faz a ligação em segurança.</p>{% endif %}
         {% endif %}
       </div>
       <div>{{ status_badge(c.status) }}</div>

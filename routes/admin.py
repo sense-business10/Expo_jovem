@@ -19,7 +19,7 @@ PROJECT_TAB_LABELS = {"em_revisao": "Por rever", "aprovado": "Publicadas", "reje
 # Organizações já ativas que a equipa ainda não verificou
 UNVERIFIED = "status = 'ativa' AND verified = 0 AND role IN ('investidor', 'instituicao')"
 # A equipa não aprova contas: cada pessoa ativa a sua ao confirmar o email. Aqui só se gere e modera.
-USER_TABS = {"ativa": "Ativas", "suspensa": "Suspensas", "todas": "Todas"}
+USER_TABS = {"ativa": "Ativas", "por_ativar": "Por ativar", "suspensa": "Suspensas", "todas": "Todas"}
 REJECT_REASONS = (
     "Falta informação: explica melhor o que fazes, para quem e em que fase estás.",
     "As imagens não mostram o projeto. Junta fotografias reais ou capturas de ecrã.",
@@ -278,7 +278,9 @@ def _user_filters():
     role = request.args.get("tipo", "")
     q = clean(request.args.get("q"), 80)
     where, params = ["u.status != 'eliminada'"], []
-    if estado == "por_verificar":
+    if estado == "por_ativar":
+        where.append("u.status LIKE 'pendente%'")
+    elif estado == "por_verificar":
         where.append("u.status = 'ativa' AND u.verified = 0 AND u.role IN ('investidor', 'instituicao')")
     elif estado != "todas":
         where.append("u.status = ?")
@@ -309,6 +311,7 @@ def users():
     tab_counts = dict(get_db().execute(
         "SELECT status, COUNT(*) FROM users WHERE status != 'eliminada' GROUP BY status").fetchall())
     tab_counts["todas"] = sum(tab_counts.values())
+    tab_counts["por_ativar"] = sum(n for k, n in tab_counts.items() if str(k).startswith("pendente"))
     return render_template("admin/users.html", users=rows, estado=estado, tipo=role, q=q,
                            tab_counts=tab_counts, tabs=USER_TABS)
 
@@ -327,14 +330,14 @@ def user_status(user_id):
     if not target:
         abort(404)
     action = request.form.get("action")
-    if action == "approve" and target["status"] == "pendente_aprovacao":
-        db.execute("UPDATE users SET status = 'ativa', verified = 1 WHERE id = ?", (user_id,))
+    if action == "approve" and str(target["status"]).startswith("pendente"):
+        db.execute("UPDATE users SET status = 'ativa' WHERE id = ?", (user_id,))
+        db.execute("UPDATE guardians SET approved_at = COALESCE(approved_at, CURRENT_TIMESTAMP) WHERE user_id = ?", (user_id,))
         db.execute("UPDATE institutions SET status = 'aprovada' WHERE user_id = ?", (user_id,))
-        flash(f"A conta de {target['full_name']} foi aprovada.", "success")
-        send_email(target["email"], "A tua conta foi aprovada — Expo Empodera+", _link("auth.login"), show_link=False,
-                   intro="A equipa Expo Empodera+ verificou os teus dados e a tua conta já está ativa. "
-                         "Já podes publicar oportunidades e contactar jovens.",
-                   button="Entrar na Expo Empodera+", heading="A tua conta foi aprovada")
+        flash(f"A conta de {target['full_name']} está ativa: já pode entrar normalmente.", "success")
+        send_email(target["email"], "A tua conta está ativa — Expo Empodera+", _link("auth.login"), show_link=False,
+                   intro="A equipa Expo Empodera+ ativou a tua conta. Já podes entrar e usar a plataforma normalmente.",
+                   button="Entrar na Expo Empodera+", heading="A tua conta está ativa")
     elif (action == "verify" and target["status"] == "ativa" and not target["verified"]
           and target["role"] in ("investidor", "instituicao")):
         db.execute("UPDATE users SET verified = 1 WHERE id = ?", (user_id,))

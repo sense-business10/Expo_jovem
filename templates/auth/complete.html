@@ -21,10 +21,10 @@
       <input type="date" id="birth_date" name="birth_date" value="{{ form.birth_date }}" required aria-describedby="birth-help"{{ finv('birth_date', errors) }}>{{ ferr('birth_date', errors) }}
       <small class="fx-help" id="birth-help">Não aparece no perfil. A Expo Empodera+ é para quem tem entre 14 e 35 anos.</small></div>
     <div id="guardian-fields" class="guardian hidden">
-      <p><b>Tens menos de 18 anos.</b> O teu encarregado de educação recebe um email para autorizar a conta.</p>
-      <div class="fx"><label for="guardian_name">Nome do encarregado</label>
+      <p><b>Tens menos de 18 anos.</b> A tua conta fica ativa logo. Se quiseres, indica o teu encarregado de educação (opcional): é ele que recebe os contactos de empresas que aceitares.</p>
+      <div class="fx"><label for="guardian_name">Nome do encarregado <small>(opcional)</small></label>
         <input type="text" id="guardian_name" name="guardian_name" value="{{ form.guardian_name }}" maxlength="120"{{ finv('guardian_name', errors) }}>{{ ferr('guardian_name', errors) }}</div>
-      <div class="fx"><label for="guardian_contact">Email do encarregado</label>
+      <div class="fx"><label for="guardian_contact">Email do encarregado <small>(opcional)</small></label>
         <input type="email" id="guardian_contact" name="guardian_contact" value="{{ form.guardian_contact }}" maxlength="190" inputmode="email" autocapitalize="off"{{ finv('guardian_contact', errors) }}>{{ ferr('guardian_contact', errors) }}</div>
     </div>
     <div class="fx-row">
