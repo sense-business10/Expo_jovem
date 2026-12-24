@@ -38,7 +38,8 @@ ACTION_LABELS = {
     "DATA_EXPORT": ("Exportou os próprios dados", "conta"),
     "NOTIFY_PREFS": ("Alterou as notificações", "conta"),
     "LOGIN_SUCCESS": ("Entrou na conta", "sessao"),
-    "USER_UNVERIFY": ("Tirou o selo de conta verificada", "admin"),
+    "USER_BADGE": ("Deu o selo azul", "admin"),
+    "USER_UNBADGE": ("Tirou o selo azul", "admin"),
     "ANNOUNCEMENT_SENT": ("Comunicado enviado a todas as contas", "admin"),
     "ANNOUNCEMENT_RATED": ("Avaliou um comunicado", "conta"),
     "OAUTH_LINK": ("Ligou a conta Google ou Apple", "sessao"),
@@ -68,7 +69,7 @@ ACTION_LABELS = {
     "PROJECT_REJECT": ("Rejeitou uma publicação", "admin"),
     "PROJECT_ARCHIVE": ("Arquivou uma publicação", "admin"),
     "PROJECT_EVENT": ("Atualizou stand ou prémio", "admin"),
-    "USER_VERIFY": ("Deu o selo de conta verificada", "admin"),
+    "USER_VERIFY": ("Verificou uma organização", "admin"),
     "USER_APPROVE": ("Aprovou uma conta", "admin"),
     "USER_SUSPEND": ("Suspendeu uma conta", "admin"),
     "USER_REACTIVATE": ("Reativou uma conta", "admin"),
@@ -334,13 +335,17 @@ def user_status(user_id):
                    intro="A equipa Expo Empodera+ verificou os teus dados e a tua conta já está ativa. "
                          "Já podes publicar oportunidades e contactar jovens.",
                    button="Entrar na Expo Empodera+", heading="A tua conta foi aprovada")
-    elif action == "verify" and target["status"] == "ativa" and not target["verified"] and target["role"] != "admin":
+    elif (action == "verify" and target["status"] == "ativa" and not target["verified"]
+          and target["role"] in ("investidor", "instituicao")):
         db.execute("UPDATE users SET verified = 1 WHERE id = ?", (user_id,))
         db.execute("UPDATE institutions SET status = 'aprovada' WHERE user_id = ?", (user_id,))
-        flash(f"A conta de {target['full_name']} foi verificada: o selo aparece ao lado do nome.", "success")
-    elif action == "unverify" and target["verified"] and target["role"] != "admin":
-        db.execute("UPDATE users SET verified = 0 WHERE id = ?", (user_id,))
-        flash(f"O selo de {target['full_name']} foi retirado.", "info")
+        flash(f"A organização {target['full_name']} foi verificada.", "success")
+    elif action == "badge" and target["status"] == "ativa" and not target["badge"] and target["role"] != "admin":
+        db.execute("UPDATE users SET badge = 1 WHERE id = ?", (user_id,))
+        flash(f"{target['full_name']} tem agora o selo azul ao lado do nome.", "success")
+    elif action == "unbadge" and target["badge"] and target["role"] != "admin":
+        db.execute("UPDATE users SET badge = 0 WHERE id = ?", (user_id,))
+        flash(f"O selo azul de {target['full_name']} foi retirado.", "info")
     elif action == "suspend" and target["role"] != "admin" and target["status"] != "suspensa":
         db.execute("UPDATE users SET status = 'suspensa', session_version = session_version + 1 WHERE id = ?", (user_id,))
         flash(f"A conta de {target['full_name']} foi suspensa. A pessoa deixou de conseguir entrar.", "info")

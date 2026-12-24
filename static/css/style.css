@@ -5255,9 +5255,9 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 .ps-name .vbadge, .pf-name .vbadge { margin-left: 6px; vertical-align: -2px; }
 .post-who b .vbadge, .rv-author b .vbadge, .who .vbadge, .c-name .vbadge, .ls-who b .vbadge, .dc-who b .vbadge { margin-left: 4px; vertical-align: -2px; }
 
-/* ---------- Logótipo em duas linhas: «Expo» em cima, «Empodera» em baixo, o «+» à frente das duas ---------- */
-.bw { display: inline-flex; align-items: center; gap: .1em; line-height: 1; vertical-align: middle; }
-.bw-t { display: grid; justify-items: start; }
-.bw-1 { font-size: .74em; font-weight: 700; letter-spacing: .02em; line-height: 1; opacity: .82; }
-.bw-2 { font-size: 1em; line-height: .98; letter-spacing: -.025em; }
-.bp.bw-p { flex: none; width: 1.3em; height: 1.3em; margin-left: .06em; fill: currentColor; align-self: center; }
+/* ---------- Logótipo em duas linhas: «Expo» em cima, «Empodera» em baixo, o «+» pequeno à frente das duas ---------- */
+.bw { display: inline-flex; align-items: center; gap: .16em; font-size: .86em; line-height: 1; vertical-align: middle; }
+.bw-t { display: grid; justify-items: start; row-gap: .04em; }
+.bw-1 { font-size: .66em; font-weight: 600; letter-spacing: .06em; line-height: 1; text-transform: uppercase; opacity: .7; }
+.bw-2 { font-size: 1em; line-height: .95; letter-spacing: -.02em; }
+.bp.bw-p { flex: none; width: .78em; height: .78em; margin-left: 0; fill: currentColor; align-self: center; }

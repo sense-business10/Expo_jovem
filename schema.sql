@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS users (
     service_photos  TEXT,                             -- fotos do serviço, separadas por vírgulas (até 6)
     in_directory    INTEGER NOT NULL DEFAULT 1,       -- aparece na pesquisa de profissionais e fornecedores
     profile_done    INTEGER NOT NULL DEFAULT 1,       -- 0 = criou conta em 3 passos e ainda falta o nome e a idade
+    badge           INTEGER NOT NULL DEFAULT 0,       -- selo azul ao lado do nome (dado só pela equipa)
     official        INTEGER NOT NULL DEFAULT 0        -- 1 = conta oficial «Expo Empodera+» (só envia comunicados; ninguém entra nela)
 );
 

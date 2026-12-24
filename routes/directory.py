@@ -65,7 +65,7 @@ def index():
     db = get_db()
     total = db.execute(f"SELECT COUNT(*) FROM users u WHERE {where}", params).fetchone()[0]
     rows = [dict(r) for r in db.execute(
-        f"""SELECT u.id, u.full_name, u.avatar, u.verified, u.area, u.province, u.municipality, u.service, u.service_photos
+        f"""SELECT u.id, u.full_name, u.avatar, u.badge AS verified, u.area, u.province, u.municipality, u.service, u.service_photos
             FROM users u WHERE {where}
             ORDER BY (COALESCE(u.service_photos, '') != '') + (COALESCE(u.service, '') != '') DESC,
                      u.last_seen_at DESC, u.id DESC LIMIT ? OFFSET ?""", (*params, PAGE + 1, offset)).fetchall()]

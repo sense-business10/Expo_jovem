@@ -132,6 +132,8 @@ def _migrate(db):
         db.execute("ALTER TABLE users ADD COLUMN notif_seen_msg INTEGER NOT NULL DEFAULT 0")  # mensagens no sino
     if "avatar" not in ucols:
         db.execute("ALTER TABLE users ADD COLUMN avatar TEXT")
+    if "badge" not in ucols:
+        db.execute("ALTER TABLE users ADD COLUMN badge INTEGER NOT NULL DEFAULT 0")
     if "official" not in ucols:
         db.execute("ALTER TABLE users ADD COLUMN official INTEGER NOT NULL DEFAULT 0")
     db.execute("""CREATE TABLE IF NOT EXISTS announcements (

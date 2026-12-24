@@ -89,7 +89,7 @@ def _rate_ok(user_id, limit=30, window=60):
 
 def _others(conv_id, user_id):
     return get_db().execute(
-        """SELECT u.id, u.full_name, u.avatar, u.role, u.official, u.verified, CASE WHEN COALESCE(u.show_active, 1) = 1 AND (SELECT COALESCE(show_active, 1) FROM users WHERE id = ?) = 1 THEN u.last_seen_at END AS last_seen_at, cm.role AS conv_role, cm.last_read_id,
+        """SELECT u.id, u.full_name, u.avatar, u.role, u.official, u.badge AS verified, CASE WHEN COALESCE(u.show_active, 1) = 1 AND (SELECT COALESCE(show_active, 1) FROM users WHERE id = ?) = 1 THEN u.last_seen_at END AS last_seen_at, cm.role AS conv_role, cm.last_read_id,
                   cm.last_delivered_id, cm.accepted
            FROM conversation_members cm JOIN users u ON u.id = cm.user_id
            WHERE cm.conversation_id = ? AND cm.user_id != ? ORDER BY u.full_name""", (user_id, conv_id, user_id)).fetchall()

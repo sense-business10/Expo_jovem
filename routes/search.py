@@ -66,7 +66,7 @@ def live():
     db = get_db()
     me = current_user()
     people = db.execute(
-        """SELECT id, full_name, avatar, role, area, province, verified FROM users
+        """SELECT id, full_name, avatar, role, area, province, badge AS verified FROM users
            WHERE status = 'ativa' AND role IN ('jovem', 'investidor', 'instituicao') AND profile_done = 1""").fetchall()
     people, n_people = _rank(people, lambda r: r["full_name"] or "", q, 60)
     used = {r[0] for r in db.execute("SELECT DISTINCT area FROM users WHERE COALESCE(area, '') != '' AND status = 'ativa'")}

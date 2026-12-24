@@ -44,7 +44,7 @@ Equipa Expo Empodera+""",
 
 
 # Contas que recebem o selo de verificado ao publicar (uma única vez; depois a equipa gere na Administração → Contas)
-VERIFY = [{"key": "selo-geraldo-sense", "id": 2, "name": "Geraldo Sense"}]
+VERIFY = [{"key": "selo-azul-geraldo-sense", "id": 2, "name": "Geraldo Sense"}]
 
 
 def apply_verified(logger=None):
@@ -55,7 +55,7 @@ def apply_verified(logger=None):
             continue
         row = db.execute("SELECT id, full_name FROM users WHERE id = ? AND status = 'ativa' AND official = 0", (v["id"],)).fetchone()
         if row and " ".join((row["full_name"] or "").lower().split()) == v["name"].lower():
-            db.execute("UPDATE users SET verified = 1 WHERE id = ?", (v["id"],))
+            db.execute("UPDATE users SET badge = 1 WHERE id = ?", (v["id"],))
             db.commit()
             set_setting("done_" + v["key"], "1")
             if logger:

@@ -34,7 +34,7 @@
         <span class="sr-only">{{ 'Alterar foto de perfil' if u.avatar else 'Pôr foto de perfil' }}</span>
       </label>
     </form>
-    <h2 class="pf-name">{{ u.full_name }}{% if u.verified %}{{ vbadge(20) }}{% endif %}</h2>
+    <h2 class="pf-name">{{ u.full_name }}{% if u.badge %}{{ vbadge(20) }}{% endif %}</h2>
     <p class="pf-loc"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{{ ROLE_LABELS[u.role] }}{% if u.municipality %} · {{ u.municipality }}{% endif %}{% if u.province %}{{ ',' if u.municipality else ' ·' }} {{ u.province }}{% endif %}{% if u.status != 'ativa' %} {{ status_badge(u.status) }}{% endif %}</p>
     {% if u.area %}<p class="pf-area">{{ u.area }}</p>{% endif %}
     {% if u.bio %}<p class="pf-bio" data-clamp="3">{{ u.bio }}</p>{% endif %}
