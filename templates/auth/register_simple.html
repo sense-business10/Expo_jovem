@@ -24,8 +24,8 @@
     <div class="reg-fields">
       <div class="fx">
         <label for="email">Email</label>
-        <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="190" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nome@exemplo.ao" required{{ finv('email', errors) }}>{{ ferr('email', errors) }}
-        <small class="fx-help">Enviamos-te um código para confirmar que é teu.</small>
+        <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="190" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nome@exemplo.ao" required{{ finv('email', errors) }}>{{ ferr('email', errors) }}{% if has_account %}<p class="fx-help"><a href="{{ url_for('auth.login') }}">Entrar</a> · <a href="{{ url_for('auth.forgot_password') }}">Recuperar palavra-passe</a></p>{% endif %}
+        <small class="fx-help">Entras logo. Depois enviamos-te um código para confirmares que o email é teu.</small>
       </div>
     </div>
     {% if social_ready('google') or social_ready('apple') %}

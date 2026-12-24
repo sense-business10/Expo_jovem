@@ -1612,6 +1612,12 @@ html[data-theme="escuro"] .as-cta:hover { border-color: var(--brand-200, #4f3243
 html[data-theme="escuro"] .as-cta small { color: var(--muted); }
 html[data-theme="escuro"] .as-cta i { color: var(--brand); }
 html[data-theme="escuro"] .as-field textarea, html[data-theme="escuro"] .as-field textarea:focus { background: transparent; }
+html[data-theme="escuro"] .vf-later { color: var(--muted); }
+html[data-theme="escuro"] .feed-notice.is-soft { background: var(--brand-50, #20191d); color: var(--ink-2); border: 1px solid var(--brand-100, #442e3b); }
+html[data-theme="escuro"] .feed-notice.is-soft > b { color: var(--ink); }
+html[data-theme="escuro"] .feed-notice.is-soft span b { color: var(--ink); }
+html[data-theme="escuro"] .feed-notice.is-soft::after { color: var(--brand); }
+html[data-theme="escuro"] .feed-notice.is-soft:hover { border-color: var(--brand-200, #4f3243); }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }

@@ -5,7 +5,7 @@
 {% block body_class %}auth-page reg-page{% endblock %}
 {% block art %}{% endblock %}
 {% block auth %}
-{# Empresas e instituições: nome, email, telefone do responsável e palavra-passe; a conta fica ativa ao confirmar o email #}
+{# Empresas e instituições: nome, email, telefone do responsável e palavra-passe; a conta fica ativa logo, como a de qualquer pessoa #}
 <form method="post" class="reg reg-simple reg-org-form" id="reg-form" novalidate data-start="1">
   {{ csrf() }}
   <input type="hidden" name="conta" value="organizacao">
@@ -20,7 +20,7 @@
 
   <section class="reg-step" data-step="1">
     <h1>Conta de organização</h1>
-    <p class="reg-lead">Para empresas e instituições que procuram talento, fornecedores e projetos. A conta fica ativa assim que confirmares o email.</p>
+    <p class="reg-lead">Para empresas e instituições que procuram talento, fornecedores e projetos. Crias a conta e entras logo, sem esperar por ninguém.</p>
     {% if errors and errors._form %}<p class="form-error" role="alert">{{ errors._form }}</p>{% endif %}
     <div class="reg-fields">
       <div class="fx">
@@ -29,8 +29,8 @@
       </div>
       <div class="fx">
         <label for="email">Email da organização</label>
-        <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="190" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="geral@empresa.ao" required{{ finv('email', errors) }}>{{ ferr('email', errors) }}
-        <small class="fx-help">Enviamos um código para confirmar o email.</small>
+        <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="190" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="geral@empresa.ao" required{{ finv('email', errors) }}>{{ ferr('email', errors) }}{% if has_account %}<p class="fx-help"><a href="{{ url_for('auth.login') }}">Entrar</a> · <a href="{{ url_for('auth.forgot_password') }}">Recuperar palavra-passe</a></p>{% endif %}
+        <small class="fx-help">Entras logo. Depois enviamos um código para confirmares o email.</small>
       </div>
       <div class="fx">
         <label for="phone">Telefone do responsável</label>

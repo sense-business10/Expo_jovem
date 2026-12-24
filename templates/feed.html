@@ -81,6 +81,12 @@
         </section>
         {% endif %}
 
+        {% if u and u.status == 'ativa' and u.role != 'admin' and not u.email_confirmed %}
+        <a class="feed-notice is-soft" href="{{ url_for('auth.verify_email') }}">
+          <b>Confirma o teu email</b>
+          <span>A tua conta já está ativa. Confirma que <b translate="no">{{ u.email }}</b> é teu para receberes os avisos e recuperares a palavra-passe sem problemas. Leva 1 minuto.</span>
+        </a>
+        {% endif %}
         {% if u and u.status != 'ativa' %}
         <div class="feed-notice">
           <b>{{ 'O teu encarregado ainda não autorizou a conta.' if u.status == 'pendente_encarregado' else 'A tua conta ainda não está ativa.' }}</b>

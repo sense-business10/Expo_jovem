@@ -3,6 +3,17 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    'Crias a conta e entras logo, sem esperar por ninguém.': 'Create your account and get in straight away, without waiting for anyone.',
+    'É grátis e entras logo, sem esperar por ninguém.': "It's free and you get in straight away, without waiting for anyone.",
+    'Fazer isto mais tarde': 'Do this later',
+    'Confirmar email': 'Confirm email',
+    'Este email já tem conta. Entra com ele ou recupera a palavra-passe.': 'This email already has an account. Sign in or reset your password.',
+    'Entras logo. Depois enviamos-te um código para confirmares que o email é teu.': "You get in straight away. Then we'll send you a code to confirm the email is yours.",
+    'Entras logo. Depois enviamos um código para confirmares o email.': "You get in straight away. Then we'll send a code to confirm the email.",
+    'Recuperar palavra-passe': 'Reset password',
+    'Vê a pasta Spam ou Promoções e confirma que escreveste bem o email. Podes pedir um código novo ao fim de um minuto.': 'Check your Spam or Promotions folder and that you typed the email correctly. You can ask for a new code after a minute.',
+    'Email confirmado. Obrigado!': 'Email confirmed. Thank you!',
+    'O teu email já está confirmado.': 'Your email is already confirmed.',
     'Assistente': 'Assistant',
     'Dúvidas respondidas na hora': 'Questions answered instantly',
     'Assistente Expo Empodera+ · disponível 24 horas': 'Expo Empodera+ assistant · available 24/7',

@@ -46,7 +46,7 @@
     </fieldset>
     {{ ferr('tipo', errors) }}
     {% if org_only %}<p class="reg-note"><a href="{{ url_for('auth.register') }}">Não és organização? Cria a tua conta em 3 passos.</a></p>{% endif %}
-    <p class="reg-note">É grátis. A conta fica ativa assim que confirmares o email.</p>
+    <p class="reg-note">É grátis e entras logo, sem esperar por ninguém.</p>
     {% if social %}
     <p class="soc-note">{{ social_logo(social.p, 18) }}<span>A criar conta com <b>{{ social.label }}</b> · {{ social.email }}</span></p>
     {% elif social_ready('google') or social_ready('apple') %}

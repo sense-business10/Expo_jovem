@@ -4924,3 +4924,9 @@ html.splash-on .auth-shell.lgx .auth-sheet { animation-delay: 3.1s; }
   .as-thread-head { top: calc(56px + env(safe-area-inset-top, 0px)); }
   .as { min-height: calc(100dvh - 57px); }
 }
+.vf-later { display: block; margin: 14px auto 0; text-align: center; color: var(--muted); font-size: .9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.feed-notice.is-soft { display: block; background: var(--brand-50, #fbf3f7); color: var(--ink-2); border: 1px solid var(--brand-100, #f3dde9); }
+.feed-notice.is-soft > b { color: var(--ink); }
+.feed-notice.is-soft span b { display: inline; color: var(--ink); }
+.feed-notice.is-soft::after { content: "Confirmar agora →"; display: block; margin-top: 8px; color: var(--brand); font-weight: 700; }
+.feed-notice.is-soft:hover { border-color: var(--brand-200, #e7c3d7); }

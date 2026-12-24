@@ -78,18 +78,10 @@ def register():
             user = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
             return _after_activation(user, _activate(user))
         db = get_db()
-        existing = db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
-        if existing:
-            # Não revelar que o email já tem conta (enumeração — 2.7)
-            send_email(email, "Já tens conta na Expo Empodera+", _link("auth.forgot_password"),
-                       intro="Alguém tentou criar uma conta nova com este email, mas ele já está registado. "
-                             "Se foste tu e não te lembras da palavra-passe, cria uma nova aqui.",
-                       button="Recuperar palavra-passe")
-            session["verify_uid"] = None
-        else:
-            session["verify_uid"] = _create_account(tipo, form, email)
-        session["reg_email"] = email
-        return redirect(url_for("auth.verify_email"))
+        if db.execute("SELECT id FROM users WHERE email = ? AND status != 'eliminada'", (email,)).fetchone():
+            return render_template("auth/register.html", tipo=tipo, form=form, start=2, errors={"email": "Este email já tem conta. Entra com ele ou recupera a palavra-passe."},
+                                   institutions=approved_institutions(), social=None, org_only=tipo != "jovem"), 400
+        return _enter_now(_create_account(tipo, form, email))
 
     start = 2 if tipo in ACCOUNT_TYPES else 1
     if tipo not in ACCOUNT_TYPES:
@@ -120,13 +112,9 @@ def _register_simple():
             start = 1 if "email" in errors else 2
             return render_template("auth/register_simple.html", form=form, errors=errors, start=start), 400
         db = get_db()
-        if db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
-            # Não revelar que o email já tem conta (enumeração — 2.7)
-            send_email(email, "Já tens conta na Expo Empodera+", _link("auth.forgot_password"),
-                       intro="Alguém tentou criar uma conta nova com este email, mas ele já está registado. "
-                             "Se foste tu e não te lembras da palavra-passe, cria uma nova aqui.",
-                       button="Recuperar palavra-passe")
-            session["verify_uid"] = None
+        if db.execute("SELECT id FROM users WHERE email = ? AND status != 'eliminada'", (email,)).fetchone():
+            return render_template("auth/register_simple.html", form=form, start=1, has_account=True,
+                                   errors={"email": "Este email já tem conta. Entra com ele ou recupera a palavra-passe."}), 400
         else:
             uid = db.execute(
                 """INSERT INTO users (full_name, email, password_hash, role, status, area, interest_area, profile_done,
@@ -136,10 +124,7 @@ def _register_simple():
                  secrets.token_urlsafe(32))).lastrowid
             db.commit()
             log_action(uid, "REGISTER", "Nova conta (email e palavra-passe)")
-            _send_code(uid)
-            session["verify_uid"] = uid
-        session["reg_email"] = email
-        return redirect(url_for("auth.verify_email"))
+            return _enter_now(uid)
     return render_template("auth/register_simple.html", form=form, errors={}, start=1)
 
 
@@ -166,13 +151,9 @@ def _register_org():
         if errors:
             return render_template("auth/register_org.html", form=form, errors=errors), 400
         db = get_db()
-        if db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
-            # Não revelar que o email já tem conta (enumeração — 2.7)
-            send_email(email, "Já tens conta na Expo Empodera+", _link("auth.forgot_password"),
-                       intro="Alguém tentou criar uma conta de organização com este email, mas ele já está registado. "
-                             "Se foste tu e não te lembras da palavra-passe, cria uma nova aqui.",
-                       button="Recuperar palavra-passe")
-            session["verify_uid"] = None
+        if db.execute("SELECT id FROM users WHERE email = ? AND status != 'eliminada'", (email,)).fetchone():
+            return render_template("auth/register_org.html", form=form, has_account=True,
+                                   errors={"email": "Este email já tem conta. Entra com ele ou recupera a palavra-passe."}), 400
         else:
             uid = db.execute(
                 """INSERT INTO users (full_name, email, phone, password_hash, role, status, profile_done, email_token)
@@ -181,10 +162,7 @@ def _register_org():
             db.execute("INSERT INTO investor_profiles (user_id, company) VALUES (?, ?)", (uid, org))
             db.commit()
             log_action(uid, "REGISTER", f"Nova conta de organização · {org}")
-            _send_code(uid)
-            session["verify_uid"] = uid
-        session["reg_email"] = email
-        return redirect(url_for("auth.verify_email"))
+            return _enter_now(uid)
     return render_template("auth/register_org.html", form=form, errors={})
 
 
@@ -331,7 +309,8 @@ def _send_code(user_id):
                (token, _code_hash(user_id, code), expires, _now(), user_id))
     db.commit()
     send_email(user["email"], f"{code} é o teu código da Expo Empodera+", _link("auth.confirm_email", token=token),
-               intro="Obrigado por te registares na Expo Empodera+. Escreve este código na app para ativar a tua conta.",
+               intro="Bem-vindo à Expo Empodera+! A tua conta já está ativa. Para confirmares que este email é teu, "
+                     "escreve este código na app ou toca no botão. É rápido e ajuda a proteger a tua conta.",
                button="Confirmar email", code=code, heading="Confirma o teu email")
 
 
@@ -343,8 +322,20 @@ def _resend_wait(user):
     return max(0, RESEND_SECONDS - int((datetime.utcnow() - sent).total_seconds()))
 
 
-def _activate(user):
-    """Email confirmado: decide o estado seguinte da conta e devolve-o."""
+def _enter_now(uid):
+    """Conta nova com email e palavra-passe: fica ativa e a pessoa entra já, sem esperar por ninguém.
+    Enviamos um código para confirmar o email, mas isso é opcional e nunca bloqueia o acesso."""
+    user = get_db().execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+    try:
+        _send_code(uid)
+    except Exception:  # o email pode falhar; a pessoa entra na mesma
+        current_app.logger.exception("Falha ao enviar o código de confirmação")
+    return _after_activation(user, _activate(user, confirmed=False))
+
+
+def _activate(user, confirmed=True):
+    """Decide o estado da conta (ativa, ou à espera do encarregado se for menor) e devolve-o.
+    confirmed=True quando o email ficou confirmado (código, link, Google/Apple)."""
     db = get_db()
     if user["role"] == "jovem":
         guardian = db.execute("SELECT * FROM guardians WHERE user_id = ?", (user["id"],)).fetchone()
@@ -362,10 +353,14 @@ def _activate(user):
         # Organizações e empresas não dependem de ninguém: confirmado o email, a conta fica logo ativa.
         # A verificação da equipa é um passo à parte (users.verified) e não bloqueia a conta.
         new_status = "ativa"
-    db.execute("""UPDATE users SET status = ?, email_token = NULL, email_code_hash = NULL,
-                  email_code_expires = NULL, email_code_attempts = 0 WHERE id = ?""", (new_status, user["id"]))
+    if confirmed:
+        db.execute("""UPDATE users SET status = ?, email_confirmed = 1, email_token = NULL, email_code_hash = NULL,
+                      email_code_expires = NULL, email_code_attempts = 0 WHERE id = ?""", (new_status, user["id"]))
+        log_action(user["id"], "EMAIL_CONFIRMED", new_status)
+    else:
+        db.execute("UPDATE users SET status = ? WHERE id = ?", (new_status, user["id"]))
+        log_action(user["id"], "ACCOUNT_ACTIVE", new_status)
     db.commit()
-    log_action(user["id"], "EMAIL_CONFIRMED", new_status)
     return new_status
 
 
@@ -381,60 +376,71 @@ def _after_activation(user, new_status):
     return render_template("auth/pending.html", state=new_status, name=user["full_name"].split()[0])
 
 
+def _mark_confirmed(user):
+    db = get_db()
+    db.execute("""UPDATE users SET email_confirmed = 1, email_token = NULL, email_code_hash = NULL,
+                  email_code_expires = NULL, email_code_attempts = 0 WHERE id = ?""", (user["id"],))
+    db.commit()
+    log_action(user["id"], "EMAIL_CONFIRMED", user["email"])
+
+
 @bp.route("/registar/confirmar", methods=["GET", "POST"])
 def verify_email():
-    email = session.get("reg_email")
-    if not email:
-        return redirect(url_for("auth.register"))
+    """Confirmar o email (opcional): a conta já está ativa; aqui a pessoa prova que o email é seu."""
+    me = current_user()
+    if not me:
+        return redirect(url_for("auth.login"))
     db = get_db()
-    uid = session.get("verify_uid")
-    user = db.execute("SELECT * FROM users WHERE id = ? AND status = 'pendente_email'", (uid,)).fetchone() if uid else None
+    user = db.execute("SELECT * FROM users WHERE id = ?", (me["id"],)).fetchone()
+    if user["email_confirmed"]:
+        flash("O teu email já está confirmado.", "info")
+        return redirect(url_for("dashboard.index"))
     errors, notice = {}, request.args.get("aviso", "")
 
     if request.method == "POST":
         verify_csrf()
         action = request.form.get("action", "confirm")
         if action == "resend":
-            if user and _resend_wait(user) == 0:
+            if _resend_wait(user) == 0:
                 _send_code(user["id"])
             return redirect(url_for("auth.verify_email", aviso="reenviado"))
         if action == "change":
             new_email = clean(request.form.get("email"), 190).lower()
             if not valid_email(new_email):
                 errors["new_email"] = "Escreve um email válido, por exemplo nome@exemplo.ao."
-            elif new_email != email and db.execute("SELECT 1 FROM users WHERE email = ?", (new_email,)).fetchone():
-                errors["new_email"] = "Não é possível usar este email. Escreve outro ou entra na conta que já tens."
+            elif new_email != user["email"] and db.execute("SELECT 1 FROM users WHERE email = ?", (new_email,)).fetchone():
+                errors["new_email"] = "Não é possível usar este email. Escreve outro."
             else:
-                if user:
-                    db.execute("UPDATE users SET email = ? WHERE id = ?", (new_email, user["id"]))
-                    db.commit()
-                    log_action(user["id"], "EMAIL_CHANGED_BEFORE_CONFIRM", new_email)
-                    _send_code(user["id"])
-                session["reg_email"] = new_email
+                db.execute("UPDATE users SET email = ? WHERE id = ?", (new_email, user["id"]))
+                db.commit()
+                log_action(user["id"], "EMAIL_CHANGED_BEFORE_CONFIRM", new_email)
+                _send_code(user["id"])
                 return redirect(url_for("auth.verify_email", aviso="email"))
         else:
             code = re.sub(r"\D", "", request.form.get("code", ""))
             if len(code) != 6:
                 errors["code"] = "Escreve os 6 dígitos do código."
-            elif user and user["email_code_attempts"] >= MAX_CODE_ATTEMPTS:
+            elif user["email_code_attempts"] >= MAX_CODE_ATTEMPTS:
                 errors["code"] = "Erraste o código demasiadas vezes. Pede um código novo."
-            elif user and (user["email_code_expires"] or "") < _now():
+            elif (user["email_code_expires"] or "") < _now():
                 errors["code"] = "Este código expirou. Pede um código novo."
-            elif user and hmac.compare_digest(user["email_code_hash"] or "", _code_hash(user["id"], code)):
-                return _after_activation(user, _activate(user))
+            elif hmac.compare_digest(user["email_code_hash"] or "", _code_hash(user["id"], code)):
+                _mark_confirmed(user)
+                flash("Email confirmado. Obrigado!", "success")
+                return redirect(url_for("dashboard.index"))
             else:
-                if user:
-                    db.execute("UPDATE users SET email_code_attempts = email_code_attempts + 1 WHERE id = ?", (user["id"],))
-                    db.commit()
-                    left = MAX_CODE_ATTEMPTS - user["email_code_attempts"] - 1
-                    errors["code"] = ("Código incorreto. " + (f"Tens mais {left} tentativa{'s' if left != 1 else ''}."
-                                      if left > 0 else "Pede um código novo."))
-                else:
-                    errors["code"] = "Código incorreto. Confirma o código no email."
-        user = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone() if uid else None
+                db.execute("UPDATE users SET email_code_attempts = email_code_attempts + 1 WHERE id = ?", (user["id"],))
+                db.commit()
+                left = MAX_CODE_ATTEMPTS - user["email_code_attempts"] - 1
+                errors["code"] = ("Código incorreto. " + (f"Tens mais {left} tentativa{'s' if left != 1 else ''}."
+                                  if left > 0 else "Pede um código novo."))
+        user = db.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+    elif (user["email_code_expires"] or "") < _now() and _resend_wait(user) == 0:
+        _send_code(user["id"])  # abriu a página e não há código válido: envia um agora
+        user = db.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
 
-    return render_template("auth/verify.html", email=session.get("reg_email"), errors=errors, notice=notice,
-                           wait=_resend_wait(user) if user else 0), (400 if errors else 200)
+    return render_template("auth/verify.html", email=user["email"], errors=errors, notice=notice,
+                           wait=_resend_wait(user)), (400 if errors else 200)
 
 
 @bp.route("/registar/pronto")
@@ -546,11 +552,17 @@ def _create_account(tipo, form, email, social=None):
 
 @bp.route("/confirmar/<token>")
 def confirm_email(token):
-    user = get_db().execute("SELECT * FROM users WHERE email_token = ? AND status = 'pendente_email'", (token,)).fetchone()
+    db = get_db()
+    user = db.execute("SELECT * FROM users WHERE email_token = ? AND email_confirmed = 0 AND status != 'eliminada'",
+                      (token,)).fetchone()
     if not user:
-        flash("Este link já foi usado ou expirou. Entra com o teu email e palavra-passe.", "info")
-        return redirect(url_for("auth.login"))
-    return _after_activation(user, _activate(user))
+        flash("Este link já foi usado ou expirou.", "info")
+        return redirect(url_for("dashboard.index" if current_user() else "auth.login"))
+    if user["status"] == "pendente_email":
+        return _after_activation(user, _activate(user))
+    _mark_confirmed(user)
+    flash("Email confirmado. Obrigado!", "success")
+    return redirect(url_for("dashboard.index" if current_user() else "auth.login"))
 
 
 @bp.route("/encarregado/<token>", methods=["GET", "POST"])
@@ -595,11 +607,9 @@ def login():
             log_action(user["id"] if user else None, "LOGIN_FAILED", email)
             errs = {"email": "Escreve o teu email."} if not email else {"password": "Email ou palavra-passe incorretos. Confirma e tenta de novo."}
             return render_template("auth/login.html", email=email, errors=errs), 401
-        if user["status"] == "pendente_email":
-            if _resend_wait(user) == 0:
-                _send_code(user["id"])
-            session["verify_uid"], session["reg_email"] = user["id"], user["email"]
-            return redirect(url_for("auth.verify_email", aviso="confirmar"))
+        if user["status"] == "pendente_email":  # contas antigas: entram na mesma
+            _activate(user, confirmed=False)
+            user = get_db().execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
         if user["status"] == "suspensa":
             return render_template("auth/login.html", email=email, errors={
                 "_form": "Esta conta está suspensa. Contacta a equipa Expo Empodera+."}), 403

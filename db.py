@@ -64,6 +64,16 @@ def _migrate(db):
     """Atualiza bases de dados criadas pela primeira versão (sem perder dados)."""
     # A equipa já não aprova contas: as que ficaram à espera passam a ativas
     db.execute("UPDATE users SET status = 'ativa' WHERE status = 'pendente_aprovacao'")
+    # Confirmar o email deixou de ser condição para entrar: fica guardado à parte (email_confirmed)
+    ucols0 = {r[1] for r in db.execute("PRAGMA table_info(users)").fetchall()}
+    if ucols0 and "email_confirmed" not in ucols0:
+        db.execute("ALTER TABLE users ADD COLUMN email_confirmed INTEGER NOT NULL DEFAULT 0")
+        db.execute("UPDATE users SET email_confirmed = 1 WHERE status != 'pendente_email'")
+    if ucols0:
+        db.execute("""UPDATE users SET status = CASE WHEN EXISTS (SELECT 1 FROM guardians g WHERE g.user_id = users.id
+                                                              AND g.approved_at IS NULL) THEN 'pendente_encarregado'
+                                                ELSE 'ativa' END
+                      WHERE status = 'pendente_email'""")
     from constants import LEGACY_CATEGORIES
     cols = {r[1] for r in db.execute("PRAGMA table_info(projects)").fetchall()}
     for col in ("subtype", "deadline", "apply_url"):
@@ -228,8 +238,8 @@ def seed_demo():
     h = generate_password_hash(pw)
 
     def add_user(name, email, role, province, **extra):
-        cols = ["full_name", "email", "password_hash", "role", "status", "province"] + list(extra)
-        vals = [name, email, h, role, "ativa", province] + list(extra.values())
+        cols = ["full_name", "email", "password_hash", "role", "status", "province", "email_confirmed"] + list(extra)
+        vals = [name, email, h, role, "ativa", province, 1] + list(extra.values())
         cur = db.execute(
             f"INSERT INTO users ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", vals
         )
@@ -458,8 +468,6 @@ def make_admin_command(email):
     user = db.execute("SELECT id, full_name, status FROM users WHERE email = ?", (email.strip().lower(),)).fetchone()
     if not user:
         raise click.ClickException("Não existe nenhuma conta com esse email. Cria-a primeiro na app.")
-    if user["status"] == "pendente_email":
-        raise click.ClickException("Essa conta ainda não confirmou o email. Confirma-o com o código e tenta de novo.")
     db.execute("UPDATE users SET role = 'admin', status = 'ativa', is_jury = 1, session_version = session_version + 1 WHERE id = ?",
                (user["id"],))
     db.commit()

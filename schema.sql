@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
     institution_id  INTEGER REFERENCES institutions(id) ON DELETE SET NULL,
     is_jury         INTEGER NOT NULL DEFAULT 0,
     verified        INTEGER NOT NULL DEFAULT 0,       -- organização verificada pela equipa (não bloqueia a conta)
+    email_confirmed INTEGER NOT NULL DEFAULT 0,       -- a pessoa confirmou o email (opcional: não bloqueia a conta)
     email_token     TEXT,
     email_code_hash TEXT,
     email_code_expires TEXT,
