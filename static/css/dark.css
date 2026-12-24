@@ -354,12 +354,10 @@ html[data-theme="escuro"] .pcard-meta .likes { color: var(--muted); }
 html[data-theme="escuro"] .pcard-meta .avatar { background: var(--c); }
 html[data-theme="escuro"] .fair-band { background: #2d222e; color: #ffffff; }
 html[data-theme="escuro"] .fair-band::before { background: radial-gradient(420px 280px at 100% 0%, rgba(232, 132, 58, 0.32), transparent 70%), radial-gradient(380px 260px at 0% 100%, rgba(168, 66, 123, 0.35), transparent 70%); }
-html[data-theme="escuro"] .fb-date { color: #f7b98f; }
 html[data-theme="escuro"] .fair-band h2 { color: #ffffff; }
 html[data-theme="escuro"] .fair-band p { color: rgba(255, 255, 255, 0.75); }
 html[data-theme="escuro"] .btn-ghost-light { background: transparent; color: #ffffff; border-color: rgba(46, 46, 46, 0.35); }
 html[data-theme="escuro"] .btn-ghost-light:hover { color: #ffffff; border-color: #2e2e2e; }
-html[data-theme="escuro"] .fb-count div { background: rgba(31, 31, 31, 0.08); }
 html[data-theme="escuro"] .how-steps { border-top: 1px solid var(--line); }
 html[data-theme="escuro"] .how-steps li::before { background: var(--navy); color: #ffffff; }
 html[data-theme="escuro"] .how-steps span { color: var(--muted); }
@@ -1904,4 +1902,10 @@ html[data-theme="escuro"] .asv-done q { color: #d9cdd5; }
 html[data-theme="escuro"] .ann-cmts li { background: #221a21; }
 html[data-theme="escuro"] .ann-dist .bar { background: #2c232b; }
 html[data-theme="escuro"] .asv-fake { background: #1d161c; border-color: #33293a; }
+html[data-theme="escuro"] .fb-kpi, html[data-theme="escuro"] .fb-comment { background: #221a21; }
+html[data-theme="escuro"] .fb-n { color: #f3ecf1; }
+html[data-theme="escuro"] .fb-item.is-new { background: #2b2316; border-color: #5a4720; }
+html[data-theme="escuro"] .fb-dist li a:hover, html[data-theme="escuro"] .fb-dist li a.on { background: #2b2316; color: #f3ecf1; }
+html[data-theme="escuro"] .fb-stars { color: #4a3d47; }
+html[data-theme="escuro"] .legal-tabs { background: #241c23; } html[data-theme="escuro"] .legal-tabs a { color: #cbbcc6; } html[data-theme="escuro"] .legal-tabs a.on { background: #3a2f38; color: #fff; }
 

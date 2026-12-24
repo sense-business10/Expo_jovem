@@ -605,9 +605,6 @@ def announcements():
         preview = not errors
     history = db.execute("SELECT * FROM announcements ORDER BY id DESC LIMIT 20").fetchall()
     results = {a["id"]: _results(a["id"]) for a in history}
-    # a equipa já viu as avaliações que estão aqui
-    last = db.execute("SELECT COALESCE(MAX(id), 0) FROM announcement_feedback").fetchone()[0]
-    set_setting("feedback_seen_id", str(last))
     me = current_user()
     sample = personalize(values["body"], me["full_name"] if me else "") if values["body"] else ""
     return render_template("admin/announcements.html", values=values, errors=errors, preview=preview, sample=sample,
@@ -630,3 +627,67 @@ def announcement_csv(ann_id):
         w.writerow([r["created_at"], r["full_name"] or "Conta eliminada", ROLE_LABELS.get(r["role"], r["role"] or ""), r["stars"], r["comment"] or ""])
     return Response("\ufeff" + out.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": f'attachment; filename="avaliacoes-comunicado-{ann_id}.csv"'})
+
+
+# ------------------------------------------------------------------ Avaliações dos comunicados (todas as respostas, pessoa a pessoa)
+
+FEEDBACK_TABS = {"respostas": "Respostas", "comentarios": "Com comentário", "por_responder": "Ainda não responderam"}
+
+
+def _feedback_rows(ann_id, estado, q, stars, limit=None):
+    db = get_db()
+    params, where = [ann_id], ["f.announcement_id = ?"]
+    if estado == "comentarios":
+        where.append("COALESCE(f.comment, '') != ''")
+    if stars in (1, 2, 3, 4, 5):
+        where.append("f.stars = ?"); params.append(stars)
+    if q:
+        where.append("(u.full_name LIKE ? OR u.email LIKE ? OR f.comment LIKE ?)"); params += [f"%{q}%"] * 3
+    sql = f"""SELECT f.*, u.id AS uid, u.full_name, u.email, u.role, u.avatar, u.province, u.status AS ustatus
+              FROM announcement_feedback f LEFT JOIN users u ON u.id = f.user_id
+              WHERE {' AND '.join(where)} ORDER BY f.id DESC""" + (f" LIMIT {int(limit)}" if limit else "")
+    return db.execute(sql, params).fetchall()
+
+
+def _not_answered(ann_id, q):
+    """Quem recebeu o comunicado e ainda não avaliou."""
+    params = [ann_id, ann_id]
+    extra = ""
+    if q:
+        extra = " AND (u.full_name LIKE ? OR u.email LIKE ?)"; params += [f"%{q}%"] * 2
+    return get_db().execute(
+        f"""SELECT DISTINCT u.id AS uid, u.full_name, u.email, u.role, u.avatar, u.province
+            FROM messages m JOIN conversation_members cm ON cm.conversation_id = m.conversation_id
+            JOIN users u ON u.id = cm.user_id AND u.official = 0 AND u.role != 'admin'
+            WHERE m.announcement_id = ? AND u.status = 'ativa'
+              AND NOT EXISTS (SELECT 1 FROM announcement_feedback f WHERE f.announcement_id = ? AND f.user_id = u.id){extra}
+            ORDER BY u.full_name""", params).fetchall()
+
+
+@bp.route("/avaliacoes")
+@role_required("admin")
+def feedback():
+    """Todas as avaliações (estrelas e comentários) que as pessoas deram aos comunicados da conta oficial."""
+    db = get_db()
+    anns = db.execute("SELECT * FROM announcements WHERE survey = 1 ORDER BY id DESC").fetchall()
+    ann = None
+    sel = request.args.get("comunicado", type=int)
+    if anns:
+        ann = next((a for a in anns if a["id"] == sel), anns[0])
+    estado = request.args.get("estado") if request.args.get("estado") in FEEDBACK_TABS else "respostas"
+    q = clean(request.args.get("q"), 80).strip()
+    stars = request.args.get("estrelas", type=int)
+    rows, pending, summary, counts = [], [], None, {}
+    if ann:
+        summary = _results(ann["id"])
+        pending_all = _not_answered(ann["id"], "")
+        counts = {"respostas": summary["n"], "comentarios": len(summary["comments"]), "por_responder": len(pending_all)}
+        if estado == "por_responder":
+            pending = _not_answered(ann["id"], q)
+        else:
+            rows = _feedback_rows(ann["id"], estado, q, stars, limit=500)
+    last = db.execute("SELECT COALESCE(MAX(id), 0) FROM announcement_feedback").fetchone()[0]
+    seen = int(get_setting("feedback_seen_id") or 0)
+    set_setting("feedback_seen_id", str(last))
+    return render_template("admin/feedback.html", anns=anns, ann=ann, estado=estado, q=q, stars=stars, rows=rows,
+                           pending=pending, summary=summary, tabs=FEEDBACK_TABS, tab_counts=counts, seen=seen)

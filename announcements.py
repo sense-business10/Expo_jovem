@@ -33,7 +33,7 @@ O que deves experimentar:
 
 5. A tua conta: em Menu → Definições e privacidade, revê os teus dados pessoais, a palavra-passe e segurança, e quem pode ver a tua atividade.
 
-6. Aparência: em Definições, muda para o tema escuro e troca o idioma para English e de volta.
+6. Aparência: em Menu → Definições e privacidade → Preferências da app, muda para o tema escuro e troca o idioma para English e de volta.
 
 Quando terminares, avalia a experiência com as estrelas aqui em baixo. Se algo falhou, conta-nos no comentário em que ecrã aconteceu e o que estavas a fazer. Cada comentário é lido pela equipa de desenvolvimento.
 
@@ -146,8 +146,9 @@ def send_scheduled(logger=None):
     db = get_db()
     for a in SCHEDULED:
         if db.execute("SELECT 1 FROM announcements WHERE key = ?", (a["key"],)).fetchone():
-            # já enviado: confirma se também chega a quem criar conta depois
-            db.execute("UPDATE announcements SET for_new = ? WHERE key = ?", (1 if a.get("for_new") else 0, a["key"]))
+            # já enviado: confirma se também chega a quem criar conta depois (e com o texto atual)
+            db.execute("UPDATE announcements SET for_new = ?, title = ?, body = ? WHERE key = ?",
+                       (1 if a.get("for_new") else 0, a["title"], a["body"], a["key"]))
             db.commit()
             continue
         aid, n = send(a["title"], a["body"], a.get("survey", 1), key=a["key"], for_new=a.get("for_new", 0))

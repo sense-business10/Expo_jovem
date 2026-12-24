@@ -7,6 +7,10 @@
   <span class="eyebrow">Legal</span>
   <h1 class="mt-1">{{ 'Termos de Uso' if page == 'termos' else 'Política de Privacidade' }}</h1>
   <p>Versão provisória para revisão jurídica. Substitui este texto pela versão final antes do lançamento.</p>
+  <nav class="legal-tabs" aria-label="Documentos legais">
+    <a href="{{ url_for('main.terms') }}" class="{{ 'on' if page == 'termos' }}"{% if page == 'termos' %} aria-current="page"{% endif %}>Termos de Uso</a>
+    <a href="{{ url_for('main.privacy') }}" class="{{ 'on' if page != 'termos' }}"{% if page != 'termos' %} aria-current="page"{% endif %}>Política de Privacidade</a>
+  </nav>
 </div></section>
 <section class="section-sm"><div class="container narrow prose">
 {% if page == 'termos' %}

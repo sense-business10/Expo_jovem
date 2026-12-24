@@ -235,7 +235,7 @@ FACTS = """- Contas: qualquer pessoa cria conta com email e palavra-passe (ou Go
 - Investidores/organizações: exploram as Expos e tocam em «Pedir contacto» (mensagem com 20+ caracteres). O jovem aceita ou recusa em Perfil → Pedidos recebidos; ao aceitar, quem pediu vê email e telefone.
 - Jovens candidatam-se às oportunidades em «Candidatar-me»; respostas em Perfil → As minhas candidaturas.
 - Também há: Conversas (texto, fotos, voz, grupos), seguir pessoas, directório de Profissionais e fornecedores, notificações, tema claro/escuro, português/inglês.
-- Menu: Descobrir; A minha atividade; Conta e privacidade (Dados pessoais, Palavra-passe e segurança, Privacidade e dados, Definições); Ajuda e assistente.
+- Menu (☰): Ferramentas pessoais (Centro de atividade, Assistente virtual); Ferramentas de negócio (Publicar, Pesquisar projectos, Profissionais e fornecedores, Feira presencial); Definições e privacidade (Dados pessoais, Palavra-passe e segurança, Privacidade e dados, Preferências da app: tema, idioma e emails; Ajuda: Perguntas frequentes, Termos e privacidade; Sair).
 - Tudo é gratuito. Feira presencial no Dundo, Lunda-Norte, 26–28 de março de 2027: exposição, mesas redondas, encontros com investidores, festival e gala de premiação com voto do público."""
 
 

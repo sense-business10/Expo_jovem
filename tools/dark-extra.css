@@ -290,3 +290,9 @@ html[data-theme="escuro"] .asv-done q { color: #d9cdd5; }
 html[data-theme="escuro"] .ann-cmts li { background: #221a21; }
 html[data-theme="escuro"] .ann-dist .bar { background: #2c232b; }
 html[data-theme="escuro"] .asv-fake { background: #1d161c; border-color: #33293a; }
+html[data-theme="escuro"] .fb-kpi, html[data-theme="escuro"] .fb-comment { background: #221a21; }
+html[data-theme="escuro"] .fb-n { color: #f3ecf1; }
+html[data-theme="escuro"] .fb-item.is-new { background: #2b2316; border-color: #5a4720; }
+html[data-theme="escuro"] .fb-dist li a:hover, html[data-theme="escuro"] .fb-dist li a.on { background: #2b2316; color: #f3ecf1; }
+html[data-theme="escuro"] .fb-stars { color: #4a3d47; }
+html[data-theme="escuro"] .legal-tabs { background: #241c23; } html[data-theme="escuro"] .legal-tabs a { color: #cbbcc6; } html[data-theme="escuro"] .legal-tabs a.on { background: #3a2f38; color: #fff; }

@@ -1,0 +1,94 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_ui.html" import i, empty, seg %}
+{% block title %}Avaliações — Administração Expo Empodera+{% endblock %}
+{% block heading %}Avaliações{% endblock %}
+{% block lead %}O que cada pessoa respondeu aos comunicados da conta oficial: estrelas, comentário e quando.{% endblock %}
+{% block actions %}
+{% if ann and summary and summary.n %}<a class="adm-btn adm-btn-ghost" href="{{ url_for('admin.announcement_csv', ann_id=ann.id) }}">{{ i('download', 16) }}Exportar para a equipa</a>{% endif %}
+{% endblock %}
+{% block admin %}
+{% if not ann %}
+{{ empty('posts', 'Ainda não há avaliações', 'Quando enviares um comunicado com avaliação, as respostas de cada pessoa aparecem aqui.') }}
+{% else %}
+
+<section class="adm-card fb-sum">
+  <div class="fb-sum-h">
+    {% if anns|length > 1 %}
+    <form method="get" class="fb-pick" data-autosubmit>
+      <label class="adm-label" for="fb-ann">Comunicado</label>
+      <select id="fb-ann" name="comunicado">{% for a in anns %}<option value="{{ a.id }}"{{ ' selected' if a.id == ann.id }}>{{ a.title }} · {{ a.created_at[:10] }}</option>{% endfor %}</select>
+      <noscript><button class="adm-btn adm-btn-ghost" type="submit">Ver</button></noscript>
+    </form>
+    {% else %}
+    <div><p class="adm-label">Comunicado</p><b class="fb-title">{{ ann.title }}</b></div>
+    {% endif %}
+    <p class="fb-sent">Enviado {{ ann.created_at|ago|lower }} a {{ ann.recipients }} contas{% if ann.for_new %} · também para contas novas{% endif %}</p>
+  </div>
+  <div class="fb-kpis">
+    <div class="fb-kpi"><span class="fb-n">{{ summary.avg if summary.avg is not none else '—' }}</span><span class="fb-k">média de estrelas</span></div>
+    <div class="fb-kpi"><span class="fb-n">{{ summary.n }}</span><span class="fb-k">{{ 'pessoa respondeu' if summary.n == 1 else 'pessoas responderam' }}</span></div>
+    <div class="fb-kpi"><span class="fb-n">{{ ((summary.n / ann.recipients * 100) if ann.recipients else 0)|round|int }}%</span><span class="fb-k">das contas que receberam</span></div>
+    <div class="fb-kpi"><span class="fb-n">{{ summary.comments|length }}</span><span class="fb-k">{{ 'comentário' if summary.comments|length == 1 else 'comentários' }}</span></div>
+  </div>
+  {% if summary.n %}
+  <ul class="ann-dist fb-dist">{% for k, c in summary.dist.items() %}
+    <li><a href="{{ url_for('admin.feedback', comunicado=ann.id, estrelas=k) }}" class="{{ 'on' if stars == k }}"><span>{{ k }} ★</span><span class="bar"><span class="w-{{ ((c / summary.n * 10)|round|int) * 10 }}"></span></span><span>{{ c }}</span></a></li>
+  {% endfor %}</ul>
+  {% endif %}
+</section>
+
+{% set args = {'comunicado': ann.id} %}{% if q %}{% set _ = args.update({'q': q}) %}{% endif %}
+{{ seg(tabs, tab_counts, estado, 'admin.feedback', args) }}
+
+<form method="get" class="adm-tools" data-autosubmit role="search">
+  <input type="hidden" name="comunicado" value="{{ ann.id }}"><input type="hidden" name="estado" value="{{ estado }}">
+  <label class="adm-search">{{ i('search', 18) }}<span class="sr-only">Pesquisar</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="Nome, email ou palavra do comentário" autocomplete="off"></label>
+  {% if estado != 'por_responder' %}
+  <label class="sr-only" for="fb-st">Estrelas</label>
+  <select id="fb-st" name="estrelas">
+    <option value="">Todas as estrelas</option>
+    {% for k in [5, 4, 3, 2, 1] %}<option value="{{ k }}"{{ ' selected' if stars == k }}>{{ k }} {{ 'estrela' if k == 1 else 'estrelas' }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <button class="adm-btn adm-btn-ghost" type="submit">Filtrar</button>
+  {% if q or stars %}<a class="adm-clear" href="{{ url_for('admin.feedback', comunicado=ann.id, estado=estado) }}">Limpar</a>{% endif %}
+</form>
+
+{% if estado == 'por_responder' %}
+  {% if pending %}
+  <p class="adm-count">{{ pending|length }} {{ 'pessoa recebeu e ainda não respondeu' if pending|length == 1 else 'pessoas receberam e ainda não responderam' }}</p>
+  <div class="adm-list">
+    {% for p in pending %}
+    <article class="adm-item fb-item">
+      <span class="adm-user-av">{{ avatar_html(p.full_name, p.avatar, 'avatar-md') }}</span>
+      <div class="adm-item-body">
+        <h2 class="adm-item-t"><a href="{{ url_for('social.person', user_id=p.uid) }}">{{ p.full_name }}</a></h2>
+        <p class="adm-meta"><span class="adm-role r-{{ p.role }}">{{ ROLE_LABELS[p.role] }}</span>{% if p.province %}<span>{{ p.province }}</span>{% endif %}<span>Por responder</span></p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}{{ empty('check', 'Todos responderam', 'Toda a gente que recebeu este comunicado já deu a sua avaliação.') }}{% endif %}
+{% else %}
+  {% if rows %}
+  <p class="adm-count">{{ rows|length }} {{ 'resposta' if rows|length == 1 else 'respostas' }}{% if stars %} com {{ stars }} {{ 'estrela' if stars == 1 else 'estrelas' }}{% endif %}</p>
+  <div class="adm-list">
+    {% for r in rows %}
+    <article class="adm-item fb-item{{ ' is-new' if r.id > seen }}">
+      <span class="adm-user-av">{{ avatar_html(r.full_name or 'Conta eliminada', r.avatar, 'avatar-md') }}</span>
+      <div class="adm-item-body">
+        <h2 class="adm-item-t">{% if r.uid and r.ustatus == 'ativa' %}<a href="{{ url_for('social.person', user_id=r.uid) }}">{{ r.full_name }}</a>{% else %}{{ r.full_name or 'Conta eliminada' }}{% endif %}{% if r.id > seen %} <span class="adm-tag">Nova</span>{% endif %}</h2>
+        <p class="adm-meta">{% if r.role %}<span class="adm-role r-{{ r.role }}">{{ ROLE_LABELS[r.role] }}</span>{% endif %}{% if r.province %}<span>{{ r.province }}</span>{% endif %}<span title="{{ r.created_at }}">{{ r.created_at|ago }}</span></p>
+        <p class="fb-stars" role="img" aria-label="{{ r.stars }} de 5 estrelas">{% for k in range(1, 6) %}<i class="{{ 'on' if k <= r.stars }}">★</i>{% endfor %}<b>{{ r.stars }}/5</b></p>
+        {% if r.comment %}<blockquote class="fb-comment">{{ r.comment }}</blockquote>{% else %}<p class="fb-nocomment">Sem comentário.</p>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  {{ empty('posts', 'Nenhuma resposta com estes filtros' if (q or stars or estado == 'comentarios') else 'Ainda ninguém respondeu', 'Experimenta outra pesquisa ou outro número de estrelas.' if (q or stars) else 'As avaliações aparecem aqui assim que as pessoas responderem ao comunicado.') }}
+  {% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}
