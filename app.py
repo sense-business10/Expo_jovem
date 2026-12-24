@@ -412,7 +412,8 @@ def register_template_helpers(app):
         return f"{then.day} {months[then.month - 1]} {then.year}"
 
     app.add_template_filter(initials, "initials")
-    app.jinja_env.globals.update(ferr=ferr, finv=finv, vbadge=vbadge)
+    from constants import APP_VERSION
+    app.jinja_env.globals.update(ferr=ferr, finv=finv, vbadge=vbadge, app_version=APP_VERSION)
     app.jinja_env.globals["avatar_html"] = avatar_html
     app.jinja_env.globals["group_avatar"] = group_avatar
 

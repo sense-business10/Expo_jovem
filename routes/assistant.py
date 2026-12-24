@@ -48,6 +48,22 @@ def _ctx():
             "team_email": current_app.config.get("MAIL_FROM")}
 
 
+def _developer_card():
+    """O perfil de quem desenvolveu a app, para aparecer como cartão na conversa."""
+    from constants import DEVELOPER_ID
+    from db import get_db
+    row = get_db().execute("SELECT id, full_name, avatar, area, province, municipality, badge FROM users "
+                           "WHERE id = ? AND status = 'ativa'", (DEVELOPER_ID,)).fetchone()
+    if not row:
+        return None
+    return {"name": row["full_name"], "href": url_for("social.person", user_id=row["id"]),
+            "avatar": url_for("projects.avatar", name=row["avatar"]) if row["avatar"] else "",
+            "initials": "".join(w[0] for w in (row["full_name"] or "?").split()[:2]).upper(),
+            "role": "Desenvolveu a Expo Empodera+",
+            "sub": " · ".join(x for x in (row["area"], row["municipality"] or row["province"]) if x),
+            "verified": bool(row["badge"])}
+
+
 def info():
     """O que o chat precisa para se desenhar (página e botão flutuante)."""
     ctx = _ctx()
@@ -93,6 +109,10 @@ def ask():
         history = []
     voice = request.form.get("voice") == "1"
     res = engine.answer(question, history, url_for, current_app.config, _ctx(), voice=voice)
+    if not res.get("illicit") and engine.about_developer(question):
+        card = _developer_card()
+        if card:
+            res["profile"] = card
     token = tts.prepare(res.get("speech"))
     if token:
         res["audio"] = url_for("assistant.voice", token=token)

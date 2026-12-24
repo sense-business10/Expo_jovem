@@ -240,6 +240,8 @@ FACTS = """- Contas: qualquer pessoa cria conta com email e palavra-passe (ou Go
 - Conta oficial «Expo Empodera+»: do sistema, ninguém entra nela nem lhe responde; envia comunicados às Conversas de todos (também a quem cria conta depois) com avaliação de 1 a 5 estrelas e comentário opcional, uma só vez; a administração vê cada resposta em Avaliações.
 - Também há: Conversas (texto, fotos, voz, grupos, pesquisa com lupa), seguir pessoas, directório de Profissionais e fornecedores (só maiores de 18), notificações no sino, tema claro/escuro, português/inglês. O Assistente virtual responde por texto e voz (microfone; respostas lidas em voz alta, desliga-se no altifalante).
 - Menu (☰): Ferramentas pessoais (Centro de atividade: notificações, pedidos, candidaturas, gostos guardados; Assistente virtual); Ferramentas de negócio (Publicar, Pesquisar projectos, Profissionais e fornecedores, Feira presencial); Definições e privacidade (Dados pessoais, Palavra-passe e segurança, Privacidade e dados, Preferências da app: tema, idioma e emails; Ajuda: Perguntas frequentes, Termos e privacidade; Sair).
+- Versão atual da app: 1.4 (aparece no fundo do menu e em Preferências da app).
+- Quem desenvolveu: a Expo Empodera+ foi desenvolvida pelo programador Geraldo Sense (programador de informática, Cabinda), que tem conta na app com selo azul. Se perguntarem quem criou ou programou a app, diz isto com orgulho e convida a pessoa a ver o perfil dele (o perfil aparece no chat).
 - Tudo é gratuito. Feira presencial no Dundo, Lunda-Norte, 26–28 de março de 2027: exposição, mesas redondas, encontros com investidores, festival e gala de premiação com voto do público."""
 
 
@@ -449,6 +451,21 @@ def speech_text(paras):
         if t:
             out.append(t)
     return " ".join(out)[:1500]
+
+
+DEV_RE = re.compile(
+    r"\b(quem|qual)\b.*\b(desenvolv\w*|programou|programador\w*)\b"
+    r"|\bquem\b.*\b(criou|fez|fundou|dono|autor|criador\w*|fundador\w*|esta por tras)\b.*\b(app|aplicacao|aplicativo|plataforma|expo|empodera|isto|site)\b"
+    r"|\b(desenvolvedor|programador|criador)\b.*\b(app|aplicacao|aplicativo|plataforma|expo|empodera)\b|\bgeraldo sense\b")
+
+
+def about_developer(question):
+    """A pergunta é sobre quem desenvolveu a app? (para mostrar o perfil do programador no chat)"""
+    fq = fold(question)
+    if DEV_RE.search(fq):
+        return True
+    r = rank(question)[:1]
+    return bool(r) and r[0][1]["id"] == "desenvolvedor" and r[0][0] >= 4.0
 
 
 def answer(question, history, url_for, cfg, ctx, voice=False):

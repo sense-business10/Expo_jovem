@@ -5327,3 +5327,17 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 .pp-search { display: flex; gap: 8px; margin-bottom: 14px; }
 .pp-search input { flex: 1; min-width: 0; }
 .pp-count { margin: 0 0 8px; color: var(--muted); font-size: .86rem; font-weight: 600; }
+
+/* ---------- Assistente: cartão com o perfil de quem desenvolveu a app ---------- */
+.as-prof { display: flex; align-items: center; gap: 12px; max-width: min(560px, 100%); margin-top: 8px; padding: 12px 14px; border-radius: 18px;
+  background: var(--surface, #fff); border: 1px solid var(--line); color: var(--ink); text-decoration: none; box-shadow: 0 2px 10px -6px rgba(20, 10, 18, .25); transition: border-color .15s; }
+.as-prof:hover { border-color: var(--brand); color: var(--ink); }
+.as-prof-av { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 800; }
+.as-prof-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.as-prof-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.as-prof-t b { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: .98rem; }
+.as-prof-n { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-prof-t b .vbadge { flex: none; }
+.as-prof-t small { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-prof-role { color: var(--brand) !important; font-weight: 700; }
+.as-prof-go { flex: none; width: 34px; height: 34px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; }

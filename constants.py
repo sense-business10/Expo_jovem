@@ -1,5 +1,8 @@
 """Listas fixas usadas em formulários, filtros e validação."""
 
+APP_VERSION = "1.4"  # versão atual da Expo Empodera+ (menu, Preferências da app e Assistente virtual)
+DEVELOPER_ID = 2     # conta de quem desenvolveu a app (Geraldo Sense): o assistente mostra este perfil
+
 # As 7 Expos da EXPO EMPODERA+ ONLINE — Mercado Digital de Ideias, Iniciativas e Oportunidades
 EXPOS = {
     "empreendedorismo": {

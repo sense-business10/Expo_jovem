@@ -82,6 +82,7 @@ CATALOG = {
     'Como a app se apresenta e os emails que recebes.': 'How the app looks and the emails you get.',
     'Emails que recebes': 'Emails you get',
     'Expo Empodera+ · versão 1.0': 'Expo Empodera+ · version 1.0',
+    'Expo Empodera+ · versão 1.4': 'Expo Empodera+ · version 1.4',
     'A tua palavra-passe, o email da conta e onde tens sessão iniciada.': "Your password, account email and where you're signed in.",
     'Email da conta': 'Account email',
     'Confirmado': 'Confirmed',
@@ -889,6 +890,7 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    'Ver perfil': 'View profile',
     'Assistente virtual': 'Virtual assistant',
     'A falar…': 'Speaking…',
     'Online · responde por texto e voz': 'Online · replies by text and voice',
