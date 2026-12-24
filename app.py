@@ -89,6 +89,18 @@ def create_app(config_class=Config):
             if request.headers.get("X-Requested-With") == "fetch":
                 return jsonify(error="Completa o teu perfil primeiro."), 403
             return redirect(url_for("auth.complete_profile"))
+        if u and u["status"] == "ativa" and u["role"] != "admin":
+            # comunicados da conta oficial que esta conta ainda não recebeu (contas criadas depois do envio)
+            from flask import session
+            from db import get_db
+            last = get_db().execute("SELECT COALESCE(MAX(id), 0) FROM announcements WHERE for_new = 1").fetchone()[0]
+            if last and session.get("ann_for_new") != last:
+                try:
+                    from announcements import deliver_pending
+                    deliver_pending(u)
+                    session["ann_for_new"] = last
+                except Exception as exc:  # noqa: BLE001 - nunca impede a página de abrir
+                    app.logger.error("Comunicados para contas novas: %s", exc)
         return None
     register_template_helpers(app)
     register_error_pages(app)

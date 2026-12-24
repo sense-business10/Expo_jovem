@@ -576,12 +576,13 @@ def announcements():
     db = get_db()
     people = _audience()
     with_email = [p for p in people if p["email"] and "@" in p["email"] and not p["email"].endswith(".invalid")]
-    values = {"title": "", "body": "", "survey": "1", "email": ""}
+    values = {"title": "", "body": "", "survey": "1", "email": "", "for_new": "1"}
     errors, preview = {}, False
     if request.method == "POST":
         verify_csrf()
         values = {"title": clean(request.form.get("title"), 120).strip(), "body": clean(request.form.get("body"), 2500).strip(),
-                  "survey": request.form.get("survey") or "", "email": request.form.get("email") or ""}
+                  "survey": request.form.get("survey") or "", "email": request.form.get("email") or "",
+                  "for_new": request.form.get("for_new") or ""}
         if len(values["title"]) < 4:
             errors["title"] = "Escreve um título curto (é também o assunto do email)."
         if len(values["body"]) < 20:
@@ -593,7 +594,8 @@ def announcements():
                 me = current_user()
                 from announcements import send
                 emailed = len(with_email) if (values["email"] == "1" and mail_configured(current_app.config)) else 0
-                aid, n = send(values["title"], values["body"], values["survey"] == "1", author_id=me["id"], emailed=emailed)
+                aid, n = send(values["title"], values["body"], values["survey"] == "1", author_id=me["id"], emailed=emailed,
+                              for_new=values["for_new"] == "1")
                 if emailed:
                     _email_all(dict(current_app.config), current_app.logger, [dict(p) for p in with_email], values["title"],
                                values["body"], url_for("chat.index", _external=True))

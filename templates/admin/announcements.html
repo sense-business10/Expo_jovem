@@ -18,6 +18,8 @@
       <p class="adm-more ann-tip">Escreve <b>{nome}</b> onde queres o primeiro nome de cada pessoa (ex.: «Olá, {nome}!»).</p>
       <label class="check ann-check"><input type="checkbox" name="survey" value="1"{{ ' checked' if values.survey == '1' }}>
         <span>Pedir avaliação: estrelas de 1 a 5 e um comentário opcional, uma só vez por pessoa. As respostas aparecem aqui.</span></label>
+      <label class="check ann-check"><input type="checkbox" name="for_new" value="1"{{ ' checked' if values.for_new == '1' }}>
+        <span>Enviar também a quem criar conta depois: recebe logo que a conta fique ativa.</span></label>
       <label class="check ann-check"><input type="checkbox" name="email" value="1"{{ ' checked' if values.email == '1' }}{{ ' disabled' if not mail_on }}>
         <span>Enviar também por email ({{ n_email }} {{ 'conta' if n_email == 1 else 'contas' }}){% if not mail_on %} · o email não está configurado{% endif %}</span></label>
       {% if preview %}
@@ -64,7 +66,7 @@
   {% if history %}
   {% for a in history %}{% set r = results[a.id] %}
   <article class="ann-item">
-    <header class="ann-item-h"><div><b>{{ a.title }}</b><small>{{ a.created_at|ago }} · {{ a.recipients }} contas{% if a.emailed %} · {{ a.emailed }} emails{% endif %}</small></div>
+    <header class="ann-item-h"><div><b>{{ a.title }}</b><small>{{ a.created_at|ago }} · {{ a.recipients }} contas{% if a.for_new %} · também para contas novas{% endif %}{% if a.emailed %} · {{ a.emailed }} emails{% endif %}</small></div>
       {% if a.survey and r.n %}<a class="adm-btn adm-btn-ghost" href="{{ url_for('admin.announcement_csv', ann_id=a.id) }}">{{ i('download', 16) }}Exportar avaliações</a>{% endif %}</header>
     {% if not a.survey %}<p class="adm-more">Sem avaliação.</p>
     {% elif not r.n %}<p class="adm-more">Ainda ninguém avaliou.</p>

@@ -14,6 +14,7 @@ SCHEDULED = [
         "key": "2026-12-novidades-testes",
         "title": "A Expo Empodera+ está de cara nova, e precisamos de ti",
         "survey": 1,
+        "for_new": 1,   # quem criar conta depois também recebe, logo que a conta fique ativa
         "body": """Olá, {nome}!
 
 A Expo Empodera+ nasceu para dar palco às ideias dos jovens angolanos e ligá-las a quem as pode fazer crescer. Nas últimas semanas trabalhámos para que a plataforma esteja à altura do que tens para mostrar. Agora queremos que sejas tu a pô-la à prova.
@@ -75,7 +76,7 @@ def audience():
                             "ORDER BY id").fetchall()
 
 
-def send(title, body, survey=1, author_id=None, emailed=0, key=None):
+def send(title, body, survey=1, author_id=None, emailed=0, key=None, for_new=0):
     """Envia o comunicado pela conta oficial a todas as contas ativas. Devolve (id do comunicado, n.º de contas).
 
     Com key: se já existir um comunicado com essa key, não envia de novo (devolve (None, 0))."""
@@ -84,23 +85,59 @@ def send(title, body, survey=1, author_id=None, emailed=0, key=None):
     db = get_db()
     official = official_account()
     try:
-        aid = db.execute("INSERT INTO announcements (title, body, survey, recipients, emailed, author_id, key) VALUES (?, ?, ?, 0, ?, ?, ?)",
-                         (title, body, 1 if survey else 0, emailed, author_id, key)).lastrowid
+        aid = db.execute("INSERT INTO announcements (title, body, survey, recipients, emailed, author_id, key, for_new) "
+                         "VALUES (?, ?, ?, 0, ?, ?, ?, ?)",
+                         (title, body, 1 if survey else 0, emailed, author_id, key, 1 if for_new else 0)).lastrowid
         db.commit()  # a key fica reservada já: outro processo que arranque ao mesmo tempo não envia em duplicado
     except Exception:  # noqa: BLE001 - key repetida: já foi enviado
         db.rollback()
         return None, 0
     n = 0
     for p in audience():
-        person = db.execute("SELECT * FROM users WHERE id = ?", (p["id"],)).fetchone()
-        cid, _why = direct_conversation(official, person)
-        if cid:
-            mid = post_message(cid, official, title + "\n\n" + personalize(body, p["full_name"]))
-            db.execute("UPDATE messages SET announcement_id = ? WHERE id = ?", (aid, mid))
+        if _deliver(db, official, aid, title, body, p["id"]):
             n += 1
     db.execute("UPDATE announcements SET recipients = ? WHERE id = ?", (n, aid))
     db.commit()
     return aid, n
+
+
+def _deliver(db, official, aid, title, body, user_id):
+    """Põe o comunicado na conversa desta pessoa com a conta oficial, uma única vez."""
+    from routes.chat import direct_conversation, post_message
+    if db.execute("INSERT OR IGNORE INTO announcement_deliveries (announcement_id, user_id) VALUES (?, ?)",
+                  (aid, user_id)).rowcount != 1:
+        return False
+    person = db.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    cid, _why = direct_conversation(official, person)
+    if not cid:
+        return False
+    mid = post_message(cid, official, title + "\n\n" + personalize(body, person["full_name"]))
+    db.execute("UPDATE messages SET announcement_id = ? WHERE id = ?", (aid, mid))
+    return True
+
+
+def deliver_pending(user):
+    """Quem criou conta depois do envio: recebe os comunicados marcados «também para contas novas»."""
+    if not user or user["status"] != "ativa" or user["role"] == "admin" or user["official"] or not user["profile_done"]:
+        return 0
+    db = get_db()
+    rows = db.execute("""SELECT a.* FROM announcements a WHERE a.for_new = 1
+                         AND NOT EXISTS (SELECT 1 FROM announcement_deliveries d WHERE d.announcement_id = a.id AND d.user_id = ?)
+                         AND NOT EXISTS (SELECT 1 FROM messages m JOIN conversation_members cm
+                                           ON cm.conversation_id = m.conversation_id AND cm.user_id = ?
+                                         WHERE m.announcement_id = a.id)
+                         ORDER BY a.id""", (user["id"], user["id"])).fetchall()
+    if not rows:
+        return 0
+    from models import official_account
+    official = official_account()
+    n = 0
+    for a in rows:
+        if _deliver(db, official, a["id"], a["title"], a["body"], user["id"]):
+            db.execute("UPDATE announcements SET recipients = recipients + 1 WHERE id = ?", (a["id"],))
+            n += 1
+    db.commit()
+    return n
 
 
 def send_scheduled(logger=None):
@@ -109,8 +146,11 @@ def send_scheduled(logger=None):
     db = get_db()
     for a in SCHEDULED:
         if db.execute("SELECT 1 FROM announcements WHERE key = ?", (a["key"],)).fetchone():
+            # já enviado: confirma se também chega a quem criar conta depois
+            db.execute("UPDATE announcements SET for_new = ? WHERE key = ?", (1 if a.get("for_new") else 0, a["key"]))
+            db.commit()
             continue
-        aid, n = send(a["title"], a["body"], a.get("survey", 1), key=a["key"])
+        aid, n = send(a["title"], a["body"], a.get("survey", 1), key=a["key"], for_new=a.get("for_new", 0))
         if aid:
             try:
                 log_action(None, "ANNOUNCEMENT_SENT", f"{a['title']} · {n} contas · automático")

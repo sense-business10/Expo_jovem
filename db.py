@@ -146,6 +146,12 @@ def _migrate(db):
         db.execute("ALTER TABLE announcements ADD COLUMN survey INTEGER NOT NULL DEFAULT 1")
     if "key" not in acols:
         db.execute("ALTER TABLE announcements ADD COLUMN key TEXT")
+    if "for_new" not in acols:
+        db.execute("ALTER TABLE announcements ADD COLUMN for_new INTEGER NOT NULL DEFAULT 0")
+    db.execute("""CREATE TABLE IF NOT EXISTS announcement_deliveries (
+        announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (announcement_id, user_id))""")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_announcements_key ON announcements(key) WHERE key IS NOT NULL")
     db.execute("""CREATE TABLE IF NOT EXISTS announcement_feedback (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

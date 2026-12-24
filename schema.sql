@@ -328,6 +328,7 @@ CREATE TABLE IF NOT EXISTS announcements (           -- comunicados enviados pel
     emailed       INTEGER NOT NULL DEFAULT 0,
     author_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
     key           TEXT,                               -- comunicado automático: sai uma só vez
+    for_new       INTEGER NOT NULL DEFAULT 0,         -- 1 = também chega a quem criar conta depois
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -339,4 +340,11 @@ CREATE TABLE IF NOT EXISTS announcement_feedback (   -- avaliações dos comunic
     comment         TEXT,
     created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (announcement_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS announcement_deliveries ( -- a quem já chegou cada comunicado (evita duplicados)
+    announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+    user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (announcement_id, user_id)
 );
