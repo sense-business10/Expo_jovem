@@ -410,7 +410,7 @@ def register_template_helpers(app):
         return provider_ready(name)
 
     # Páginas que se abrem a partir do menu: ecrã próprio, com seta de voltar e sem a barra de baixo
-    MENU_PAGES = {"dashboard.settings", "dashboard.profile", "dashboard.security", "dashboard.notifications_page",
+    MENU_PAGES = {"dashboard.settings", "dashboard.profile", "dashboard.security", "dashboard.privacy_data", "dashboard.notifications_page",
                   "dashboard.activity", "main.help", "main.terms", "main.privacy", "main.event", "projects.explore",
                   "projects.create", "projects.edit", "social.person", "social.people", "projects.expo",
                   "projects.report_post", "chat.room", "chat.new", "chat.new_group", "chat.info", "assistant.index"}
@@ -424,6 +424,8 @@ def register_template_helpers(app):
 
     # A marca escrita: «Expo Empodera» com o sinal + a cor; os leitores de ecrã dizem «Expo Empodera Mais»
     from markupsafe import Markup
+    from routes.assistant import info as _as_info, widget_allowed as _as_allowed
+    app.jinja_env.globals.update(assistant_info=_as_info, assistant_widget=_as_allowed)
     app.jinja_env.globals["brand"] = Markup('Expo Empodera<span class="bp" aria-hidden="true">+</span><span class="sr-only"> Mais</span>')
 
     app.jinja_env.globals.update(linked_accounts=linked_accounts, social_ready=social_ready, is_subpage=is_subpage,

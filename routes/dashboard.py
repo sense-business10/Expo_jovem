@@ -346,10 +346,10 @@ def delete_account():
         abort(403)
     if not user["password_set"]:
         if clean(request.form.get("confirm"), 20).upper() != "ELIMINAR":
-            return render_template("dashboard/security.html",
+            return render_template("dashboard/privacy.html",
                                    errors={"del_confirm": "Escreve ELIMINAR para confirmar. A conta não foi eliminada."}), 400
     elif not check_password_hash(user["password_hash"], request.form.get("password", "")):
-        return render_template("dashboard/security.html",
+        return render_template("dashboard/privacy.html",
                                errors={"del_password": "Palavra-passe incorreta. A conta não foi eliminada."}), 400
     db = get_db()
     # Projetos deixam de aparecer logo; dados pessoais anonimizados (2.6)
@@ -383,6 +383,13 @@ def security():
     return render_template("dashboard/security.html")
 
 
+@bp.route("/privacidade")
+@login_required
+def privacy_data():
+    """Privacidade e dados: quem te vê ativo, descarregar os teus dados e eliminar a conta."""
+    return render_template("dashboard/privacy.html")
+
+
 @bp.route("/definicoes/notificacoes", methods=["POST"])
 @login_required
 def save_notifications():
@@ -408,7 +415,7 @@ def save_activity():
     db.execute("UPDATE users SET show_active = ? WHERE id = ?", (on, user["id"]))
     db.commit()
     log_action(user["id"], "ACTIVITY_STATUS", f"mostrar={on}")
-    return redirect(url_for("dashboard.settings") + "#privacidade")
+    return redirect(url_for("dashboard.privacy_data"))
 
 
 @bp.route("/definicoes/sessoes", methods=["POST"])
@@ -423,7 +430,7 @@ def logout_others():
     session["sv"] = db.execute("SELECT session_version FROM users WHERE id = ?", (user["id"],)).fetchone()[0]
     log_action(user["id"], "LOGOUT_OTHERS", "")
     flash("Terminámos a sessão em todos os outros dispositivos.", "success")
-    return redirect(url_for("dashboard.settings") + "#privacidade")
+    return redirect(url_for("dashboard.security") + "#sessoes")
 
 
 @bp.route("/definicoes/dados")

@@ -1,42 +1,12 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import csrf %}
 {% block title %}Assistente — Expo Empodera+{% endblock %}
-{% block description %}Tira dúvidas sobre contas, publicações, oportunidades, conversas e a feira da Expo Empodera+, a qualquer hora.{% endblock %}
+{% block description %}Tira dúvidas sobre a Expo Empodera+ e recebe ajuda para estruturar a tua ideia de negócio, por texto ou voz.{% endblock %}
 {% block app_title %}Assistente{% endblock %}
-{% block app_back %}{{ url_for('main.help') }}{% endblock %}
+{% block app_back %}{{ url_for('main.home') }}{% endblock %}
 {% block body_class %}page-assistant{% endblock %}
 {% block mobilenav %}{% endblock %}
 {% block content %}
-<div class="as" data-as data-ask="{{ url_for('assistant.ask') }}"{% if first_q %} data-first="{{ first_q }}"{% endif %}>
-  <div class="as-wrap">
-    <header class="as-hero" data-as-hero>
-      <span class="as-av as-av-lg" aria-hidden="true"><img src="{{ url_for('static', filename='img/logo-mark-white.svg') }}" alt="" width="40" height="40"></span>
-      <p class="as-kicker"><span class="as-dot" aria-hidden="true"></span>Assistente Expo Empodera+ · disponível 24 horas</p>
-      <h1>{{ 'Olá, ' ~ first_name ~ '.' if first_name else 'Olá.' }} Em que posso ajudar?</h1>
-      <p class="as-lead">Respondo na hora a dúvidas sobre contas, publicações, oportunidades, conversas e a feira, e dou ideias para o teu projecto.</p>
-      <div class="as-starters" role="list" aria-label="Perguntas frequentes">
-        {% for s in starters %}<button type="button" class="as-chip" role="listitem" data-as-ask="{{ s.q }}">{{ s.q }}</button>{% endfor %}
-      </div>
-    </header>
-
-    <div class="as-thread-head" data-as-head hidden>
-      <span class="as-av" aria-hidden="true"><img src="{{ url_for('static', filename='img/logo-mark-white.svg') }}" alt="" width="22" height="22"></span>
-      <span><b>Assistente</b><small><span class="as-dot" aria-hidden="true"></span>Responde na hora</small></span>
-      <button type="button" class="as-reset" data-as-reset>Nova conversa</button>
-    </div>
-    <ol class="as-log" data-as-log aria-live="polite" aria-label="Conversa com o assistente"></ol>
-  </div>
-
-  <form class="as-bar" data-as-form autocomplete="off">
-    {{ csrf() }}
-    <div class="as-field">
-      <label class="sr-only" for="as-q">A tua pergunta</label>
-      <textarea id="as-q" name="q" rows="1" maxlength="500" placeholder="Escreve a tua pergunta…" enterkeyhint="send" data-as-input required></textarea>
-      <button class="as-send" type="submit" aria-label="Enviar pergunta" data-as-send disabled>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5L12 5l6.5 6.5"/></svg>
-      </button>
-    </div>
-    <p class="as-note">Respostas automáticas{{ ' com IA' if ai }}, a partir da informação da Expo Empodera+. Nunca partilhes palavras-passe, códigos ou dados bancários. <a href="{{ url_for('main.help') }}">Perguntas frequentes</a></p>
-  </form>
-</div>
+{% set as = assistant_info() %}
+{% set mode = 'page' %}
+{% include "partials/assistant_chat.html" %}
 {% endblock %}

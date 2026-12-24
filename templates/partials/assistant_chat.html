@@ -1,0 +1,55 @@
+{# Chat do assistente, partilhado pela página /assistente e pelo botão flutuante. Precisa de: as (assistant_info()), mode #}
+{% set av = url_for('static', filename='img/assistente-160.webp') %}
+<div class="as as-{{ mode }}" data-as data-ask="{{ url_for('assistant.ask') }}" data-av="{{ av }}"{% if first_q %} data-first="{{ first_q }}"{% endif %}>
+  {% if mode == 'widget' %}
+  <header class="asw-head">
+    <span class="asw-av"><img src="{{ av }}" alt="" width="40" height="40"><i class="as-dot" aria-hidden="true"></i></span>
+    <span class="asw-id"><b id="asw-title">Assistente Empodera+</b><small>Online · texto e voz</small></span>
+    <button type="button" class="asw-btn" data-as-voice-toggle aria-pressed="false" aria-label="Ler as respostas em voz alta" title="Respostas em voz">
+      <svg class="i-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="i-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+    </button>
+    <button type="button" class="asw-btn" data-as-reset aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4h4"/></svg></button>
+    <button type="button" class="asw-btn" data-asw-close aria-label="Fechar o assistente" title="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  {% endif %}
+
+  <div class="as-scroll" data-as-scroll>
+    <div class="as-wrap">
+      <section class="as-hero" data-as-hero>
+        <span class="as-face" aria-hidden="true"><img src="{{ url_for('static', filename='img/assistente-512.webp') }}" alt="" width="88" height="88"></span>
+        <p class="as-kicker"><span class="as-dot" aria-hidden="true"></span>Assistente Empodera+ · disponível 24 horas</p>
+        <h1 class="as-title">{{ 'Olá, ' ~ as.first_name ~ '!' if as.first_name else 'Olá!' }} Em que posso ajudar?</h1>
+        <p class="as-lead">Tira dúvidas sobre a plataforma ou pede ajuda para estruturar a tua ideia de negócio. Podes escrever ou falar comigo.</p>
+        <div class="as-starters" role="list" aria-label="Sugestões">
+          {% for s in as.starters %}<button type="button" class="as-chip" role="listitem" data-as-ask="{{ s.q }}">{{ s.q }}</button>{% endfor %}
+        </div>
+      </section>
+      {% if mode == 'page' %}
+      <div class="as-thread-head" data-as-head hidden>
+        <span class="as-av"><img src="{{ av }}" alt="" width="34" height="34"></span>
+        <span><b>Assistente Empodera+</b><small><span class="as-dot" aria-hidden="true"></span>Online · texto e voz</small></span>
+        <button type="button" class="as-reset" data-as-voice-toggle aria-pressed="false" title="Respostas em voz">Voz</button>
+        <button type="button" class="as-reset" data-as-reset>Nova conversa</button>
+      </div>
+      {% endif %}
+      <ol class="as-log" data-as-log aria-live="polite" aria-label="Conversa com o assistente"></ol>
+    </div>
+  </div>
+
+  <form class="as-bar" data-as-form autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="as-field">
+      <label class="sr-only" for="as-q-{{ mode }}">A tua pergunta</label>
+      <textarea id="as-q-{{ mode }}" name="q" rows="1" maxlength="500" placeholder="Escreve ou fala…" enterkeyhint="send" data-as-input></textarea>
+      <button class="as-mic" type="button" aria-label="Falar: enviar uma mensagem de voz" title="Mensagem de voz" data-as-mic hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+      </button>
+      <button class="as-send" type="submit" aria-label="Enviar" data-as-send disabled>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5L12 5l6.5 6.5"/></svg>
+      </button>
+    </div>
+    <p class="as-listen" data-as-listen hidden><span class="as-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-as-listen-txt>A ouvir… fala à vontade</span><button type="button" class="as-listen-stop" data-as-mic-stop>Parar</button></p>
+    <p class="as-note">Respostas automáticas{{ ' com IA' if as.ai }}, com base na informação da Expo Empodera+. Nunca partilhes palavras-passe, códigos ou dados bancários.</p>
+  </form>
+</div>

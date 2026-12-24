@@ -45,13 +45,29 @@ def _ctx():
             "team_email": current_app.config.get("MAIL_FROM")}
 
 
+def info():
+    """O que o chat precisa para se desenhar (página e botão flutuante)."""
+    ctx = _ctx()
+    return {"starters": engine.starters(ctx["kind"]), "first_name": ctx["first_name"],
+            "ai": bool(current_app.config.get("ANTHROPIC_API_KEY"))}
+
+
+# Páginas onde o botão flutuante não aparece (têm a sua própria barra em baixo, ou são o próprio assistente)
+NO_WIDGET = {"assistant.index", "chat.room", "chat.new_group", "projects.create", "projects.edit", "restore.restore",
+             "auth.verify_email", "auth.reset_code", "auth.reset_password"}
+
+
+def widget_allowed():
+    ep = request.endpoint or ""
+    user = current_user()
+    return ep not in NO_WIDGET and not ep.startswith("admin.") and not (user and user["role"] == "admin")
+
+
 @bp.route("/")
 def index():
-    ctx = _ctx()
     preset = request.args.get("p", "")
     first = engine.BY_ID[preset]["q"] if preset in engine.BY_ID else clean(request.args.get("q"), 300)
-    return render_template("assistant.html", starters=engine.starters(ctx["kind"]), first_q=first,
-                           first_name=ctx["first_name"], ai=bool(current_app.config.get("ANTHROPIC_API_KEY")))
+    return render_template("assistant.html", first_q=first)
 
 
 @bp.route("/perguntar", methods=["POST"])
@@ -72,5 +88,6 @@ def ask():
             history = [{"role": h.get("role"), "text": clean(str(h.get("text", "")), 1200)} for h in raw[-6:] if isinstance(h, dict)]
     except ValueError:
         history = []
-    res = engine.answer(question, history, url_for, current_app.config, _ctx())
+    voice = request.form.get("voice") == "1"
+    res = engine.answer(question, history, url_for, current_app.config, _ctx(), voice=voice)
     return jsonify(res)

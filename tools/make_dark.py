@@ -19,7 +19,7 @@ PREFIX = 'html[data-theme="escuro"]'
 
 # Zonas que já são escuras ou de cor própria e não mudam (abertura, faixas ameixa, fotos)
 SKIP = re.compile(r"\.car[-\s.{:]|\.car$|\.lb[-\s.{]|\.lb$|\.cv-pick|\.cv-cam|\.ps-cover|\.pf-cover|\.rx-burst|#splash|\.sl[-\s.{]|\.sl$|splash|\.pf-band|appbar-plum|auth-photo|photo-|\.welcome-art|"
-                  r"\.fair-card|login-btn|::selection|\.sw-claro|\.sw-escuro|\.sw-auto|\.pvw|\.wp-|\.sug|\.xg-card\.has-img|\.onr|\.ps-active|\.lgx|\.org-badge|\.rso-|\.bp\b|\.sl-|\.as-av|\.is-me \.as-bub|\.as-send|\.as-link|\.as-dot|\.ph-count|\.ph-num|\.ph-tile\.is-pick|\.ph-noprev|\.xg-img|\.avz|\.rv[-\s.{:]|\.rv$|\.dir-cta")
+                  r"\.fair-card|login-btn|::selection|\.sw-claro|\.sw-escuro|\.sw-auto|\.pvw|\.wp-|\.sug|\.xg-card\.has-img|\.onr|\.ps-active|\.lgx|\.org-badge|\.rso-|\.bp\b|\.sl-|\.as-av|\.is-me \.as-bub|\.as-send|\.as-link|\.as-dot|\.mn-list|\.asw-|\.as-face|\.as-mic|\.as-play|\.as-listen|\.drawer-body|\.drawer-me|\.drawer-out|\.acct-tabs|\.sec-ok|\.sec-todo|\.ph-count|\.ph-num|\.ph-tile\.is-pick|\.ph-noprev|\.xg-img|\.avz|\.rv[-\s.{:]|\.rv$|\.dir-cta")
 
 # Valores escuros escolhidos à mão para as variáveis principais
 ROOT_VARS = {

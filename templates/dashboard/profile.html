@@ -3,15 +3,15 @@
 {% from "auth/_area_pick.html" import area_pick with context %}
 {% block title %}Dados pessoais — Expo Empodera+{% endblock %}
 {% block app_title %}Dados pessoais{% endblock %}
-{% block app_back %}{{ url_for('dashboard.settings') }}{% endblock %}
+{% block app_back %}{{ url_for('dashboard.index') }}{% endblock %}
 {% block body_class %}page-settings{% endblock %}
 {% block content %}
 {% set u = current_user %}
 {% set f = form if form else u %}
 <div class="st">
   <div class="container st-wrap">
+    {% include "dashboard/_acct_nav.html" %}
     <header class="st-head">
-      <a class="st-back" href="{{ url_for('dashboard.settings') }}">Definições</a>
       <h1>Dados pessoais</h1>
       <p>Aparecem no teu perfil e nas páginas das tuas publicações.</p>
     </header>

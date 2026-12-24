@@ -1,0 +1,7 @@
+{# Navegação da conta (computador): cada página mostra só o seu assunto #}
+{% set here = request.endpoint %}
+<nav class="acct-tabs" aria-label="A minha conta">
+  {% for ep_, label in [('dashboard.profile', 'Dados pessoais'), ('dashboard.security', 'Palavra-passe e segurança'), ('dashboard.privacy_data', 'Privacidade e dados'), ('dashboard.settings', 'Definições')] %}
+  <a href="{{ url_for(ep_) }}" class="{{ 'on' if here == ep_ }}"{% if here == ep_ %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

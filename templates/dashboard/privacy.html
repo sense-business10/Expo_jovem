@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, icon with context %}
+{% block title %}Privacidade e dados — Expo Empodera+{% endblock %}
+{% block app_title %}Privacidade e dados{% endblock %}
+{% block app_back %}{{ url_for('dashboard.index') }}{% endblock %}
+{% block body_class %}page-settings{% endblock %}
+{% block content %}
+{% set u = current_user %}
+<div class="st">
+  <div class="container st-wrap">
+    {% include "dashboard/_acct_nav.html" %}
+    <header class="st-head">
+      <h1>Privacidade e dados</h1>
+      <p>O que os outros veem de ti e o que acontece aos teus dados.</p>
+    </header>
+
+    {% if u.role != 'admin' %}
+    <section class="st-sec" id="ativo">
+      <h2 class="pf-label">Quem te vê ativo</h2>
+      <form class="menu-list" method="post" action="{{ url_for('dashboard.save_activity') }}" data-autosave>
+        {{ csrf() }}
+        <label class="sw-row">
+          <span class="mi">{{ icon('eye') }}</span>
+          <span class="sw-txt"><b>Mostrar quando estou ativo</b><small>A bolinha verde na tua foto e «Ativo agora» no teu perfil.</small></span>
+          <input class="sw" type="checkbox" role="switch" name="show_active" {{ 'checked' if u.show_active }}>
+        </label>
+        <noscript><div class="row"><button class="btn btn-primary btn-sm" type="submit">Guardar</button></div></noscript>
+      </form>
+      <p class="st-note">Se desligares, os outros deixam de ver quando estás ativo e tu também deixas de ver quando eles estão.</p>
+    </section>
+
+    <section class="set-card">
+      <h2 class="set-title">O teu email e telefone</h2>
+      <p class="set-desc">Ninguém os vê até aceitares um pedido de contacto.{% if u.role == 'jovem' %} Se tiveres menos de 18 anos, quem pediu recebe o contacto do teu encarregado de educação, e não o teu.{% endif %}</p>
+    </section>
+    {% endif %}
+
+    <section class="set-card">
+      <h2 class="set-title">Os teus dados</h2>
+      <p class="set-desc">Descarrega uma cópia da tua conta, publicações, pedidos de contacto e comentários.</p>
+      <a class="btn btn-outline" href="{{ url_for('dashboard.export_data') }}" download>Descarregar os meus dados</a>
+      <p class="st-note">Lê a <a href="{{ url_for('main.privacy') }}">Política de Privacidade</a> para saberes o que guardamos e porquê.</p>
+    </section>
+
+    {% if u.role != 'admin' %}
+    <form method="post" action="{{ url_for('dashboard.delete_account') }}" class="set-card set-danger" id="apagar" data-confirm="Eliminar a conta? As tuas publicações deixam de aparecer imediatamente.">
+      {{ csrf() }}
+      <h2 class="set-title">Eliminar conta</h2>
+      <p class="set-desc">As tuas publicações deixam de aparecer logo. Os dados pessoais são apagados definitivamente ao fim de 30 dias. Isto não se pode desfazer.</p>
+      {% if u.password_set %}
+      <div class="fx"><label for="del_password">Confirma com a tua palavra-passe</label>
+        <input type="password" id="del_password" name="password" autocomplete="current-password" required{{ finv('del_password', errors) }}>{{ ferr('del_password', errors) }}</div>
+      {% else %}
+      <div class="fx"><label for="del_confirm">Escreve ELIMINAR para confirmar</label>
+        <input type="text" id="del_confirm" name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" required{{ finv('del_confirm', errors) }}>{{ ferr('del_confirm', errors) }}</div>
+      {% endif %}
+      <button class="btn btn-danger" type="submit">Eliminar a minha conta</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

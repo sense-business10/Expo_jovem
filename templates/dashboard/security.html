@@ -2,18 +2,33 @@
 {% from "partials/macros.html" import csrf, icon with context %}
 {% block title %}Palavra-passe e segurança — Expo Empodera+{% endblock %}
 {% block app_title %}Segurança{% endblock %}
-{% block app_back %}{{ url_for('dashboard.settings') }}{% endblock %}
+{% block app_back %}{{ url_for('dashboard.index') }}{% endblock %}
 {% block body_class %}page-settings{% endblock %}
 {% block content %}
 {% set u = current_user %}
 {% set linked = linked_accounts() %}
 <div class="st">
   <div class="container st-wrap">
+    {% include "dashboard/_acct_nav.html" %}
     <header class="st-head">
-      <a class="st-back" href="{{ url_for('dashboard.settings') }}">Definições</a>
       <h1>Palavra-passe e segurança</h1>
-      <p>Protege a tua conta e decide o que acontece aos teus dados.</p>
+      <p>A tua palavra-passe, o email da conta e onde tens sessão iniciada.</p>
     </header>
+
+    <section class="set-card" id="email">
+      <h2 class="set-title">Email da conta</h2>
+      <div class="sec-mail">
+        <b translate="no">{{ u.email }}</b>
+        {% if u.email_confirmed %}<span class="sec-ok">{{ icon('check') }}Confirmado</span>
+        {% else %}<span class="sec-todo">Por confirmar</span>{% endif %}
+      </div>
+      {% if not u.email_confirmed %}
+      <p class="set-desc">Confirma que o email é teu para receberes os avisos e recuperares a palavra-passe sem problemas.</p>
+      <a class="btn btn-outline" href="{{ url_for('auth.verify_email') }}">Confirmar email</a>
+      {% else %}
+      <p class="set-desc">É para aqui que enviamos os avisos e os códigos de segurança.{% if linked %} Também entras com {{ linked|join(' e ') }}.{% endif %}</p>
+      {% endif %}
+    </section>
 
     <form method="post" action="{{ url_for('dashboard.change_password') }}" class="set-card" id="seguranca">
       {{ csrf() }}
@@ -36,7 +51,7 @@
       <button class="reg-btn" type="submit">{{ 'Mudar palavra-passe' if u.password_set else 'Criar palavra-passe' }}</button>
     </form>
 
-    <section class="set-card">
+    <section class="set-card" id="sessoes">
       <h2 class="set-title">Sessões</h2>
       <p class="set-desc">Esqueceste-te de sair num computador emprestado? Termina a sessão em todos os outros dispositivos. Este continua com a sessão iniciada.</p>
       <form method="post" action="{{ url_for('dashboard.logout_others') }}" data-confirm="Terminar a sessão em todos os outros dispositivos?">
@@ -45,27 +60,6 @@
       </form>
     </section>
 
-    <section class="set-card">
-      <h2 class="set-title">Os teus dados</h2>
-      <p class="set-desc">Descarrega uma cópia da tua conta, publicações, pedidos de contacto e comentários.</p>
-      <a class="btn btn-outline" href="{{ url_for('dashboard.export_data') }}" download>Descarregar os meus dados</a>
-    </section>
-
-    {% if u.role != 'admin' %}
-    <form method="post" action="{{ url_for('dashboard.delete_account') }}" class="set-card set-danger" id="apagar" data-confirm="Eliminar a conta? As tuas publicações deixam de aparecer imediatamente.">
-      {{ csrf() }}
-      <h2 class="set-title">Eliminar conta</h2>
-      <p class="set-desc">As tuas publicações deixam de aparecer logo. Os dados pessoais são apagados definitivamente ao fim de 30 dias. Isto não se pode desfazer.</p>
-      {% if u.password_set %}
-      <div class="fx"><label for="del_password">Confirma com a tua palavra-passe</label>
-        <input type="password" id="del_password" name="password" autocomplete="current-password" required{{ finv('del_password', errors) }}>{{ ferr('del_password', errors) }}</div>
-      {% else %}
-      <div class="fx"><label for="del_confirm">Escreve ELIMINAR para confirmar</label>
-        <input type="text" id="del_confirm" name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" required{{ finv('del_confirm', errors) }}>{{ ferr('del_confirm', errors) }}</div>
-      {% endif %}
-      <button class="btn btn-danger" type="submit">Eliminar a minha conta</button>
-    </form>
-    {% endif %}
   </div>
 </div>
 {% endblock %}

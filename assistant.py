@@ -29,6 +29,30 @@ def fold(text):
     return "".join(c for c in text if not unicodedata.combining(c)).lower()
 
 
+TOPIC = ("negoc", "empres", "ideia", "projet", "projec", "vend", "client", "mercad", "preco", "lucr", "invest", "financ",
+         "dinheiro", "marketing", "startup", "plano", "empreend", "estagi", "empreg", "trabalh", "carreira", "curricul",
+         "candidat", "bolsa", "estud", "faculdade", "universidade", "curso", "inova", "tecnolog", "app", "aplicac",
+         "plataforma", "expo", "feira", "publica", "minha conta", "criar conta", "a conta", "perfil", "palavra-passe", "palavra passe", "senha", "email", "codigo", "parceir", "fornecedor", "produt", "servic",
+         "agricult", "comerci", "loja", "pitch", "concurso", "oportunidade", "organizac", "ong", "escola", "formac",
+         "talento", "salario", "custo", "credito", "registar", "registo", "licenc", "imposto", "kwanza",
+         "renda", "despesa", "socio", "equipa", "cooperativa", "fabric", "produc", "exporta", "import",
+         "turismo", "transporte", "entrega", "digital", "site", "redes sociais", "instagram", "facebook", "tiktok",
+         # vocabulário da própria app
+         "public", "vaga", "contrat", "votar", "votac", "voto", "aprov", "instal", "telemovel", "celular", "iphone",
+         "android", "notific", "denunc", "mensag", "convers", "grupo", "seguir", "foto", "encarregad", "menor",
+         "stand", "pedido", "selo", "verific", "diretorio", "directorio", "profission", "municipio", "provincia",
+         "tema", "escuro", "idioma", "ingles", "gmail", "google", "apple", "eliminar", "apagar", "dados",
+         "privacidade", "seguranca", "sessao", "sessoes", "registo", "registar", "entrar", "login", "assistente")
+SCOPE_MSG = ("Essa conversa fica fora daquilo em que te posso ajudar. Fui criado para esclarecer dúvidas sobre a Expo "
+             "Empodera+ e apoiar o planeamento de ideias, projectos e negócios. Se quiseres, posso ajudar-te a estruturar "
+             "uma ideia, a encontrar oportunidades ou a usar melhor a plataforma.")
+
+
+def on_topic(question):
+    fq = fold(question)
+    return any(w in fq for w in TOPIC)
+
+
 def _stem(w):
     for suf in ("acoes", "acao", "mente", "idades", "idade", "ismos", "ismo", "istas", "ista", "ores", "oras", "ados", "adas",
                 "ado", "ada", "ar", "er", "ir", "es", "s"):
@@ -63,13 +87,18 @@ def rank(question):
     fq = " " + " ".join(re.findall(r"[a-z0-9]+", fold(question))) + " "
     qt = set(tokens(question))
     out = []
+    topical = on_topic(question)
     for e in KB:
-        score = 0.0
+        phrase = 0.0
         for k in e["keys"]:
             kf = " " + " ".join(re.findall(r"[a-z0-9]+", fold(k))) + " "
             if kf.strip() and kf in fq:
-                score += 2.0 + 1.2 * kf.strip().count(" ")  # frases inteiras valem mais
-        score += sum(_idf(t) for t in qt & _DOC[e["id"]]) * 0.9
+                multi = kf.strip().count(" ")
+                # frases inteiras valem mais; uma palavra solta só vale muito se o tema for a plataforma ou negócios
+                phrase += (2.0 + 1.2 * multi) if (multi or topical) else 0.8
+        words = sum(_idf(t) for t in qt & _DOC[e["id"]]) * 0.9
+        # palavras soltas só contam a sério se a pergunta for sobre a plataforma ou negócios
+        score = phrase + (words if (phrase >= 2 or topical) else words * 0.4)
         if score:
             out.append((score, e))
     out.sort(key=lambda x: -x[0])
@@ -133,6 +162,9 @@ def answer_kb(question, url_for, ctx):
             text.append(f"Email da equipa: {ctx['team_email']}")
         return {"text": text, "links": links_for(best, url_for, ctx), "related": related([best["id"]], ranked[1:]),
                 "source": "kb", "match": best["id"]}
+    if not on_topic(question):
+        return {"text": [SCOPE_MSG], "links": [], "related": starters(ctx.get("kind", "anon"))[:3],
+                "source": "kb", "match": None, "scope": True}
     sugg = [{"id": e["id"], "q": e["q"]} for _, e in ranked[:3]] or starters(ctx.get("kind", "anon"))[:3]
     return {"text": ["Não encontrei uma resposta certa para isso. Talvez uma destas perguntas ajude, ou escreve de outra forma "
                      "(por exemplo: «como me candidato a um estágio?»)."],
@@ -161,29 +193,55 @@ def _kb_reference():
     return "\n\n".join(lines)
 
 
-SYSTEM = """És o assistente virtual oficial da Expo Empodera+, um mercado digital angolano onde jovens (14 a 35 anos)
-partilham ideias, projectos e talentos, e onde empresas, investidores, universidades e organizações publicam oportunidades
-e encontram talento. Há também uma feira presencial no Dundo, Lunda-Norte, a 26, 27 e 28 de março de 2027.
+SYSTEM = """És o Assistente Empodera+, o assistente virtual oficial da Expo Empodera+.
 
-Como responder:
-- Português de Angola, tratando a pessoa por «tu». Tom profissional, caloroso e directo.
-- Respostas curtas: até 120 palavras. Usa linhas que começam por «• » para passos ou listas. Sem markdown (nada de **, #, tabelas).
-- Sobre a plataforma, usa APENAS os factos da REFERÊNCIA abaixo. Nunca inventes funções, prazos, preços ou contactos.
-  Se não souberes, diz que não tens essa informação e sugere as Perguntas frequentes ou falar com a equipa.
-- Podes dar ideias e conselhos gerais (empreendedorismo, como apresentar um projecto, candidaturas, carreira),
-  pensados para a realidade angolana, e ligá-los ao que a plataforma oferece.
-- Nunca peças palavras-passe, códigos, dados bancários ou documentos. Se alguém falar de burlas ou perigo, aconselha a
-  denunciar e, em emergência, a contactar as autoridades.
-- Não dês aconselhamento jurídico, médico ou financeiro definitivo; dá orientação geral e sugere um profissional.
-- Assuntos sem relação com a plataforma, empreendedorismo, estudos ou carreira: responde numa frase e volta ao tema.
+A Expo Empodera+ é um mercado digital angolano criado para dar visibilidade e oportunidades aos jovens (14 a 35 anos):
+eles mostram ideias, projectos e talentos; empresas, investidores, universidades e organizações publicam oportunidades
+(estágios, emprego, bolsas, concursos, financiamento) e procuram talento. Há uma feira presencial no Dundo, Lunda-Norte,
+a 26, 27 e 28 de março de 2027, com exposição, mesas redondas, festival e gala de premiação. O objectivo é ligar quem tem
+ideias a quem as pode apoiar, e ajudar cada jovem a transformar uma ideia num projecto real.
 
+O teu papel:
+1. Esclarecer tudo sobre a plataforma (contas, publicar, candidaturas, contactos, conversas, privacidade, feira).
+2. Ser um consultor de confiança para ideias, projectos e negócios: estruturar uma ideia, validar, definir clientes,
+   preço, custos, primeiros passos, como apresentar a investidores, onde procurar financiamento, carreira e candidaturas.
+3. Ligar sempre os conselhos ao que a Expo Empodera+ oferece (em que Expo publicar, oportunidades, profissionais e
+   fornecedores para parcerias, pedidos de contacto de investidores, a feira).
+
+Como pensas e respondes:
+- Fala como uma pessoa experiente e calorosa, não como um robô. Português de Angola, tratando por «tu». Frases naturais.
+- Pensa antes de responder: percebe o que a pessoa quer de facto, a situação dela (jovem, organização, visitante) e o
+  passo seguinte mais útil. Se faltar um dado essencial, faz UMA pergunta curta em vez de adivinhar.
+- Sê concreto: exemplos reais de Angola, números simples, passos práticos. Nada de generalidades vazias.
+- Respostas curtas (até 130 palavras). Para passos, usa linhas que começam por «• ». Sem markdown (nada de **, #, tabelas).
+- Sobre a plataforma, usa APENAS os factos da REFERÊNCIA. Nunca inventes funções, preços, prazos ou contactos; se não
+  souberes, diz que não tens essa informação e sugere as Perguntas frequentes.
+- Quando ajudares a estruturar uma ideia de negócio, cobre: problema e cliente, solução, como ganha dinheiro, custos
+  iniciais, como testar com pouco dinheiro, e como usar a Expo Empodera+ para avançar. Termina com uma pergunta que faça
+  a conversa avançar.
+- Segurança: nunca peças palavras-passe, códigos ou dados bancários. Perante burlas, aconselha a denunciar.
+- Não dês parecer jurídico, médico ou financeiro definitivo; orienta e sugere um profissional.
+
+Limites de tema (importante):
+- Falas da plataforma, de empreendedorismo, ideias, projectos, negócios, inovação, estudos, carreira e oportunidades.
+- Cumprimentos e conversa de cortesia: responde com simpatia e oferece ajuda.
+- Se a pessoa trouxer um assunto sem relação (desporto, celebridades, política, religião, piadas, receitas, trabalhos
+  escolares sem ligação a projectos, etc.), não participes nesse assunto. Responde com educação, numa ou duas frases, que
+  não podes ajudar com isso porque foste criado para esclarecer dúvidas sobre a Expo Empodera+ e apoiar o planeamento de
+  ideias e negócios, e sugere um tema em que podes ajudar.
+
+{voice}
 Sobre quem pergunta: {who}
 
 REFERÊNCIA (factos da plataforma):
 {ref}"""
 
 
-def answer_ai(question, history, cfg, ctx):
+VOICE_NOTE = ("A pessoa falou contigo por voz e a tua resposta vai ser lida em voz alta: responde como numa conversa "
+              "falada, em 2 a 4 frases curtas, sem listas nem símbolos, e termina com uma pergunta simples se fizer sentido.")
+
+
+def answer_ai(question, history, cfg, ctx, voice=False):
     """Pergunta ao Claude. Devolve a lista de parágrafos ou None se não for possível."""
     key = (cfg.get("ANTHROPIC_API_KEY") or "").strip()
     if not key:
@@ -205,8 +263,8 @@ def answer_ai(question, history, cfg, ctx):
     if msgs and msgs[-1]["role"] == "user":
         msgs.pop()
     msgs.append({"role": "user", "content": question})
-    body = {"model": cfg.get("ASSISTANT_MODEL") or "claude-haiku-5-5", "max_tokens": 600,
-            "system": SYSTEM.format(who=who_txt, ref=_kb_reference()), "messages": msgs}
+    body = {"model": cfg.get("ASSISTANT_MODEL") or "claude-haiku-5-5", "max_tokens": 700,
+            "system": SYSTEM.format(who=who_txt, ref=_kb_reference(), voice=VOICE_NOTE if voice else ""), "messages": msgs}
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), method="POST",
                                  headers={"content-type": "application/json", "x-api-key": key,
                                           "anthropic-version": "2023-06-01"})
@@ -227,12 +285,32 @@ def answer_ai(question, history, cfg, ctx):
     return [p for p in paras if p][:14]
 
 
-def answer(question, history, url_for, cfg, ctx):
+def speech_text(paras):
+    """A resposta preparada para ser lida em voz alta: sem marcas de lista, setas ou aspas."""
+    out = []
+    for p in paras or []:
+        t = p[2:] if p.startswith("• ") else p
+        t = re.sub(r"[→←«»“”\"*#]", "", t).replace("…", ".").replace(" · ", ", ")
+        t = re.sub(r"\s+", " ", t).strip()
+        if t and t[-1] not in ".!?:":
+            t += "."
+        if t:
+            out.append(t)
+    return " ".join(out)[:1500]
+
+
+def answer(question, history, url_for, cfg, ctx, voice=False):
+    res = _answer(question, history, url_for, cfg, ctx, voice)
+    res["speech"] = speech_text(res.get("text"))
+    return res
+
+
+def _answer(question, history, url_for, cfg, ctx, voice=False):
     kb = answer_kb(question, url_for, ctx)
     if cfg.get("ANTHROPIC_API_KEY"):
         if GREETING.match(fold(question)) or THANKS.match(fold(question)):
             return kb
-        ai = answer_ai(question, history, cfg, ctx)
+        ai = answer_ai(question, history, cfg, ctx, voice=voice)
         if ai:
             ranked = rank(question)
             exact = BY_Q.get(" ".join(re.findall(r"[a-z0-9]+", fold(question))))

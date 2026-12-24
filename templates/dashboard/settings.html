@@ -8,32 +8,11 @@
 {% set u = current_user %}
 <div class="st">
   <div class="container st-wrap">
+    {% include "dashboard/_acct_nav.html" %}
     <header class="st-head">
       <h1>Definições</h1>
-      <p>Conta, aparência, idioma e privacidade.</p>
+      <p>Como a app se apresenta e os emails que recebes.</p>
     </header>
-
-    <a class="st-me" href="{{ url_for('dashboard.profile') }}">
-      {{ avatar_html(u.full_name, u.avatar) }}
-      <span class="st-me-txt"><b>{{ u.full_name }}</b><small>{{ u.email }}</small></span>
-      <span class="st-pill">{{ 'Equipa' if u.role == 'admin' else ROLE_LABELS[u.role] }}</span>
-      <span class="chev" aria-hidden="true"></span>
-    </a>
-
-
-    <section class="st-sec" id="conta">
-      <h2 class="pf-label">Conta</h2>
-      <div class="menu-list">
-        <a href="{{ url_for('dashboard.profile') }}"><span class="mi">{{ icon('user') }}</span>Dados pessoais<span class="mv">Nome, província, bio</span><span class="chev"></span></a>
-        <a href="{{ url_for('dashboard.security') }}"><span class="mi">{{ icon('lock') }}</span>Palavra-passe<span class="mv">{{ '' if u.password_set else 'Ainda não criaste' }}</span><span class="chev"></span></a>
-        {% set linked = linked_accounts() %}{% if linked %}
-        <div class="row"><span class="mi">{{ icon('shield') }}</span>Entrar com<span class="mv mv-strong">{{ linked|join(' e ') }}</span></div>
-        {% endif %}
-        <div class="row"><span class="mi">{{ icon('mail') }}</span>Email<span class="mv mv-strong">{{ u.email }}</span></div>
-        <div class="row"><span class="mi">{{ icon('badge') }}</span>Tipo de conta<span class="mv mv-strong">{{ ROLE_LABELS[u.role] }} {% if u.status != 'ativa' %}{{ status_badge(u.status) }}{% endif %}</span></div>
-      </div>
-      <p class="st-note">O email e o tipo de conta não se alteram aqui. Se precisares, fala com a equipa Expo Empodera+.</p>
-    </section>
 
     <section class="st-sec" id="aparencia">
       <h2 class="pf-label">Aparência</h2>
@@ -70,7 +49,7 @@
 
     {% if u.role != 'admin' %}
     <section class="st-sec" id="notificacoes">
-      <h2 class="pf-label">Notificações por email</h2>
+      <h2 class="pf-label">Emails que recebes</h2>
       <form class="menu-list" method="post" action="{{ url_for('dashboard.save_notifications') }}" data-autosave>
         {{ csrf() }}
         <label class="sw-row">
@@ -90,47 +69,7 @@
 
     {% endif %}
 
-    <section class="st-sec" id="privacidade">
-      <h2 class="pf-label">Privacidade e segurança</h2>
-      {% if u.role != 'admin' %}
-      <form class="menu-list" method="post" action="{{ url_for('dashboard.save_activity') }}" data-autosave>
-        {{ csrf() }}
-        <label class="sw-row">
-          <span class="mi">{{ icon('eye') }}</span>
-          <span class="sw-txt"><b>Mostrar quando estou ativo</b><small>A bolinha verde na tua foto e «Ativo agora» no teu perfil.</small></span>
-          <input class="sw" type="checkbox" role="switch" name="show_active" {{ 'checked' if u.show_active }}>
-        </label>
-        <noscript><div class="row"><button class="btn btn-primary btn-sm" type="submit">Guardar</button></div></noscript>
-      </form>
-      <p class="st-note">Se desligares, os outros deixam de ver quando estás ativo e tu também deixas de ver quando eles estão.</p>
-      {% endif %}
-      <div class="menu-list">
-        <form method="post" action="{{ url_for('dashboard.logout_others') }}" data-confirm="Terminar a sessão em todos os outros dispositivos? Este continua com a sessão iniciada.">
-          {{ csrf() }}
-          <button type="submit"><span class="mi">{{ icon('devices') }}</span>Terminar sessão nos outros dispositivos<span class="chev"></span></button>
-        </form>
-        <a href="{{ url_for('dashboard.export_data') }}" download><span class="mi">{{ icon('download') }}</span>Descarregar os meus dados<span class="mv">JSON</span><span class="chev"></span></a>
-        {% if u.role != 'admin' %}
-        <a class="is-danger" href="{{ url_for('dashboard.security') }}#apagar"><span class="mi">{{ icon('trash') }}</span>Eliminar conta<span class="mv"></span><span class="chev"></span></a>
-        {% endif %}
-      </div>
-    </section>
-
-    <section class="st-sec" id="sobre">
-      <h2 class="pf-label">Sobre</h2>
-      <div class="menu-list">
-        <a href="{{ url_for('main.terms') }}"><span class="mi">{{ icon('doc') }}</span>Termos de Uso<span class="mv"></span><span class="chev"></span></a>
-        <a href="{{ url_for('main.privacy') }}"><span class="mi">{{ icon('eye') }}</span>Política de Privacidade<span class="mv"></span><span class="chev"></span></a>
-        <div class="row"><span class="mi">{{ icon('info') }}</span>Versão<span class="mv mv-strong">1.0</span></div>
-      </div>
-    </section>
-
-    <section class="st-sec">
-      <form class="menu-list" method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}
-        <button type="submit" class="is-danger"><span class="mi">{{ icon('logout') }}</span>Terminar sessão</button>
-      </form>
-      <p class="st-foot">Expo Empodera+ · Mercado digital de ideias, iniciativas e oportunidades</p>
-    </section>
+    <p class="st-foot">Expo Empodera+ · versão 1.0</p>
   </div>
 </div>
 {% endblock %}
