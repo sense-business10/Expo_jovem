@@ -3,6 +3,14 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    'Conta e privacidade': 'Account and privacy',
+    'Ajuda e assistente': 'Help and assistant',
+    'Voltar ao menu': 'Back to menu',
+    'Tudo o que a equipa precisa para moderar e acompanhar a plataforma.': 'Everything the team needs to moderate and follow the platform.',
+    'Encontra projectos, pessoas e tudo sobre a feira presencial.': 'Find projects, people and everything about the in-person fair.',
+    'O que se passa contigo: avisos, pedidos, candidaturas e o que guardaste.': "What's happening with you: alerts, requests, applications and what you saved.",
+    'Gere o teu perfil, a segurança da conta, a privacidade e as preferências da app.': 'Manage your profile, account security, privacy and app preferences.',
+    'Tira dúvidas com o assistente, consulta as perguntas frequentes e as regras.': 'Ask the assistant, read the FAQ and the rules.',
     'Assistente Empodera+': 'Empodera+ Assistant',
     'Online · responde por texto e voz': 'Online · replies by text and voice',
     'Ler as respostas em voz alta': 'Read replies aloud',

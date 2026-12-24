@@ -200,11 +200,26 @@ def personal_note(entry_id, ctx):
 
 # ------------------------------------------------------------------------------------------------- IA (opcional)
 
-def _kb_reference():
-    lines = []
-    for e in KB:
-        lines.append(f"### {e['q']}\n" + "\n".join(e["a"]))
-    return "\n\n".join(lines)
+FACTS = """- Contas: qualquer pessoa cria conta com email e palavra-passe (ou Google) e entra logo; confirmar o email é opcional. Organizações/empresas criam «Conta de organização» (nome, email, telefone do responsável). Ninguém da equipa aprova contas; a equipa só modera denúncias e pode suspender.
+- Jovens dos 14 aos 35 anos. Menores de 18: o encarregado de educação autoriza a conta por email; se um menor aceitar um pedido de contacto, quem pediu recebe o contacto do encarregado, nunca o do menor.
+- 7 Expos: Empreendedorismo, Academia, Ciência e Investigação, Tecnologia e Inovação, Talentos, Comunidades, e Oportunidades (só organizações publicam: estágios, emprego, bolsas, concursos, financiamento).
+- Publicar: botão + ; aparece logo no Início. O autor escolhe se o plano/PDF fica visível a qualquer investidor com conta ou só a quem ele aceitar.
+- Investidores/organizações: exploram as Expos e tocam em «Pedir contacto» (mensagem com 20+ caracteres). O jovem aceita ou recusa em Perfil → Pedidos recebidos; ao aceitar, quem pediu vê email e telefone.
+- Jovens candidatam-se às oportunidades em «Candidatar-me»; respostas em Perfil → As minhas candidaturas.
+- Também há: Conversas (texto, fotos, voz, grupos), seguir pessoas, directório de Profissionais e fornecedores, notificações, tema claro/escuro, português/inglês.
+- Menu: Descobrir; A minha atividade; Conta e privacidade (Dados pessoais, Palavra-passe e segurança, Privacidade e dados, Definições); Ajuda e assistente.
+- Tudo é gratuito. Feira presencial no Dundo, Lunda-Norte, 26–28 de março de 2027: exposição, mesas redondas, encontros com investidores, festival e gala de premiação com voto do público."""
+
+
+def _kb_reference(question="", history=None):
+    """Factos essenciais + só as 3 respostas da base de conhecimento mais ligadas à conversa (poupa tokens)."""
+    text = question
+    for h in (history or [])[-2:]:
+        if h.get("role") == "user":
+            text += " " + str(h.get("text") or "")
+    picks = [e for sc, e in rank(text)[:3] if sc >= 1.5]
+    extra = "\n\n".join(f"### {e['q']}\n" + "\n".join(e["a"]) for e in picks)
+    return FACTS + ("\n\nInformação mais relevante para esta pergunta:\n" + extra if extra else "")
 
 
 SYSTEM = """És o Assistente Empodera+, o assistente virtual oficial da Expo Empodera+.
@@ -286,9 +301,9 @@ def _why(exc):
 def _turns(history, question):
     """Conversa anterior (até 8 falas) + a pergunta nova, alternando pessoa/assistente."""
     msgs = []
-    for turn in history[-8:]:
+    for turn in history[-6:]:
         role = "assistant" if turn.get("role") == "assistant" else "user"
-        text = str(turn.get("text") or "")[:1500]
+        text = str(turn.get("text") or "")[:900]
         if not text:
             continue
         if msgs and msgs[-1]["role"] == role:
@@ -337,16 +352,16 @@ def _ask_groq(cfg, system, msgs):
                           "qwen/qwen3-32b", "openai/gpt-oss-20b", "llama-3.1-8b-instant") if m]
     last = None
     for model in dict.fromkeys(models):  # se um modelo deixar de existir no plano grátis, tenta o seguinte
-        body = {"model": model, "max_tokens": 1500, "temperature": 0.6,
+        body = {"model": model, "max_tokens": 900, "temperature": 0.6,
                 "messages": [{"role": "system", "content": system}] + msgs}
         if "gpt-oss" in model:
-            body["reasoning_effort"] = "medium"  # pensa antes de responder
+            body["reasoning_effort"] = "low"  # pensa antes de responder, sem gastar a quota toda
         try:
             data = _http_json("https://api.groq.com/openai/v1/chat/completions", body, headers)
         except urllib.error.HTTPError as exc:
             last = exc
-            if exc.code in (400, 404):
-                log.warning("Assistente: modelo Groq %s indisponível (%s): %s", model, exc.code, _why(exc))
+            if exc.code in (400, 404, 413, 429):  # modelo indisponível ou com a quota do minuto esgotada: tenta outro
+                log.warning("Assistente: modelo Groq %s não respondeu (%s): %s", model, exc.code, _why(exc)[:160])
                 continue
             raise
         return ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
@@ -364,7 +379,7 @@ def answer_ai(question, history, cfg, ctx, voice=False):
         who_txt += f", primeiro nome {ctx['first_name']}"
     if ctx.get("status") == "pendente_encarregado":
         who_txt += "; a conta espera a autorização do encarregado de educação"
-    system = SYSTEM.format(who=who_txt, ref=_kb_reference(), voice=VOICE_NOTE if voice else "")
+    system = SYSTEM.format(who=who_txt, ref=_kb_reference(question, history), voice=VOICE_NOTE if voice else "")
     msgs = _turns(history, question)
     try:
         text = {"anthropic": _ask_anthropic, "gemini": _ask_gemini, "groq": _ask_groq}[provider](cfg, system, msgs)

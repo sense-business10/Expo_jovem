@@ -259,3 +259,9 @@ html[data-theme="escuro"] .as-face { box-shadow: 0 0 0 4px #151016, 0 0 0 6px #3
 html[data-theme="escuro"] .as-av { box-shadow: 0 0 0 2px #151016; }
 html[data-theme="escuro"] .as-listen { background: #2a1e2c; }
 html[data-theme="escuro"] .as-listen-stop { background: #f3ecf1; color: #151016; }
+html[data-theme="escuro"] .mn-sheet .drawer-panel { background: #110c12; }
+html[data-theme="escuro"] .mn-short { background: #1d151f; border-color: #2d2330; }
+html[data-theme="escuro"] .mn-go { color: #f3ecf1; }
+html[data-theme="escuro"] .mn-go + .mn-go::before { background: #2d2330; }
+html[data-theme="escuro"] .mn-grab { background: #3a2f3c; }
+html[data-theme="escuro"] .mn-title, html[data-theme="escuro"] .mn-back { color: #f3ecf1; }

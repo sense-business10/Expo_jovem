@@ -39,7 +39,45 @@
     var panel = drawer.querySelector(".drawer-panel");
     var opener = null, closeTimer = null;
     function focusables() {
-      return Array.prototype.filter.call(panel.querySelectorAll("a[href], button:not([disabled])"), function (el) { return el.offsetParent !== null; });
+      var v = panel.querySelector(".mn-view.is-on") || panel;  // só o ecrã visível do menu
+      return Array.prototype.filter.call(v.querySelectorAll("a[href], button:not([disabled])"), function (el) { return el.offsetParent !== null; });
+    }
+    // Ecrãs do menu (como no TikTok): primeiro um resumo curto, depois o detalhe de cada entrada
+    var views = panel.querySelector("[data-mn-views]");
+    var maxH = function () { return Math.round(window.innerHeight * 0.88); };
+    function fit(v) {
+      if (!views || !v) return;
+      var body = v.querySelector(".mn-body"), head = v.querySelector(".mn-head");
+      var h = (head ? head.offsetHeight : 0) + (body ? body.scrollHeight : v.scrollHeight);
+      views.style.height = Math.min(h, maxH() - 22) + "px";
+    }
+    function show(name, back) {
+      if (!views) return;
+      var cur = views.querySelector(".mn-view.is-on"), next = views.querySelector('[data-mn-view="' + name + '"]');
+      if (!next || next === cur) return;
+      views.classList.toggle("is-back", !!back);
+      if (cur) { cur.classList.remove("is-on"); cur.classList.add(back ? "is-out-right" : "is-out-left"); cur.setAttribute("inert", ""); }
+      next.classList.remove("is-out-left", "is-out-right"); next.classList.add(back ? "is-in-left" : "is-in-right");
+      next.removeAttribute("inert");
+      requestAnimationFrame(function () { next.classList.remove("is-in-left", "is-in-right"); next.classList.add("is-on"); fit(next); });
+      var mb = next.querySelector(".mn-body"); if (mb) mb.scrollTop = 0;
+      setTimeout(function () { var f = next.querySelector(back ? ".mn-go" : ".mn-back") || next.querySelector("a[href], button"); if (f) f.focus({ preventScroll: true }); }, 60);
+    }
+    function reset() {
+      if (!views) return;
+      views.querySelectorAll(".mn-view").forEach(function (v) {
+        var root = v.getAttribute("data-mn-view") === "root";
+        v.classList.remove("is-out-left", "is-out-right", "is-in-left", "is-in-right");
+        v.classList.toggle("is-on", root);
+        if (root) v.removeAttribute("inert"); else v.setAttribute("inert", "");
+      });
+    }
+    if (views) {
+      panel.addEventListener("click", function (e) {
+        var g = e.target.closest("[data-mn-go]"); if (g) { show(g.getAttribute("data-mn-go"), false); return; }
+        if (e.target.closest("[data-mn-back]")) show("root", true);
+      });
+      window.addEventListener("resize", function () { if (!drawer.hidden) fit(views.querySelector(".mn-view.is-on")); });
     }
     function setExpanded(v) {
       document.querySelectorAll("[data-menu-open]").forEach(function (b) { b.setAttribute("aria-expanded", v ? "true" : "false"); });
@@ -48,6 +86,7 @@
       clearTimeout(closeTimer);
       opener = btn || document.activeElement;
       drawer.hidden = false;
+      reset(); fit(views && views.querySelector(".mn-view.is-on"));
       document.documentElement.classList.add("menu-open");
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         drawer.classList.add("is-open");
@@ -72,7 +111,7 @@
     });
     document.addEventListener("keydown", function (e) {
       if (drawer.hidden) return;
-      if (e.key === "Escape") { close(); return; }
+      if (e.key === "Escape") { var on = views && views.querySelector(".mn-view.is-on"); if (on && on.getAttribute("data-mn-view") !== "root") { show("root", true); return; } close(); return; }
       if (e.key === "Tab") {
         var f = focusables(); if (!f.length) return;
         var first = f[0], last = f[f.length - 1];

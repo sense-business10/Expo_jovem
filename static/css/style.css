@@ -5049,3 +5049,48 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .asw-panel, .asw-teaser { animation: none; } .as-wave i, .as-mic.is-on, .as-play.is-on svg { animation: none; } }
 .as-widget .as-hero .as-kicker { display: none; } .as-widget .as-title { margin-top: 14px; }
+
+/* ===================================================== Menu em folha (estilo TikTok): resumo curto → detalhe */
+@media (max-width: 820px) {
+  html.menu-push .appbar, html.menu-push #conteudo, html.menu-push .dock, html.menu-push body > .flashes { transform: none; }
+  .mn-sheet .drawer-backdrop { background: rgba(18, 8, 16, .5); transition: opacity .3s ease; }
+  .mn-sheet .drawer-panel {
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 88dvh; padding-top: 0;
+    border-radius: 24px 24px 0 0; background: #f7f3f6; box-shadow: 0 -18px 50px -20px rgba(31, 20, 32, .45);
+    transform: translateY(105%); transition: transform .42s cubic-bezier(.2, .9, .25, 1); overflow: hidden;
+  }
+  .mn-sheet.is-open .drawer-panel { transform: none; }
+  .mn-grab { display: block; width: 40px; height: 5px; margin: 8px auto 0; border-radius: 99px; background: #d9ccd5; flex: none; }
+  .mn-views { position: relative; overflow: hidden; transition: height .32s cubic-bezier(.2, .9, .25, 1); }
+  .mn-view { position: absolute; top: 0; left: 0; width: 100%; display: flex; flex-direction: column; max-height: calc(88dvh - 22px);
+    transform: translateX(100%); opacity: 0; visibility: hidden;
+    transition: transform .32s cubic-bezier(.2, .9, .25, 1), opacity .22s ease, visibility 0s linear .32s; }
+  .mn-view.is-on { transform: none; opacity: 1; visibility: visible; transition: transform .32s cubic-bezier(.2, .9, .25, 1), opacity .22s ease, visibility 0s; }
+  .mn-view.is-in-right { transform: translateX(100%); opacity: 0; visibility: visible; transition: none; }
+  .mn-view.is-in-left { transform: translateX(-28%); opacity: 0; visibility: visible; transition: none; }
+  .mn-view.is-out-left { transform: translateX(-28%); opacity: 0; }
+  .mn-view.is-out-right { transform: translateX(100%); opacity: 0; }
+  .mn-head { display: flex; align-items: center; gap: 6px; min-height: 50px; padding: 4px 10px 4px 18px; flex: none; }
+  .mn-head .mn-back + .mn-title { padding-left: 0; }
+  .mn-view:not([data-mn-view="root"]) .mn-head { padding-left: 6px; }
+  .mn-title { flex: 1; margin: 0; font-family: var(--display); font-size: 1.12rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); text-align: left; }
+  .mn-back { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--ink); cursor: pointer; }
+  .mn-back:active { background: var(--soft); }
+  .mn-back:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .mn-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 14px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .mn-intro { margin: 0 4px 14px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+  .mn-short { margin-top: 12px; display: grid; gap: 0; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .mn-go { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; background: none;
+    color: var(--ink); font: inherit; font-weight: 700; font-size: 1rem; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .mn-go + .mn-go::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; height: 1px; background: var(--line); }
+  .mn-go:active { background: var(--soft); }
+  .mn-go:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+  .mn-go-t { flex: 1; }
+  .mn-sheet .drawer-me { margin-top: 2px; }
+  .mn-sheet .drawer-out { margin-top: 12px; }
+  .mn-sheet .mn-list { margin-bottom: 4px; }
+  .mn-sheet .drawer-foot { margin-top: 14px; }
+}
+@media (max-width: 820px) and (prefers-reduced-motion: reduce) {
+  .mn-sheet .drawer-panel, .mn-views, .mn-view, .mn-view.is-on { transition: none; }
+}
