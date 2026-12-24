@@ -228,14 +228,18 @@ def personal_note(entry_id, ctx):
 
 # ------------------------------------------------------------------------------------------------- IA (opcional)
 
-FACTS = """- Contas: qualquer pessoa cria conta com email e palavra-passe (ou Google) e entra logo; confirmar o email é opcional. Organizações/empresas criam «Conta de organização» (nome, email, telefone do responsável). Ninguém da equipa aprova contas; a equipa só modera denúncias e pode suspender.
+FACTS = """- Contas: qualquer pessoa cria conta com email e palavra-passe (ou Google) e entra logo; confirmar o email é opcional. Empresas e organizações criam «Conta de organização» só com nome, tipo (empresa/investidor ou instituição/escola/ONG), nome do responsável, email, telefone e palavra-passe; sem NIF nem documentos. Ninguém da equipa aprova contas; a administração modera denúncias, pode suspender e pode ativar qualquer conta parada.
 - Jovens dos 14 aos 35 anos. Contas de menores de 18 ficam ativas logo (sem autorização do encarregado). Os contactos de um menor nunca são mostrados; o encarregado de educação é opcional e, se indicado, recebe os contactos que o menor aceitar.
 - 7 Expos: Empreendedorismo, Academia, Ciência e Investigação, Tecnologia e Inovação, Talentos, Comunidades, e Oportunidades (só organizações publicam: estágios, emprego, bolsas, concursos, financiamento).
 - Publicar: botão + ; aparece logo no Início. O autor escolhe se o plano/PDF fica visível a qualquer investidor com conta ou só a quem ele aceitar.
-- Investidores/organizações: exploram as Expos e tocam em «Pedir contacto» (mensagem com 20+ caracteres). O jovem aceita ou recusa em Perfil → Pedidos recebidos; ao aceitar, quem pediu vê email e telefone.
-- Jovens candidatam-se às oportunidades em «Candidatar-me»; respostas em Perfil → As minhas candidaturas.
-- Também há: Conversas (texto, fotos, voz, grupos), seguir pessoas, directório de Profissionais e fornecedores, notificações, tema claro/escuro, português/inglês.
-- Menu (☰): Ferramentas pessoais (Centro de atividade, Assistente virtual); Ferramentas de negócio (Publicar, Pesquisar projectos, Profissionais e fornecedores, Feira presencial); Definições e privacidade (Dados pessoais, Palavra-passe e segurança, Privacidade e dados, Preferências da app: tema, idioma e emails; Ajuda: Perguntas frequentes, Termos e privacidade; Sair).
+- Investidores/organizações: exploram as Expos e tocam em «Pedir contacto» (mensagem com 20+ caracteres). O jovem aceita ou recusa em Centro de atividade → Pedidos recebidos; ao aceitar, quem pediu vê email e telefone.
+- Jovens candidatam-se às oportunidades em «Candidatar-me»; respostas em Centro de atividade → Candidaturas enviadas.
+- Pesquisa do Início: contas pelo nome ou pela profissão/serviço («eletricista» = «electricista»), com foto, município, online e «Ver perfil»; também projectos, oportunidades, áreas e províncias.
+- «Online agora»: fila no Início com quem tem a app aberta (e página Ver todos); quem esconde o estado em Privacidade e dados não aparece.
+- Selo azul: conta autenticada pela equipa (conta oficial Expo Empodera+, Assistente virtual e contas a quem a administração o dá). Não se pede nem se compra.
+- Conta oficial «Expo Empodera+»: do sistema, ninguém entra nela nem lhe responde; envia comunicados às Conversas de todos (também a quem cria conta depois) com avaliação de 1 a 5 estrelas e comentário opcional, uma só vez; a administração vê cada resposta em Avaliações.
+- Também há: Conversas (texto, fotos, voz, grupos, pesquisa com lupa), seguir pessoas, directório de Profissionais e fornecedores (só maiores de 18), notificações no sino, tema claro/escuro, português/inglês. O Assistente virtual responde por texto e voz (microfone; respostas lidas em voz alta, desliga-se no altifalante).
+- Menu (☰): Ferramentas pessoais (Centro de atividade: notificações, pedidos, candidaturas, gostos guardados; Assistente virtual); Ferramentas de negócio (Publicar, Pesquisar projectos, Profissionais e fornecedores, Feira presencial); Definições e privacidade (Dados pessoais, Palavra-passe e segurança, Privacidade e dados, Preferências da app: tema, idioma e emails; Ajuda: Perguntas frequentes, Termos e privacidade; Sair).
 - Tudo é gratuito. Feira presencial no Dundo, Lunda-Norte, 26–28 de março de 2027: exposição, mesas redondas, encontros com investidores, festival e gala de premiação com voto do público."""
 
 
