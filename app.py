@@ -450,7 +450,8 @@ def register_template_helpers(app):
     app.jinja_env.globals.update(assistant_info=_as_info, assistant_widget=_as_allowed)
     app.jinja_env.globals["brand"] = Markup(
         '<span class="bw" translate="no"><span class="bw-t" aria-hidden="true"><span class="bw-1">Expo</span>'
-        '<span class="bw-2">Empodera</span></span><svg class="bp bw-p" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 2.5h4.8v7.1h7.1v4.8h-7.1v7.1H9.6v-7.1H2.5V9.6h7.1z"/></svg></span>'
+        '<span class="bw-2">Empodera<svg class="bp bw-p" viewBox="0 0 24 24" aria-hidden="true">'
+        '<path d="M9.6 2.5h4.8v7.1h7.1v4.8h-7.1v7.1H9.6v-7.1H2.5V9.6h7.1z"/></svg></span></span></span>'
         '<span class="sr-only">Expo Empodera Mais</span>')
 
     app.jinja_env.globals.update(linked_accounts=linked_accounts, social_ready=social_ready, is_subpage=is_subpage,
