@@ -5343,3 +5343,8 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 .as-prof-go { flex: none; width: 34px; height: 34px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; }
 .as-prof + .as-prof { margin-top: 0; }
 .as-prof-role { white-space: normal !important; }
+.pr-work { color: var(--ink-2) !important; font-weight: 600; }
+.pr-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pr-place { display: inline-flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pr-place svg { flex: none; color: var(--brand); }
+.pr-txt mark { background: none; color: var(--brand); font-weight: 800; padding: 0; }

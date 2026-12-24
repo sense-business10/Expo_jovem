@@ -1,6 +1,6 @@
 {# Resultados da pesquisa ao vivo (Início) #}
 {% from "partials/macros.html" import expo_icon with context %}
-{% set any = people or areas or provinces or expos or posts %}
+{% set any = people or expos or posts %}
 <div class="ls" data-q="{{ raw }}">
   {% if people %}
   {% from "partials/_person.html" import person_row with context %}
@@ -13,15 +13,6 @@
   </section>
   {% endif %}
 
-  {% if areas or provinces %}
-  <section class="ls-sec" aria-label="Cursos, profissões e províncias">
-    <h3>Profissionais por área e província</h3>
-    <div class="ls-chips">
-      {% for a in areas %}<a class="ls-chip" href="{{ url_for('directory.index', categoria=a) if a in known_areas else url_for('directory.index', q=a) }}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/></svg><span>{{ mark(a, q) }}</span></a>{% endfor %}
-      {% for pv in provinces %}<a class="ls-chip" href="{{ url_for('directory.index', provincia=pv) }}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>{{ mark(pv, q) }}</span></a>{% endfor %}
-    </div>
-  </section>
-  {% endif %}
 
   {% if expos %}
   <section class="ls-sec" aria-label="Expos">
@@ -47,7 +38,7 @@
   {% endif %}
 
   {% if not any %}
-  <div class="ls-none"><b>Nada começa por «{{ raw }}»</b><p>Experimenta outra letra ou outro nome.</p></div>
+  <div class="ls-none"><b>Nada encontrado para «{{ raw }}»</b><p>Experimenta outro nome, curso, profissão ou província.</p></div>
   {% else %}
   <a class="ls-all" href="{{ url_for('projects.explore', q=raw) }}">Ver todos os resultados de «{{ raw }}»</a>
   {% endif %}

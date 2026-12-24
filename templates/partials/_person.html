@@ -1,13 +1,15 @@
-{# Uma conta numa lista (pesquisa e «Online agora»), como nas redes sociais: foto, nome, o que faz e onde #}
+{# Uma conta numa lista (pesquisa e «Online agora»), como nas redes sociais: foto, nome, o que faz e onde está #}
 {% macro person_row(p, q=None, mark=None, me=None) -%}
 {% set mine = me and me.id == p.id %}
+{% set work = p.why or p.area or ROLE_LABELS[p.role] %}
+{% set place = p.place or ([p.municipality, p.province]|select|join(', ')) %}
 <li class="pr{{ ' is-online' if p.online }}">
   <a class="pr-link" href="{{ url_for('dashboard.index') if mine else url_for('social.person', user_id=p.id) }}">
-    <span class="pr-av">{{ avatar_html(p.full_name, p.avatar, 'avatar-md', p.id) }}{% if p.online %}<i class="pr-dot" aria-hidden="true"></i>{% endif %}</span>
+    <span class="pr-av">{{ avatar_html(p.full_name, p.avatar, 'avatar-md', p.id) }}{% if p.online %}<i class="pr-dot" title="Online agora"></i><span class="sr-only">Online agora</span>{% endif %}</span>
     <span class="pr-txt">
       <b translate="no">{{ mark(p.full_name, q) if (mark and q) else p.full_name }}{% if p.verified %}{{ vbadge(14) }}{% endif %}</b>
-      <small>{% if p.why %}<span class="pr-why">{{ p.why }}</span>{% elif p.area %}{{ p.area }}{% else %}{{ ROLE_LABELS[p.role] }}{% endif %}{% if p.municipality or p.province %} · {{ p.municipality or p.province }}{% endif %}</small>
-      <small class="pr-meta">{% if p.online %}<span class="pr-on">Online agora</span>{% endif %}{% if p.followers is defined %}{% if p.online %} · {% endif %}{{ p.followers }} {{ 'seguidor' if p.followers == 1 else 'seguidores' }}{% endif %}</small>
+      <small class="pr-work">{{ mark(work, q) if (mark and q) else work }}</small>
+      {% if place %}<small class="pr-meta">{% if place %}<span class="pr-place"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15.3 12 22 12 22s7.5-6.7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 10.2a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"/></svg>{{ mark(place, q) if (mark and q) else place }}</span>{% endif %}</small>{% endif %}
     </span>
     <span class="pr-go">{{ 'O teu perfil' if mine else 'Ver perfil' }}</span>
   </a>

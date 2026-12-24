@@ -303,3 +303,4 @@ html[data-theme="escuro"] .pr-on { color: #4ade80; }
 html[data-theme="escuro"] .on-av .avatar-lg { box-shadow: 0 0 0 2px #161116; }
 html[data-theme="escuro"] .as-prof { background: #1f181e; border-color: #33293a; color: #f3ecf1; }
 html[data-theme="escuro"] .as-prof-role { color: #f0a6d3 !important; }
+html[data-theme="escuro"] .pr-work { color: #e7dce4 !important; } html[data-theme="escuro"] .pr-txt mark { color: #f0a6d3; }

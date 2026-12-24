@@ -234,7 +234,7 @@ FACTS = """- Contas: qualquer pessoa cria conta com email e palavra-passe (ou Go
 - Publicar: botão + ; aparece logo no Início. O autor escolhe se o plano/PDF fica visível a qualquer investidor com conta ou só a quem ele aceitar.
 - Investidores/organizações: exploram as Expos e tocam em «Pedir contacto» (mensagem com 20+ caracteres). O jovem aceita ou recusa em Centro de atividade → Pedidos recebidos; ao aceitar, quem pediu vê email e telefone.
 - Jovens candidatam-se às oportunidades em «Candidatar-me»; respostas em Centro de atividade → Candidaturas enviadas.
-- Pesquisa do Início: contas pelo nome ou pela profissão/serviço («eletricista» = «electricista»), com foto, município, online e «Ver perfil»; também projectos, oportunidades, áreas e províncias.
+- Pesquisa do Início: desde a primeira letra mostra todas as contas pelo nome, curso, área, profissão, serviço ou província («eletricidade» = «eletricista» = «electricista»), cada uma com foto, área, município e província e «Ver perfil»; também publicações e Expos. Sem passos extra de área ou província.
 - «Online agora»: fila no Início com quem tem a app aberta (e página Ver todos); quem esconde o estado em Privacidade e dados não aparece.
 - Selo azul: conta autenticada pela equipa (conta oficial Expo Empodera+, Assistente virtual e contas a quem a administração o dá). Não se pede nem se compra.
 - Conta oficial «Expo Empodera+»: do sistema, ninguém entra nela nem lhe responde; envia comunicados às Conversas de todos (também a quem cria conta depois) com avaliação de 1 a 5 estrelas e comentário opcional, uma só vez; a administração vê cada resposta em Avaliações.

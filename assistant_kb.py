@@ -413,7 +413,7 @@ KB = [
      "q": "Como procuro projectos, pessoas ou oportunidades?",
      "keys": ["pesquisar", "procurar", "encontrar", "pesquisa", "buscar", "filtrar", "procuro um", "eletricista", "electricista", "encontrar pessoa", "procurar profissional", "pesquisar profissao", "contas", "lupa"],
      "a": ["Usa a barra «Pesquisar» no Início: os resultados aparecem enquanto escreves (contas, projectos e oportunidades).",
-           "Podes procurar pessoas pelo nome ou pela profissão: escreve, por exemplo, «eletricista» (ou «electricista») e aparecem as contas de quem indicou essa profissão ou oferece esse serviço, com foto, município, se está online e o botão «Ver perfil». Toca em «Ver as N contas» para a lista completa.",
+           "Desde a primeira letra aparecem todas as contas cujo nome, curso, área, profissão, serviço ou província começa pelo que escreveste. Por exemplo, «eletricidade» ou «eletricista» mostram logo todas as pessoas dessa área (também «electricista» e «Engenharia Electrotécnica»), cada uma com a foto, a área, o município e a província e o botão «Ver perfil». Não precisas de escolher área nem província.",
            "Também podes explorar por Expo, por província ou pelo directório de profissionais e fornecedores."],
      "links": [("Explorar projectos", "projects.explore", {}), ("Profissionais", "directory.index", {})]},
     {"id": "diretorio", "for": "todos",
