@@ -43,6 +43,25 @@ Equipa Expo Empodera+""",
 ]
 
 
+# Contas que recebem o selo de verificado ao publicar (uma única vez; depois a equipa gere na Administração → Contas)
+VERIFY = [{"key": "selo-geraldo-sense", "id": 2, "name": "Geraldo Sense"}]
+
+
+def apply_verified(logger=None):
+    from db import get_setting, set_setting
+    db = get_db()
+    for v in VERIFY:
+        if get_setting("done_" + v["key"]):
+            continue
+        row = db.execute("SELECT id, full_name FROM users WHERE id = ? AND status = 'ativa' AND official = 0", (v["id"],)).fetchone()
+        if row and " ".join((row["full_name"] or "").lower().split()) == v["name"].lower():
+            db.execute("UPDATE users SET verified = 1 WHERE id = ?", (v["id"],))
+            db.commit()
+            set_setting("done_" + v["key"], "1")
+            if logger:
+                logger.info("Selo de verificado dado a %s", v["name"])
+
+
 def personalize(text, full_name):
     """«{nome}» passa a ser o primeiro nome da pessoa (ou desaparece, se não houver nome)."""
     first = (full_name or "").split()[0] if (full_name or "").strip() else ""

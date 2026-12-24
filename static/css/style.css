@@ -5251,3 +5251,6 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 @media (max-width: 760px) { .ann-res { grid-template-columns: 1fr; } }
 .ann-stat .ann-star { color: #f5a623; font-size: 1.3rem; }
 .ann-stat small { color: var(--muted); }
+/* selo de conta verificada ao lado dos nomes */
+.ps-name .vbadge, .pf-name .vbadge { margin-left: 6px; vertical-align: -2px; }
+.post-who b .vbadge, .rv-author b .vbadge, .who .vbadge, .c-name .vbadge, .ls-who b .vbadge, .dc-who b .vbadge { margin-left: 4px; vertical-align: -2px; }

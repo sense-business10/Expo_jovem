@@ -52,7 +52,7 @@
         {% if c.online %}<i class="cl-on" aria-label="online"></i>{% endif %}
       </span>
       <span class="cl-main">
-        <span class="cl-top"><b>{{ c.title }}{% if c.peer and c.peer.official %}{% include "partials/verified.html" %}{% elif c.peer and c.peer.role == 'admin' %} <span class="cl-staff">Equipa</span>{% endif %}</b><time>{{ (c.lm_at or c.created_at)|chat_when }}</time></span>
+        <span class="cl-top"><b>{{ c.title }}{% if c.peer and (c.peer.official or c.peer.verified) %}{{ vbadge(15) }}{% elif c.peer and c.peer.role == 'admin' %} <span class="cl-staff">Equipa</span>{% endif %}</b><time>{{ (c.lm_at or c.created_at)|chat_when }}</time></span>
         <span class="cl-bot">
           <span class="cl-last">
             {%- if c.tick %}<i class="tick t-{{ c.tick }}"><svg viewBox="0 0 18 12" width="16" height="10" aria-hidden="true"><path class="tk1" d="M1 6.5l3.2 3.2L11 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path class="tk2" d="M7 9.7l.1.1L14.9 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i>{% endif -%}

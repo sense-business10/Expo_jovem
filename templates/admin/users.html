@@ -47,9 +47,12 @@
     </div>
     <div class="adm-item-act">
       {% if x.id != current_user.id %}
-        {% if x.status == 'ativa' and not x.verified and x.role in ('investidor', 'instituicao') %}
-        <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+        {% if x.status == 'ativa' and not x.verified and x.role != 'admin' %}
+        <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}" data-confirm="Dar o selo de conta verificada a {{ x.full_name }}? Aparece ao lado do nome em toda a app.">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
           <button class="adm-btn adm-btn-ok" name="action" value="verify" type="submit">{{ i('check', 16) }}Dar selo</button></form>
+        {% elif x.verified and x.role != 'admin' %}
+        <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}" data-confirm="Tirar o selo de conta verificada a {{ x.full_name }}?">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+          <button class="adm-btn adm-btn-quiet" name="action" value="unverify" type="submit">Tirar selo</button></form>
         {% endif %}
         {% if x.status == 'suspensa' %}
         <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">

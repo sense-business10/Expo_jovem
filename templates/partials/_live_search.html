@@ -9,7 +9,7 @@
       {% for u in people %}
       <li><a href="{{ url_for('dashboard.index') if me and me.id == u.id else url_for('social.person', user_id=u.id) }}">
         {{ avatar_html(u.full_name, u.avatar, 'avatar-md', u.id) }}
-        <span class="ls-who"><b translate="no">{{ mark(u.full_name, q) }}</b>
+        <span class="ls-who"><b translate="no">{{ mark(u.full_name, q) }}{% if u.verified %}{{ vbadge(14) }}{% endif %}</b>
           <small>{{ u.area or ROLE_LABELS[u.role] }}{% if u.province %} · {{ u.province }}{% endif %}</small></span>
       </a></li>
       {% endfor %}

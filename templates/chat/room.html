@@ -17,7 +17,7 @@
         {% else %}{{ avatar_html(title, peer.avatar if peer else None) }}{% endif %}
         <i class="cl-on" data-online{% if not online %} hidden{% endif %}></i>
       </span>
-      <span class="ch-name"><b>{{ title }}{% if official %}{% include "partials/verified.html" %}{% endif %}</b>
+      <span class="ch-name"><b>{{ title }}{% if official or (peer and peer.verified) %}{{ vbadge(16) }}{% endif %}</b>
         <small data-status>{% if official %}Conta oficial verificada{% elif conv.kind == 'group' %}{{ (others|map(attribute='full_name')|map('first_word')|list)[:6]|join(', ') }}{% if others|length > 6 %}…{% endif %}{% elif peer and peer.role == 'admin' %}Equipa Expo Empodera+{% elif online %}online{% endif %}</small></span>
     </a>
   </header>

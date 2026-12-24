@@ -557,7 +557,7 @@ def toggle_like(project_id):
 
 COMMENT_ROLES = ("jovem", "instituicao", "investidor")
 COMMENT_SELECT = """
-    SELECT c.*, u.full_name, u.role, u.avatar,
+    SELECT c.*, u.full_name, u.role, u.avatar, u.verified,
            (SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = c.id) AS likes,
            EXISTS(SELECT 1 FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.user_id = ?) AS liked
     FROM comments c JOIN users u ON u.id = c.user_id

@@ -37,7 +37,8 @@ def create_app(config_class=Config):
         # comunicados automáticos da conta do sistema (só no servidor publicado; cada um sai uma única vez)
         if os.getenv("AUTO_ANNOUNCE", "1" if app.config.get("ON_RAILWAY") or any(k.startswith("RAILWAY_") for k in os.environ) else "0") == "1":
             try:
-                from announcements import send_scheduled
+                from announcements import apply_verified, send_scheduled
+                apply_verified(app.logger)
                 send_scheduled(app.logger)
             except Exception as exc:  # noqa: BLE001 - nunca impede a app de arrancar
                 app.logger.error("Comunicados automáticos: %s", exc)
@@ -399,7 +400,7 @@ def register_template_helpers(app):
         return f"{then.day} {months[then.month - 1]} {then.year}"
 
     app.add_template_filter(initials, "initials")
-    app.jinja_env.globals.update(ferr=ferr, finv=finv)
+    app.jinja_env.globals.update(ferr=ferr, finv=finv, vbadge=vbadge)
     app.jinja_env.globals["avatar_html"] = avatar_html
     app.jinja_env.globals["group_avatar"] = group_avatar
 
@@ -459,6 +460,18 @@ def finv(name, errs):
     if not (errs or {}).get(name):
         return ""
     return Markup(f' aria-invalid="true" aria-describedby="err-{escape(name)}"')
+
+
+VBADGE_PATH = ("M12.0 1.7L14.3 3.6L17.1 3.1L18.2 5.8L20.9 6.8L20.4 9.7L22.3 12.0L20.4 14.3L20.9 17.1L18.2 18.2L17.1 20.9L14.3 20.4"
+               "L12.0 22.3L9.7 20.4L6.9 20.9L5.8 18.2L3.1 17.2L3.6 14.3L1.7 12.0L3.6 9.7L3.1 6.8L5.8 5.8L6.8 3.1L9.7 3.6Z")
+
+
+def vbadge(size=16):
+    """Selo azul de conta verificada pela equipa Expo Empodera+."""
+    s = int(size)
+    return Markup(f'<svg class="vbadge" viewBox="0 0 24 24" width="{s}" height="{s}" role="img" aria-label="Conta verificada">'
+                  f'<title>Conta verificada pela Expo Empodera+</title><path class="vbadge-seal" d="{VBADGE_PATH}"/>'
+                  '<path class="vbadge-tick" d="M7.6 12.3l3 3 5.9-6.3"/></svg>')
 
 
 def avatar_html(name, photo=None, cls="", uid=None):
