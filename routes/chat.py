@@ -1,4 +1,5 @@
 """Conversas: privadas (a dois) e grupos. Vistos como no WhatsApp, reações com emoji e ficheiros (foto ou PDF)."""
+import sqlite3
 import re
 import time
 from datetime import datetime, timedelta
@@ -362,6 +363,22 @@ def _listened(ids, user, others):
     return out
 
 
+def _surveys(ids, user_id):
+    """Para cada comunicado com avaliação: se esta pessoa já respondeu (e o que respondeu)."""
+    ids = [i for i in ids if i]
+    if not ids:
+        return {}
+    db = get_db()
+    marks = ",".join("?" * len(ids))
+    out = {r["id"]: {"id": r["id"], "done": None} for r in db.execute(
+        f"SELECT id FROM announcements WHERE survey = 1 AND id IN ({marks})", ids)}
+    for r in db.execute(f"SELECT announcement_id, stars, comment FROM announcement_feedback WHERE user_id = ? AND announcement_id IN ({marks})",
+                        (user_id, *ids)):
+        if r["announcement_id"] in out:
+            out[r["announcement_id"]]["done"] = dict(r)
+    return out
+
+
 def _render_msgs(msgs, user, others, conv):
     from flask import get_template_attribute
     bubble = get_template_attribute("chat/_msg.html", "bubble")
@@ -370,6 +387,7 @@ def _render_msgs(msgs, user, others, conv):
     polls = _polls([m["id"] for m in msgs if m["kind"] == "poll" and not m["deleted"]], user["id"])
     listened = _listened([m["id"] for m in msgs if m["file_kind"] == "audio"], user, others)
     quoted = _replies({m["reply_to"] for m in msgs if m.get("reply_to") and not m["deleted"]})
+    surveys = _surveys({m.get("announcement_id") for m in msgs if m.get("announcement_id")}, user["id"])
     out = []
     for m in msgs:
         q = quoted.get(m.get("reply_to"))
@@ -377,6 +395,7 @@ def _render_msgs(msgs, user, others, conv):
         m["snippet"] = _snippet(m)
         m["post"] = posts.get(m.get("project_id")) if m.get("project_id") else None
         m["poll"] = polls.get(m["id"])
+        m["survey"] = surveys.get(m.get("announcement_id")) if m.get("announcement_id") else None
         m["listened"] = listened.get(m["id"], {"s": "", "n": 0})
         m["reacts"] = reacts.get(m["id"], [])
         m["tick"] = _tick(m["id"], others) if m["sender_id"] == user["id"] else None
@@ -582,17 +601,10 @@ def room(conv_id):
         ok, why = can_message(user, other)
         blocked = None if ok else why
     official = bool(peer and peer["official"])
-    feedback = None
     if official:
         blocked = "Conta oficial da Expo Empodera+: aqui recebes os comunicados importantes."
-        from db import get_setting
-        fid = get_setting("official_feedback_user")
-        if fid and fid.isdigit():
-            row = get_db().execute("SELECT id, full_name, status FROM users WHERE id = ? AND status = 'ativa' AND official = 0",
-                                   (int(fid),)).fetchone()
-            feedback = row if row and row["id"] != user["id"] else None
     return render_template(
-        "chat/room.html", conv=conv, me=me, others=others, peer=peer, title=_title(conv, others), official=official, feedback=feedback,
+        "chat/room.html", conv=conv, me=me, others=others, peer=peer, title=_title(conv, others), official=official,
         html=_render_msgs(msgs, user, others, conv), last_id=msgs[-1]["id"] if msgs else 0,
         first_id=msgs[0]["id"] if msgs else 0, has_older=len(msgs) >= PAGE, online=bool(peer) and is_online(peer["last_seen_at"]),
         reactions=REACTIONS, blocked=blocked or (None if can_send(conv, me) else "Só os administradores podem enviar mensagens."))
@@ -1109,3 +1121,34 @@ def file(name):
         resp.headers["Content-Disposition"] = f'inline; filename="{m["file_original"] or "documento.pdf"}"'
     resp.headers["Cache-Control"] = "private, max-age=3600"
     return resp
+
+
+@bp.route("/comunicado/<int:ann_id>/avaliar", methods=["POST"])
+@login_required
+def rate_announcement(ann_id):
+    """Avaliação de um comunicado da conta oficial: estrelas (obrigatórias) e um comentário opcional. Só uma vez."""
+    verify_csrf()
+    user = current_user()
+    db = get_db()
+    msg = db.execute("""SELECT m.id, m.conversation_id FROM messages m JOIN conversation_members cm
+                          ON cm.conversation_id = m.conversation_id AND cm.user_id = ?
+                        JOIN announcements a ON a.id = m.announcement_id AND a.survey = 1
+                        WHERE m.announcement_id = ? LIMIT 1""", (user["id"], ann_id)).fetchone()
+    if not msg:
+        abort(404)
+    back = url_for("chat.room", conv_id=msg["conversation_id"]) + f"#m{msg['id']}"
+    stars = request.form.get("stars", type=int)
+    if stars not in (1, 2, 3, 4, 5):
+        flash("Escolhe de 1 a 5 estrelas para enviar a tua avaliação.", "warning")
+        return redirect(back)
+    comment = clean(request.form.get("comment"), 1000).strip() or None
+    try:
+        db.execute("INSERT INTO announcement_feedback (announcement_id, user_id, stars, comment) VALUES (?, ?, ?, ?)",
+                   (ann_id, user["id"], stars, comment))
+        db.commit()
+    except sqlite3.IntegrityError:
+        flash("Já enviaste a tua avaliação deste comunicado.", "info")
+        return redirect(back)
+    log_action(user["id"], "ANNOUNCEMENT_RATED", f"comunicado {ann_id} · {stars} estrelas")
+    flash("Obrigado! A tua avaliação foi enviada à equipa Expo Empodera+.", "success")
+    return redirect(back)

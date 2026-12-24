@@ -15,9 +15,9 @@
       <label class="adm-label" for="ann-body">Mensagem</label>
       <textarea id="ann-body" name="body" rows="12" maxlength="2500" placeholder="O que queres dizer a toda a comunidade."{{ finv('body', errors) }}>{{ values.body }}</textarea>
       {{ ferr('body', errors) }}
-      <label class="adm-label" for="ann-fb">Quem recebe o feedback <small>(opcional: link do perfil, número da conta ou email)</small></label>
-      <input id="ann-fb" type="text" name="feedback" maxlength="200" value="{{ values.feedback }}" placeholder="Ex.: /pessoa/2"{{ finv('feedback', errors) }}>
-      {{ ferr('feedback', errors) }}
+      <p class="adm-more ann-tip">Escreve <b>{nome}</b> onde queres o primeiro nome de cada pessoa (ex.: «Olá, {nome}!»).</p>
+      <label class="check ann-check"><input type="checkbox" name="survey" value="1"{{ ' checked' if values.survey == '1' }}>
+        <span>Pedir avaliação: estrelas de 1 a 5 e um comentário opcional, uma só vez por pessoa. As respostas aparecem aqui.</span></label>
       <label class="check ann-check"><input type="checkbox" name="email" value="1"{{ ' checked' if values.email == '1' }}{{ ' disabled' if not mail_on }}>
         <span>Enviar também por email ({{ n_email }} {{ 'conta' if n_email == 1 else 'contas' }}){% if not mail_on %} · o email não está configurado{% endif %}</span></label>
       {% if preview %}
@@ -41,25 +41,48 @@
       </div>
       <div class="ann-bub">
         {% if values.title or values.body %}
-        <p class="msg-t"><b class="msg-official-t">{{ values.title }}</b>{{ values.body }}{% if fb %}
-
-Envia o teu feedback a {{ fb.full_name }}: toca no botão por baixo desta conversa.{% endif %}</p>
+        <p class="msg-t"><b class="msg-official-t">{{ values.title }}</b>{{ sample }}</p>
+        {% if values.survey == '1' %}
+        <div class="asv">
+          <p class="asv-rate-h"><b>Como avalias estas novidades?</b></p>
+          <p class="asv-got" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></p>
+          <p class="asv-lbl">Comentário <small>(opcional)</small></p>
+          <span class="asv-fake"></span>
+          <span class="btn btn-primary asv-send ann-fbbtn">Enviar avaliação</span>
+          <p class="asv-note">Só podes enviar uma vez. A tua avaliação vai para a equipa Expo Empodera+.</p>
+        </div>
+        {% endif %}
         {% else %}<p class="ann-empty">Escreve o título e a mensagem e toca em Pré-visualizar.</p>{% endif %}
       </div>
-      <p class="ann-foot">{% include "partials/verified.html" %} Conta oficial da Expo Empodera+: aqui recebes os comunicados importantes. Não é possível responder nesta conversa.</p>
-      {% if fb %}<span class="btn btn-primary ann-fbbtn">Enviar feedback a {{ fb.full_name }}</span>{% endif %}
+      <p class="ann-foot">{% include "partials/verified.html" %} Conta oficial da Expo Empodera+. Não é possível responder nesta conversa.</p>
     </div>
   </section>
 </div>
 
 <section class="adm-card ann-hist">
-  <header class="adm-card-h"><h2>Enviados</h2></header>
+  <header class="adm-card-h"><h2>Enviados e avaliações</h2></header>
   {% if history %}
-  <ul class="ann-list">
-    {% for a in history %}
-    <li><b>{{ a.title }}</b><small>{{ a.created_at|ago }} · {{ a.recipients }} contas{% if a.emailed %} · {{ a.emailed }} emails{% endif %}{% if a.feedback_name %} · feedback para {{ a.feedback_name }}{% endif %}</small></li>
-    {% endfor %}
-  </ul>
+  {% for a in history %}{% set r = results[a.id] %}
+  <article class="ann-item">
+    <header class="ann-item-h"><div><b>{{ a.title }}</b><small>{{ a.created_at|ago }} · {{ a.recipients }} contas{% if a.emailed %} · {{ a.emailed }} emails{% endif %}</small></div>
+      {% if a.survey and r.n %}<a class="adm-btn adm-btn-ghost" href="{{ url_for('admin.announcement_csv', ann_id=a.id) }}">{{ i('download', 16) }}Exportar avaliações</a>{% endif %}</header>
+    {% if not a.survey %}<p class="adm-more">Sem avaliação.</p>
+    {% elif not r.n %}<p class="adm-more">Ainda ninguém avaliou.</p>
+    {% else %}
+    <div class="ann-res">
+      <div>
+        <p class="ann-stat"><span class="ann-avg">{{ r.avg }}</span><span class="ann-star">★</span><small>{{ r.n }} {{ 'avaliação' if r.n == 1 else 'avaliações' }} · {{ ((r.n / a.recipients * 100) if a.recipients else 0)|round|int }}% das contas</small></p>
+        <ul class="ann-dist">{% for k, c in r.dist.items() %}<li><span>{{ k }} ★</span><span class="bar"><span class="w-{{ ((c / r.n * 10)|round|int) * 10 }}"></span></span><span>{{ c }}</span></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <p class="adm-label">Comentários ({{ r.comments|length }})</p>
+        {% if r.comments %}<ul class="ann-cmts">{% for c in r.comments %}<li><small><b>{{ c.full_name or 'Conta eliminada' }}</b> · <span class="ann-star">{{ '★' * c.stars }}</span> · {{ c.created_at|ago }}</small><p>{{ c.comment }}</p></li>{% endfor %}</ul>
+        {% else %}<p class="adm-more">Ninguém escreveu comentário.</p>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
   {% else %}<p class="adm-more">Ainda não enviaste nenhum comunicado.</p>{% endif %}
 </section>
 {% endblock %}

@@ -1896,4 +1896,12 @@ html[data-theme="escuro"] .ann-phone { background: #1d161c; }
 html[data-theme="escuro"] .ann-bub { background: #241c23; border-color: #33293200; color: #f3ecf1; }
 html[data-theme="escuro"] .ann-confirm { background: #2b2316; border-color: #5a4720; color: #f3ecf1; }
 html[data-theme="escuro"] .msg-official-t { color: #fff; }
+html[data-theme="escuro"] .asv { border-color: #33293a; }
+html[data-theme="escuro"] .asv-rate legend, html[data-theme="escuro"] .asv-lbl, html[data-theme="escuro"] .asv-done b { color: #f3ecf1; }
+html[data-theme="escuro"] .asv-stars label, html[data-theme="escuro"] .asv-got { color: #4a3d47; }
+html[data-theme="escuro"] .asv-stars input:checked ~ label, html[data-theme="escuro"] .asv-stars label:hover, html[data-theme="escuro"] .asv-stars label:hover ~ label { color: #f5a623; }
+html[data-theme="escuro"] .asv-done q { color: #d9cdd5; }
+html[data-theme="escuro"] .ann-cmts li { background: #221a21; }
+html[data-theme="escuro"] .ann-dist .bar { background: #2c232b; }
+html[data-theme="escuro"] .asv-fake { background: #1d161c; border-color: #33293a; }
 

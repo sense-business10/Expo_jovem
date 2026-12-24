@@ -139,6 +139,18 @@ def _migrate(db):
         feedback_id INTEGER REFERENCES users(id) ON DELETE SET NULL, recipients INTEGER NOT NULL DEFAULT 0,
         emailed INTEGER NOT NULL DEFAULT 0, author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+    acols = {r[1] for r in db.execute("PRAGMA table_info(announcements)").fetchall()}
+    if "survey" not in acols:
+        db.execute("ALTER TABLE announcements ADD COLUMN survey INTEGER NOT NULL DEFAULT 1")
+    db.execute("""CREATE TABLE IF NOT EXISTS announcement_feedback (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+        user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5), comment TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (announcement_id, user_id))""")
+    mcols2 = {r[1] for r in db.execute("PRAGMA table_info(messages)").fetchall()}
+    if mcols2 and "announcement_id" not in mcols2:
+        db.execute("ALTER TABLE messages ADD COLUMN announcement_id INTEGER")
     for col in ("email_code_hash", "email_code_expires", "email_code_sent_at"):
         if col not in ucols:
             db.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")

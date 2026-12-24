@@ -5200,3 +5200,54 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 .ann-list li:first-child { border-top: 0; }
 .ann-list small { color: var(--muted); }
 .msg-official-t { display: block; margin-bottom: 2px; font-size: 1rem; color: var(--ink); }
+
+/* ---------- Avaliação dentro do comunicado oficial (estrelas + comentário opcional, uma só vez) ---------- */
+.msg:has(.asv) .msg-b { width: min(420px, 100%); }
+.asv { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.asv-form { display: grid; gap: 8px; }
+.asv-rate { margin: 0; padding: 0; border: 0; min-width: 0; }
+.asv-rate legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: .93rem; color: var(--ink); }
+.asv-stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+.asv-stars input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.asv-stars label { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; cursor: pointer; color: #d8ccd4; transition: color .12s, transform .12s; }
+.asv-stars label svg { fill: currentColor; }
+.asv-stars input:checked ~ label, .asv-stars label:hover, .asv-stars label:hover ~ label { color: #f5a623; }
+.asv-stars:hover input:checked ~ label:not(:hover):not(:hover ~ label) { color: #d8ccd4; }
+.asv-stars label:active { transform: scale(.92); }
+.asv-stars input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 1px; }
+.asv-scale { display: flex; justify-content: space-between; width: 230px; margin: 2px 0 0; color: var(--muted); font-size: .74rem; }
+.asv-lbl { margin-top: 4px; font-weight: 600; font-size: .86rem; color: var(--ink); }
+.asv-lbl small { font-weight: 500; color: var(--muted); }
+.asv-form textarea { width: 100%; min-height: 76px; resize: vertical; font: inherit; font-size: .93rem; }
+.asv-send { justify-self: start; }
+.asv-note { margin: 0; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.asv-done { display: grid; gap: 4px; margin: 0; }
+.asv-done b { color: var(--ink); font-size: .93rem; }
+.asv-got { font-size: 1.2rem; letter-spacing: 2px; color: #d8ccd4; }
+.asv-got i { font-style: normal; }
+.asv-got i.on { color: #f5a623; }
+.asv-done q { color: var(--ink-2); font-size: .9rem; font-style: italic; }
+.asv-done small { color: var(--muted); font-size: .76rem; }
+.ann-stat { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 10px; }
+.ann-avg { font-size: 1.8rem; font-weight: 800; color: var(--ink); }
+.ann-dist { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; max-width: 360px; }
+.ann-dist li { display: grid; grid-template-columns: 28px 1fr 28px; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); }
+.ann-dist .bar { height: 8px; border-radius: 99px; background: #f1e9ee; overflow: hidden; }
+.ann-dist .bar span { display: block; height: 100%; background: #f5a623; border-radius: 99px; }
+.ann-cmts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ann-cmts li { padding: 10px 12px; border-radius: 12px; background: #faf6f8; }
+.ann-cmts li p { margin: 4px 0 0; color: var(--ink-2); white-space: pre-line; }
+.ann-cmts small { color: var(--muted); }
+.ann-cmts .ann-star { color: #f5a623; letter-spacing: 1px; }
+.ann-tip { margin: -2px 0 6px; font-size: .8rem; }
+.asv-rate-h { margin: 0; font-size: .93rem; }
+.asv-fake { display: block; height: 64px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.ann-item { padding: 14px 0; border-top: 1px solid var(--line); }
+.ann-item:first-of-type { border-top: 0; padding-top: 0; }
+.ann-item-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.ann-item-h > div { display: grid; gap: 2px; }
+.ann-item-h small { color: var(--muted); }
+.ann-res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; }
+@media (max-width: 760px) { .ann-res { grid-template-columns: 1fr; } }
+.ann-stat .ann-star { color: #f5a623; font-size: 1.3rem; }
+.ann-stat small { color: var(--muted); }

@@ -92,6 +92,28 @@
         {% endif %}
         {% if m.body and m.official and '\n\n' in m.body %}{% set parts = m.body.split('\n\n', 1) %}<p class="msg-t msg-official"><b class="msg-official-t">{{ parts[0] }}</b>{{ parts[1] }}</p>
         {% elif m.body %}<p class="msg-t" translate="no">{{ m.body|mentions }}</p>{% endif %}
+        {% if m.survey %}{% set sv = m.survey %}
+        <div class="asv" id="avaliar-{{ sv.id }}">
+          {% if sv.done %}
+          <p class="asv-done"><b>Obrigado pela tua avaliação</b>
+            <span class="asv-got" role="img" aria-label="{{ sv.done.stars }} de 5 estrelas">{% for k in range(1, 6) %}<i class="{{ 'on' if k <= sv.done.stars }}">★</i>{% endfor %}</span>
+            {% if sv.done.comment %}<q>{{ sv.done.comment }}</q>{% endif %}
+            <small>Enviada à equipa Expo Empodera+.</small></p>
+          {% else %}
+          <form class="asv-form" method="post" action="{{ url_for('chat.rate_announcement', ann_id=sv.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <fieldset class="asv-rate"><legend>Como avalias estas novidades?</legend>
+              <div class="asv-stars">{% for k in [5, 4, 3, 2, 1] %}<input type="radio" id="asv-{{ m.id }}-{{ k }}" name="stars" value="{{ k }}" required><label for="asv-{{ m.id }}-{{ k }}" title="{{ k }} {{ 'estrela' if k == 1 else 'estrelas' }}"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></svg><span class="sr-only">{{ k }} {{ 'estrela' if k == 1 else 'estrelas' }}</span></label>{% endfor %}</div>
+              <p class="asv-scale" aria-hidden="true"><span>Fraca</span><span>Excelente</span></p>
+            </fieldset>
+            <label class="asv-lbl" for="asv-c-{{ m.id }}">Comentário <small>(opcional)</small></label>
+            <textarea id="asv-c-{{ m.id }}" name="comment" rows="3" maxlength="1000" placeholder="O que funcionou bem, o que falhou e o que podemos melhorar?"></textarea>
+            <button class="btn btn-primary asv-send" type="submit">Enviar avaliação</button>
+            <p class="asv-note">Só podes enviar uma vez. A tua avaliação vai para a equipa Expo Empodera+.</p>
+          </form>
+          {% endif %}
+        </div>
+        {% endif %}
       {% endif %}
       <span class="msg-meta"><time datetime="{{ m.created_at }}">{{ m.created_at|hm }}</time>
         {%- if mine and not m.deleted %}<i class="tick t-{{ m.tick }}" data-tick aria-label="{{ {'sent': 'Enviada', 'delivered': 'Entregue', 'read': 'Lida'}[m.tick] }}">

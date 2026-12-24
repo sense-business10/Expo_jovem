@@ -284,7 +284,8 @@ CREATE TABLE IF NOT EXISTS messages (
     poll_multi      INTEGER NOT NULL DEFAULT 0,       -- sondagem: 1 = várias respostas
     reply_to        INTEGER,                          -- resposta a outra mensagem (arrastar para responder)
     audio_secs      INTEGER,                          -- mensagem de voz: duração em segundos
-    audio_wave      TEXT                              -- mensagem de voz: forma da onda (até 64 valores 0-100)
+    audio_wave      TEXT,                             -- mensagem de voz: forma da onda (até 64 valores 0-100)
+    announcement_id INTEGER                           -- comunicado da conta oficial (com avaliação)
 );
 CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id, id);
 CREATE TABLE IF NOT EXISTS poll_options (           -- opções de uma sondagem (mensagem kind = poll)
@@ -321,8 +322,19 @@ CREATE TABLE IF NOT EXISTS announcements (           -- comunicados enviados pel
     title         TEXT NOT NULL,
     body          TEXT NOT NULL,
     feedback_id   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    survey        INTEGER NOT NULL DEFAULT 1,         -- 1 = pede avaliação (estrelas + comentário opcional)
     recipients    INTEGER NOT NULL DEFAULT 0,
     emailed       INTEGER NOT NULL DEFAULT 0,
     author_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS announcement_feedback (   -- avaliações dos comunicados: uma por pessoa, sem alterar depois
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+    user_id         INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    stars           INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+    comment         TEXT,
+    created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (announcement_id, user_id)
 );

@@ -192,6 +192,8 @@ def register_template_helpers(app):
                 + db.execute("SELECT COUNT(DISTINCT project_id) FROM post_reports WHERE status = 'aberta'").fetchone()[0],
                 "resets": db.execute("SELECT COUNT(*) FROM users WHERE reset_code_plain IS NOT NULL AND reset_expires >= ?",
                                      (datetime.utcnow().isoformat(timespec="seconds"),)).fetchone()[0],
+                # avaliações dos comunicados que a equipa ainda não viu
+                "feedback": db.execute("SELECT COUNT(*) FROM announcement_feedback WHERE id > CAST(COALESCE((SELECT value FROM settings WHERE key = 'feedback_seen_id'), '0') AS INTEGER)").fetchone()[0],
             }
             g.admin_counts["total"] = sum(g.admin_counts.values())
             # só informativo (não conta como «por tratar»): contas suspensas por denúncia ou abuso

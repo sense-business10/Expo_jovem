@@ -51,8 +51,7 @@
   {% if blocked %}
   {% if official %}
   <div class="ch-official">
-    <p>{% include "partials/verified.html" %}<span>{{ blocked }} Não é possível responder nesta conversa.</span></p>
-    {% if feedback %}<a class="btn btn-primary ch-official-btn" href="{{ url_for('chat.direct', user_id=feedback.id) }}">Enviar feedback a {{ feedback.full_name }}</a>{% endif %}
+    <p>{% include "partials/verified.html" %}<span>{{ blocked }} Não é possível responder nesta conversa; a tua opinião vai pela avaliação de cada comunicado.</span></p>
   </div>
   {% else %}
   <p class="ch-blocked">{% if conv.kind == 'group' and conv.send_admins %}<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>{% endif %}{{ blocked }}</p>

@@ -39,6 +39,7 @@ ACTION_LABELS = {
     "NOTIFY_PREFS": ("Alterou as notificações", "conta"),
     "LOGIN_SUCCESS": ("Entrou na conta", "sessao"),
     "ANNOUNCEMENT_SENT": ("Comunicado enviado a todas as contas", "admin"),
+    "ANNOUNCEMENT_RATED": ("Avaliou um comunicado", "conta"),
     "OAUTH_LINK": ("Ligou a conta Google ou Apple", "sessao"),
     "LOGIN_FAILED": ("Tentativa de entrada falhada", "sessao"),
     "LOGOUT": ("Saiu da conta", "sessao"),
@@ -518,28 +519,18 @@ def audit():
 
 # ------------------------------------------------------------------ Comunicados (conta oficial)
 
-def _feedback_user(raw):
-    """Aceita o link do perfil (/pessoa/2), o número da conta ou o email. Devolve a conta, se puder receber mensagens."""
-    import re
-    raw = (raw or "").strip()
-    if not raw:
-        return None, ""
-    m = re.search(r"/pessoa/(\d+)", raw) or re.fullmatch(r"\s*(\d+)\s*", raw)
-    db = get_db()
-    if m:
-        row = db.execute("SELECT * FROM users WHERE id = ?", (int(m.group(1)),)).fetchone()
-    else:
-        row = db.execute("SELECT * FROM users WHERE lower(email) = lower(?)", (raw,)).fetchone()
-    if not row or row["status"] != "ativa" or row["official"] or row["role"] == "admin":
-        return None, "Não encontrámos uma conta ativa com esse link, número ou email."
-    return row, ""
-
-
 def _audience():
-    db = get_db()
-    users = db.execute("SELECT id, email, full_name FROM users WHERE status = 'ativa' AND role != 'admin' AND official = 0 "
-                       "ORDER BY id").fetchall()
-    return users
+    return get_db().execute("SELECT id, email, full_name FROM users WHERE status = 'ativa' AND role != 'admin' AND official = 0 "
+                            "ORDER BY id").fetchall()
+
+
+def personalize(text, full_name):
+    """«{nome}» passa a ser o primeiro nome da pessoa (ou desaparece, se não houver nome)."""
+    import re
+    first = (full_name or "").split()[0] if (full_name or "").strip() else ""
+    if first:
+        return text.replace("{nome}", first)
+    return re.sub(r",?\s*\{nome\}", "", text)
 
 
 def _email_all(cfg, logger, people, subject, body, link):
@@ -552,8 +543,8 @@ def _email_all(cfg, logger, people, subject, body, link):
         sent = 0
         for p in people:
             try:
-                msg = build_message(cfg, p["email"], subject, link, body, "Abrir a mensagem na app", heading=subject,
-                                    footer="Recebes este comunicado porque tens conta na Expo Empodera+.")
+                msg = build_message(cfg, p["email"], subject, link, personalize(body, p["full_name"]), "Abrir a mensagem na app",
+                                    heading=subject, footer="Recebes este comunicado porque tens conta na Expo Empodera+.")
                 sent += 1 if deliver(cfg, msg, logger) else 0
             except Exception as exc:  # noqa: BLE001
                 logger.error("Comunicado: falha no email para %s: %s", p["email"], exc)
@@ -562,51 +553,57 @@ def _email_all(cfg, logger, people, subject, body, link):
     threading.Thread(target=run, daemon=True).start()
 
 
+def _results(ann_id):
+    db = get_db()
+    rows = db.execute("""SELECT f.*, u.full_name, u.role, u.avatar FROM announcement_feedback f
+                         LEFT JOIN users u ON u.id = f.user_id WHERE f.announcement_id = ? ORDER BY f.id DESC""",
+                      (ann_id,)).fetchall()
+    dist = {k: 0 for k in range(5, 0, -1)}
+    for r in rows:
+        dist[r["stars"]] += 1
+    n = len(rows)
+    avg = round(sum(r["stars"] for r in rows) / n, 1) if n else None
+    return {"rows": rows, "n": n, "avg": avg, "dist": dist, "comments": [r for r in rows if r["comment"]]}
+
+
 @bp.route("/comunicados", methods=["GET", "POST"])
 @role_required("admin")
 def announcements():
-    """Mensagem da conta oficial «Expo Empodera+» (com selo) para as Conversas de todas as contas."""
+    """Mensagem da conta oficial «Expo Empodera+» (com selo) para as Conversas de todas as contas, com avaliação."""
     from mailer import mail_configured
     from models import official_account
     from routes.chat import direct_conversation, post_message
     db = get_db()
     people = _audience()
     with_email = [p for p in people if p["email"] and "@" in p["email"] and not p["email"].endswith(".invalid")]
-    values = {"title": "", "body": "", "feedback": "", "email": ""}
-    errors, preview, fb = {}, False, None
+    values = {"title": "", "body": "", "survey": "1", "email": ""}
+    errors, preview = {}, False
     if request.method == "POST":
         verify_csrf()
         values = {"title": clean(request.form.get("title"), 120).strip(), "body": clean(request.form.get("body"), 2500).strip(),
-                  "feedback": clean(request.form.get("feedback"), 200).strip(), "email": request.form.get("email") or ""}
+                  "survey": request.form.get("survey") or "", "email": request.form.get("email") or ""}
         if len(values["title"]) < 4:
             errors["title"] = "Escreve um título curto (é também o assunto do email)."
         if len(values["body"]) < 20:
             errors["body"] = "Escreve a mensagem."
-        fb, why = _feedback_user(values["feedback"])
-        if why:
-            errors["feedback"] = why
         if not errors and request.form.get("action") == "send":
             if request.form.get("confirm") != "1":
                 errors["confirm"] = "Confirma que queres enviar a todas as contas."
             else:
                 me = current_user()
                 official = official_account()
-                text = values["title"] + "\n\n" + values["body"]
-                if fb:
-                    text += f"\n\nEnvia o teu feedback a {fb['full_name']}: toca no botão por baixo desta conversa."
+                survey = 1 if values["survey"] == "1" else 0
+                emailed = len(with_email) if (values["email"] == "1" and mail_configured(current_app.config)) else 0
+                aid = db.execute("INSERT INTO announcements (title, body, survey, recipients, emailed, author_id) VALUES (?, ?, ?, 0, ?, ?)",
+                                 (values["title"], values["body"], survey, emailed, me["id"])).lastrowid
                 n = 0
                 for p in people:
                     cid, _why = direct_conversation(official, db.execute("SELECT * FROM users WHERE id = ?", (p["id"],)).fetchone())
                     if cid:
-                        post_message(cid, official, text)
+                        mid = post_message(cid, official, values["title"] + "\n\n" + personalize(values["body"], p["full_name"]))
+                        db.execute("UPDATE messages SET announcement_id = ? WHERE id = ?", (aid, mid))
                         n += 1
-                if fb:
-                    set_setting("official_feedback_user", str(fb["id"]))
-                emailed = 0
-                if values["email"] == "1" and mail_configured(current_app.config) and with_email:
-                    emailed = len(with_email)
-                db.execute("INSERT INTO announcements (title, body, feedback_id, recipients, emailed, author_id) VALUES (?, ?, ?, ?, ?, ?)",
-                           (values["title"], values["body"], fb["id"] if fb else None, n, emailed, me["id"]))
+                db.execute("UPDATE announcements SET recipients = ? WHERE id = ?", (n, aid))
                 db.commit()
                 if emailed:
                     _email_all(dict(current_app.config), current_app.logger, [dict(p) for p in with_email], values["title"],
@@ -615,8 +612,30 @@ def announcements():
                 flash(f"Comunicado enviado a {n} contas" + (f" e a {emailed} emails." if emailed else "."), "success")
                 return redirect(url_for("admin.announcements"))
         preview = not errors
-    history = db.execute("""SELECT a.*, u.full_name AS feedback_name FROM announcements a
-                            LEFT JOIN users u ON u.id = a.feedback_id ORDER BY a.id DESC LIMIT 20""").fetchall()
-    return render_template("admin/announcements.html", values=values, errors=errors, preview=preview, fb=fb,
+    history = db.execute("SELECT * FROM announcements ORDER BY id DESC LIMIT 20").fetchall()
+    results = {a["id"]: _results(a["id"]) for a in history}
+    # a equipa já viu as avaliações que estão aqui
+    last = db.execute("SELECT COALESCE(MAX(id), 0) FROM announcement_feedback").fetchone()[0]
+    set_setting("feedback_seen_id", str(last))
+    me = current_user()
+    sample = personalize(values["body"], me["full_name"] if me else "") if values["body"] else ""
+    return render_template("admin/announcements.html", values=values, errors=errors, preview=preview, sample=sample,
                            n_people=len(people), n_email=len(with_email), mail_on=mail_configured(current_app.config),
-                           history=history, official=official_account(create=False))
+                           history=history, results=results)
+
+
+@bp.route("/comunicados/<int:ann_id>/avaliacoes.csv")
+@role_required("admin")
+def announcement_csv(ann_id):
+    """As avaliações de um comunicado numa folha de cálculo, para a equipa de desenvolvimento."""
+    db = get_db()
+    ann = db.execute("SELECT * FROM announcements WHERE id = ?", (ann_id,)).fetchone()
+    if not ann:
+        abort(404)
+    out = io.StringIO()
+    w = csv.writer(out, delimiter=";")
+    w.writerow(["Data", "Conta", "Tipo de conta", "Estrelas", "Comentário"])
+    for r in _results(ann_id)["rows"]:
+        w.writerow([r["created_at"], r["full_name"] or "Conta eliminada", ROLE_LABELS.get(r["role"], r["role"] or ""), r["stars"], r["comment"] or ""])
+    return Response("\ufeff" + out.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="avaliacoes-comunicado-{ann_id}.csv"'})
