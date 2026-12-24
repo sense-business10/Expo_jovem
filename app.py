@@ -48,9 +48,10 @@ def create_app(config_class=Config):
     from routes.restore import bp as restore_bp
     from routes.directory import bp as directory_bp
     from routes.search import bp as search_bp
+    from routes.assistant import bp as assistant_bp
 
     for bp in (main_bp, auth_bp, projects_bp, dashboard_bp, admin_bp, oauth_bp, social_bp, chat_bp, restore_bp,
-               directory_bp, search_bp):
+               directory_bp, search_bp, assistant_bp):
         app.register_blueprint(bp)
 
     @app.url_defaults
@@ -187,14 +188,14 @@ def register_template_helpers(app):
             db = get_db()
             g.admin_counts = {
                 "review": db.execute("SELECT COUNT(*) FROM projects WHERE status = 'em_revisao'").fetchone()[0],
-                "accounts": db.execute("""SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao'
-                                           OR (status = 'ativa' AND verified = 0 AND role IN ('investidor', 'instituicao'))""").fetchone()[0],
                 "reported": db.execute("SELECT COUNT(*) FROM comments WHERE reported = 1").fetchone()[0]
                 + db.execute("SELECT COUNT(DISTINCT project_id) FROM post_reports WHERE status = 'aberta'").fetchone()[0],
                 "resets": db.execute("SELECT COUNT(*) FROM users WHERE reset_code_plain IS NOT NULL AND reset_expires >= ?",
                                      (datetime.utcnow().isoformat(timespec="seconds"),)).fetchone()[0],
             }
             g.admin_counts["total"] = sum(g.admin_counts.values())
+            # só informativo (não conta como «por tratar»): contas suspensas por denúncia ou abuso
+            g.admin_counts["suspended"] = db.execute("SELECT COUNT(*) FROM users WHERE status = 'suspensa'").fetchone()[0]
         return g.admin_counts
 
     @app.template_filter("nl2br")
@@ -412,7 +413,7 @@ def register_template_helpers(app):
     MENU_PAGES = {"dashboard.settings", "dashboard.profile", "dashboard.security", "dashboard.notifications_page",
                   "dashboard.activity", "main.help", "main.terms", "main.privacy", "main.event", "projects.explore",
                   "projects.create", "projects.edit", "social.person", "social.people", "projects.expo",
-                  "projects.report_post", "chat.room", "chat.new", "chat.new_group", "chat.info"}
+                  "projects.report_post", "chat.room", "chat.new", "chat.new_group", "chat.info", "assistant.index"}
 
     def is_subpage():
         return request.endpoint in MENU_PAGES

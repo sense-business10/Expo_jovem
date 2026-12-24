@@ -235,3 +235,8 @@ html[data-theme="escuro"] .org-badge { background: #33202c; color: #e7a6c8; }
 
 html[data-theme="escuro"] .bp { color: #ff7dbd; }
 html[data-theme="escuro"] .welcome-brand .bp, html[data-theme="escuro"] .lgx-brand .bp, html[data-theme="escuro"] .appbar-plum .bp { color: #ffc94d; }
+html[data-theme="escuro"] .as-link { background: #f3eef2; color: #1b141b; }
+html[data-theme="escuro"] .as-link:hover { background: #fff; color: #1b141b; }
+html[data-theme="escuro"] .as-bar { background: linear-gradient(to top, #151016 78%, rgba(21, 16, 22, 0)); }
+html[data-theme="escuro"] .is-typing .as-bub i { background: #8d7686; }
+html[data-theme="escuro"] .as-field textarea, html[data-theme="escuro"] .as-field textarea:focus { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: 0; }

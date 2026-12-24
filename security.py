@@ -127,7 +127,7 @@ def can_view_details(user, project):
     if user["status"] != "ativa":
         return False
     if user["role"] == "investidor":
-        if project["pdf_visibility"] == "investidores" and user["verified"]:
+        if project["pdf_visibility"] == "investidores":
             return True
         return accepted_contact(user["id"], project["id"])
     if user["role"] == "instituicao":

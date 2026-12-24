@@ -1587,6 +1587,31 @@ html[data-theme="escuro"] .mw-t span { color: var(--muted); }
 html[data-theme="escuro"] .mw-n { background: var(--brand); color: #ffffff; }
 html[data-theme="escuro"] .mw-x { background: none; color: var(--muted); }
 html[data-theme="escuro"] .nt-kind.k-message { background: var(--brand); }
+html[data-theme="escuro"] .as-kicker { color: var(--muted); }
+html[data-theme="escuro"] .as-hero h1 { color: var(--ink); }
+html[data-theme="escuro"] .as-lead { color: var(--ink-2); }
+html[data-theme="escuro"] .as-chip { border: 1px solid var(--line); background: var(--surface, #1f1f1f); color: var(--ink); }
+html[data-theme="escuro"] .as-chip:hover { border-color: var(--brand-200, #4f3243); background: var(--brand-50, #20191d); }
+html[data-theme="escuro"] .as-thread-head { background: var(--bg, #1f1f1f); border-bottom: 1px solid var(--line); }
+html[data-theme="escuro"] .as-thread-head b { color: var(--ink); }
+html[data-theme="escuro"] .as-thread-head small { color: var(--muted); }
+html[data-theme="escuro"] .as-reset { border: 1px solid var(--line); background: transparent; color: var(--ink-2); }
+html[data-theme="escuro"] .as-reset:hover { color: var(--ink); border-color: var(--ink-2); }
+html[data-theme="escuro"] .is-bot .as-bub { background: var(--surface, #1f1f1f); border: 1px solid var(--line); color: var(--ink); }
+html[data-theme="escuro"] .is-bot .as-bub li::marker { color: var(--brand); }
+html[data-theme="escuro"] .as-rel-h { color: var(--muted); }
+html[data-theme="escuro"] .is-typing .as-bub i { background: #4d3444; }
+html[data-theme="escuro"] .as-bar { background: linear-gradient(to top, var(--bg, #1f1f1f) 78%, rgba(31, 31, 31, 0.0)); }
+html[data-theme="escuro"] .as-field { border: 1.5px solid var(--line); background: var(--surface, #1f1f1f); box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6); }
+html[data-theme="escuro"] .as-field:focus-within { border-color: var(--brand); }
+html[data-theme="escuro"] .as-field textarea { background: transparent; color: var(--ink); }
+html[data-theme="escuro"] .as-note { color: var(--muted); }
+html[data-theme="escuro"] .as-note a { color: inherit; }
+html[data-theme="escuro"] .as-cta { border: 1px solid var(--line); background: var(--surface, #1f1f1f); color: var(--ink); }
+html[data-theme="escuro"] .as-cta:hover { border-color: var(--brand-200, #4f3243); color: var(--ink); }
+html[data-theme="escuro"] .as-cta small { color: var(--muted); }
+html[data-theme="escuro"] .as-cta i { color: var(--brand); }
+html[data-theme="escuro"] .as-field textarea, html[data-theme="escuro"] .as-field textarea:focus { background: transparent; }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }
@@ -1824,4 +1849,9 @@ html[data-theme="escuro"] .org-badge { background: #33202c; color: #e7a6c8; }
 
 html[data-theme="escuro"] .bp { color: #ff7dbd; }
 html[data-theme="escuro"] .welcome-brand .bp, html[data-theme="escuro"] .lgx-brand .bp, html[data-theme="escuro"] .appbar-plum .bp { color: #ffc94d; }
+html[data-theme="escuro"] .as-link { background: #f3eef2; color: #1b141b; }
+html[data-theme="escuro"] .as-link:hover { background: #fff; color: #1b141b; }
+html[data-theme="escuro"] .as-bar { background: linear-gradient(to top, #151016 78%, rgba(21, 16, 22, 0)); }
+html[data-theme="escuro"] .is-typing .as-bub i { background: #8d7686; }
+html[data-theme="escuro"] .as-field textarea, html[data-theme="escuro"] .as-field textarea:focus { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: 0; }
 

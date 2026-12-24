@@ -127,6 +127,11 @@ def detail(project_id):
 
     show_contacts = bool(contact and contact["status"] == "aceite" and (age_from(author["birth_date"]) or 99) >= 18) \
         or (user and user["role"] == "admin")
+    # Autor menor e pedido aceite: quem pediu fala com o encarregado de educação (que já recebeu os seus dados)
+    guardian = None
+    if contact and contact["status"] == "aceite" and not show_contacts:
+        guardian = db.execute("SELECT name, contact FROM guardians WHERE user_id = ? AND approved_at IS NOT NULL",
+                              (project["author_id"],)).fetchone()
     insp = None
     if user and user["role"] == "admin":
         from routes.admin import REJECT_REASONS
@@ -144,7 +149,7 @@ def detail(project_id):
         "projects/detail.html", project=project, images=project_images(project_id), insp=insp,
         members=project_members(project_id), comments=comments, n_comments=n_comments,
         cctx=comment_ctx(user, project), author=author, institution=institution,
-        liked=liked, voted=voted, contact=contact, show_contacts=show_contacts,
+        liked=liked, voted=voted, contact=contact, show_contacts=show_contacts, guardian=guardian,
         can_edit=can_edit_project(user, project), can_details=can_view_details(user, project),
         author_is_minor=(age_from(author["birth_date"]) or 99) < 18,
         voting_open=get_setting("voting_open") == "1", video_id=youtube_id(project["video_url"]),
@@ -833,12 +838,8 @@ def request_contact(project_id):
     if is_opp and is_member(user["id"], project_id):
         abort(403)
     db = get_db()
-    if not is_opp and not user["verified"]:
-        # Proteção de menores: só organizações verificadas pela equipa lhes podem pedir contacto
-        born = db.execute("SELECT birth_date FROM users WHERE id = ?", (project["author_id"],)).fetchone()
-        if born and (age_from(born["birth_date"]) or 99) < 18:
-            flash("O autor é menor de idade. Podes pedir contacto depois de a equipa verificar a tua organização.", "warning")
-            return redirect(url_for("projects.detail", project_id=project_id) + "#contacto")
+    # Autores menores: o pedido chega ao jovem e, se ele aceitar, os dados vão para o encarregado de educação
+    # (nunca os do menor). Não depende de ninguém da equipa.
     message = clean(request.form.get("message"), 500)
     if len(message) < 20:
         field_errors_later({"message": "Escreve pelo menos 20 caracteres a explicar o teu interesse."})

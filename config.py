@@ -89,6 +89,10 @@ class Config:
     FIREBASE_API_KEY = os.getenv("FIREBASE_API_KEY", "")
     FIREBASE_AUTH_DOMAIN = os.getenv("FIREBASE_AUTH_DOMAIN", "expo-jovem.firebaseapp.com")
     FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "expo-jovem")
+    # Assistente virtual: com esta chave (console.anthropic.com) o assistente também responde com IA.
+    # Sem ela, responde só com a base de conhecimento da app (grátis).
+    ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+    ASSISTANT_MODEL = os.getenv("ASSISTANT_MODEL", "claude-haiku-5-5")
     FIREBASE_APP_ID = os.getenv("FIREBASE_APP_ID", "1:663018518065:web:a9b382c15099aa05258710")
     GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
     GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")

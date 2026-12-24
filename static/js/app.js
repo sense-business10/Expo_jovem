@@ -2014,4 +2014,109 @@
       if (first) first.focus();
     });
   })();
+  // ------------------------------------------------ Assistente virtual (chat de dúvidas)
+  (function () {
+    var root = document.querySelector("[data-as]");
+    if (!root) return;
+    var log = root.querySelector("[data-as-log]"), form = root.querySelector("[data-as-form]");
+    var input = root.querySelector("[data-as-input]"), send = root.querySelector("[data-as-send]");
+    var hero = root.querySelector("[data-as-hero]"), head = root.querySelector("[data-as-head]");
+    var avatar = (root.querySelector(".as-av img") || {}).src || "";
+    var KEY = "ej_assistente", busy = false, history = [];
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-30))); } catch (e) { /* sem memória: tudo bem */ } };
+    var toBottom = function () {
+      requestAnimationFrame(function () { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduce ? "auto" : "smooth" }); });
+    };
+    var started = function (on) { hero.hidden = on; head.hidden = !on; };
+    var botAvatar = function () {
+      var a = el("span", "as-av"); a.setAttribute("aria-hidden", "true");
+      var i = el("img"); i.src = avatar; i.alt = ""; i.width = 22; i.height = 22; a.appendChild(i); return a;
+    };
+    var addMe = function (text) {
+      var li = el("li", "as-msg is-me"); li.appendChild(el("div", "as-bub", text)); log.appendChild(li);
+    };
+    var addBot = function (d) {
+      var li = el("li", "as-msg is-bot"); li.appendChild(botAvatar());
+      var body = el("div", "as-body"), bub = el("div", "as-bub"), ul = null;
+      (d.text || []).forEach(function (line) {
+        if (line.indexOf("• ") === 0) {
+          if (!ul) { ul = el("ul"); bub.appendChild(ul); }
+          ul.appendChild(el("li", null, line.slice(2)));
+        } else { ul = null; bub.appendChild(el("p", null, line)); }
+      });
+      body.appendChild(bub);
+      var links = (d.links || []).filter(function (l) { return l && typeof l.href === "string" && l.href.charAt(0) === "/" && l.href.charAt(1) !== "/"; });
+      if (links.length) {
+        var lw = el("div", "as-links");
+        links.forEach(function (l) {
+          var a = el("a", "as-link", l.label); a.href = l.href;
+          var ar = el("span", "as-link-ar"); ar.setAttribute("aria-hidden", "true"); ar.textContent = "→"; a.appendChild(ar);
+          lw.appendChild(a);
+        });
+        body.appendChild(lw);
+      }
+      if ((d.related || []).length) {
+        var rw = el("div", "as-rel"); rw.appendChild(el("p", "as-rel-h", T("Também te pode interessar")));
+        d.related.forEach(function (r) { var b = el("button", "as-chip as-chip-sm", r.q); b.type = "button"; b.setAttribute("data-as-ask", r.q); rw.appendChild(b); });
+        body.appendChild(rw);
+      }
+      li.appendChild(body); log.appendChild(li);
+    };
+    var typing = function () {
+      var li = el("li", "as-msg is-bot is-typing"); li.appendChild(botAvatar());
+      var b = el("div", "as-bub"); b.setAttribute("aria-label", T("O assistente está a escrever"));
+      for (var i = 0; i < 3; i++) b.appendChild(el("i"));
+      li.appendChild(b); log.appendChild(li); return li;
+    };
+    var sync = function () {
+      send.disabled = busy || !input.value.trim();
+      input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px";
+    };
+    var ask = function (q) {
+      q = (q || "").trim().slice(0, 500);
+      if (!q || busy) return;
+      busy = true; started(true);
+      addMe(q); input.value = ""; sync();
+      var wait = typing(); toBottom();
+      var fd = new FormData(); fd.append("csrf_token", csrfValue()); fd.append("q", q);
+      fd.append("history", JSON.stringify(history.slice(-6).map(function (h) { return { role: h.role, text: h.role === "assistant" ? (h.data.text || []).join("\n") : h.text }; })));
+      history.push({ role: "user", text: q }); save();
+      fetch(root.getAttribute("data-ask"), { method: "POST", body: fd, credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.json().catch(function () { return { error: T("Não foi possível responder agora. Tenta de novo.") }; }); })
+        .then(function (d) {
+          wait.remove();
+          if (d.error) d = { text: [d.error], links: [], related: [] };
+          addBot(d); history.push({ role: "assistant", data: d }); save();
+        })
+        .catch(function () {
+          wait.remove();
+          addBot({ text: [T("Sem ligação à Internet. Tenta de novo.")], links: [], related: [] });
+        })
+        .then(function () { busy = false; sync(); toBottom(); if (window.matchMedia("(pointer: fine)").matches) input.focus(); });
+    };
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-as-ask]");
+      if (b) { e.preventDefault(); ask(b.getAttribute("data-as-ask")); }
+      if (e.target.closest && e.target.closest("[data-as-reset]")) {
+        history = []; save(); log.textContent = ""; started(false); window.scrollTo(0, 0); input.focus();
+      }
+    });
+    form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
+    input.addEventListener("input", sync);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
+    });
+    // Retoma a conversa desta visita (até fechares o separador)
+    try { history = JSON.parse(sessionStorage.getItem(KEY) || "[]") || []; } catch (e) { history = []; }
+    if (history.length) {
+      started(true);
+      history.forEach(function (h) { if (h.role === "user") addMe(h.text); else if (h.data) addBot(h.data); });
+      toBottom();
+    }
+    sync();
+    var first = root.getAttribute("data-first");
+    if (first) { history = history.length ? history : []; ask(first); }
+  })();
 })();

@@ -9,15 +9,15 @@
 {# ---- Por tratar ---- #}
 {% set tasks = [
   (counts.review, 'Publicações por rever', url_for('admin.projects', estado='em_revisao'), 'posts'),
-  (counts.accounts, 'Contas por verificar', url_for('admin.users'), 'people'),
+  (counts.suspended, 'Contas suspensas', url_for('admin.users', estado='suspensa'), 'people'),
   (counts.reported, 'Comentários denunciados', url_for('admin.comments'), 'flag')] %}
 <section class="adm-tasks" aria-label="Por tratar">
   {% for n, label, href, ico in tasks %}
-  <a class="adm-task{{ ' is-due' if n }}" href="{{ href }}">
+  <a class="adm-task{{ ' is-due' if n and ico != 'people' }}" href="{{ href }}">
     <span class="adm-task-ico">{{ i(ico, 20) }}</span>
     <span class="adm-task-n">{{ n }}</span>
     <span class="adm-task-l">{{ label }}</span>
-    <span class="adm-task-go">{% if n %}Tratar agora {{ i('arrow', 15) }}{% else %}{{ i('check', 15) }} Em dia{% endif %}</span>
+    <span class="adm-task-go">{% if n and ico == 'people' %}Ver contas {{ i('arrow', 15) }}{% elif n %}Tratar agora {{ i('arrow', 15) }}{% else %}{{ i('check', 15) }} Em dia{% endif %}</span>
   </a>
   {% endfor %}
 </section>

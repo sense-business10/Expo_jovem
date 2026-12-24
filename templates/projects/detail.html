@@ -120,7 +120,7 @@
           {% if p.description %}<div class="pd-text" translate="no" data-clamp="10" data-clamp-style="bloco">{{ p.description|mentions|nl2br }}</div>{% endif %}
           {% if p.pdf_stored %}<a class="btn btn-outline btn-block mt-2" href="{{ url_for('projects.plan_pdf', project_id=p.id) }}">Descarregar plano de negócio (PDF)</a>{% endif %}
         {% else %}
-          <p class="pd-lock">Para proteger as ideias dos jovens, os detalhes e o plano de negócio só são mostrados a investidores verificados ou depois de o autor aceitar um pedido de contacto.
+          <p class="pd-lock">Para proteger as ideias dos jovens, os detalhes e o plano de negócio só são mostrados a investidores escolhidos pelo autor ou depois de o autor aceitar um pedido de contacto.
           {% if not u %}<a href="{{ url_for('auth.register', tipo='investidor') }}">Registar como investidor</a>.{% endif %}</p>
         {% endif %}
       </div>
@@ -134,7 +134,9 @@
     {% elif contact %}
       {% if contact.status == 'pendente' %}<div class="pd-box">{{ 'Candidatura enviada. À espera de resposta.' if opp else 'Pedido de contacto enviado. À espera de resposta.' }}</div>
       {% elif contact.status == 'recusado' %}<div class="pd-box is-no">{{ 'A entidade não avançou com a tua candidatura.' if opp else 'O autor recusou o pedido de contacto.' }}</div>
-      {% elif author_is_minor %}<div class="pd-box">Pedido aceite. Como o autor é menor, a equipa Expo Empodera+ faz a ponte com o encarregado de educação.</div>{% endif %}
+      {% elif author_is_minor and guardian %}<div class="pd-box"><b>Pedido aceite. Fala com o encarregado de educação</b>
+        <span>{{ guardian.name }} · <a href="mailto:{{ guardian.contact }}">{{ guardian.contact }}</a>. O autor é menor, por isso o contacto faz-se com a família.</span></div>
+      {% elif author_is_minor %}<div class="pd-box">Pedido aceite. O autor é menor: o encarregado de educação recebeu os teus dados e vai entrar em contacto.</div>{% endif %}
     {% elif opp and p.status == 'aprovado' and (p.deadline|days_left or 0) >= 0 %}
       {% if p.apply_url %}<a class="btn btn-primary btn-block pd-cta" href="{{ p.apply_url }}" target="_blank" rel="noopener noreferrer">Candidatar-me no site da entidade</a>{% endif %}
       {% if u and u.role == 'jovem' and u.status == 'ativa' and u.id != p.author_id %}
@@ -149,8 +151,6 @@
       {% elif not u %}
       <a class="btn btn-dark btn-block pd-cta" href="{{ url_for('auth.register', tipo='jovem') }}">Criar conta para me candidatar</a>
       {% endif %}
-    {% elif not opp and p.status == 'aprovado' and u and u.role in ('investidor', 'instituicao') and u.status == 'ativa' and author_is_minor and not u.verified %}
-      <div class="pd-box">O autor é menor de idade. Podes pedir contacto depois de a equipa verificar a tua organização.</div>
     {% elif not opp and p.status == 'aprovado' and u and u.role in ('investidor', 'instituicao') and u.status == 'ativa' %}
       <details class="pd-more pd-ask"{% if errors and errors.message %} open{% endif %}>
         <summary><span>Pedir contacto</span><i aria-hidden="true"></i></summary>
@@ -161,7 +161,7 @@
         </form>
       </details>
     {% elif not opp and p.status == 'aprovado' and u and u.role in ('investidor', 'instituicao') %}
-      <div class="pd-box">A tua conta está a ser verificada. Depois de aprovada podes pedir contacto.</div>
+      <div class="pd-box">A tua conta ainda não está ativa. Confirma o teu email para pedires contacto.</div>
     {% elif not u and not opp and p.status == 'aprovado' %}
       <a class="btn btn-dark btn-block pd-cta" href="{{ url_for('auth.register', tipo='investidor') }}">Sou investidor: quero contactar</a>
     {% endif %}

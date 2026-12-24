@@ -62,6 +62,8 @@ def _fill_areas(db):
 
 def _migrate(db):
     """Atualiza bases de dados criadas pela primeira versão (sem perder dados)."""
+    # A equipa já não aprova contas: as que ficaram à espera passam a ativas
+    db.execute("UPDATE users SET status = 'ativa' WHERE status = 'pendente_aprovacao'")
     from constants import LEGACY_CATEGORIES
     cols = {r[1] for r in db.execute("PRAGMA table_info(projects)").fetchall()}
     for col in ("subtype", "deadline", "apply_url"):

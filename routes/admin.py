@@ -18,8 +18,8 @@ PROJECT_TAB_LABELS = {"em_revisao": "Por rever", "aprovado": "Publicadas", "reje
                       "rascunho": "Rascunhos", "arquivado": "Arquivadas"}
 # Organizações já ativas que a equipa ainda não verificou
 UNVERIFIED = "status = 'ativa' AND verified = 0 AND role IN ('investidor', 'instituicao')"
-USER_TABS = {"por_verificar": "Por verificar", "pendente_aprovacao": "Por aprovar", "ativa": "Ativas", "pendente_email": "Email por confirmar",
-             "pendente_encarregado": "À espera do encarregado", "suspensa": "Suspensas", "todas": "Todas"}
+# A equipa não aprova contas: cada pessoa ativa a sua ao confirmar o email. Aqui só se gere e modera.
+USER_TABS = {"ativa": "Ativas", "suspensa": "Suspensas", "todas": "Todas"}
 REJECT_REASONS = (
     "Falta informação: explica melhor o que fazes, para quem e em que fase estás.",
     "As imagens não mostram o projeto. Junta fotografias reais ou capturas de ecrã.",
@@ -115,14 +115,15 @@ def index():
     from charts import line_chart, stacked
     db = get_db()
     week, fortnight = _since(7), _since(14)
-    resets = db.execute(
+    from mailer import mail_configured
+    resets = [] if mail_configured(current_app.config) else db.execute(
         """SELECT id, full_name, email, phone, province, reset_code_plain AS code, reset_sent_at, reset_expires
            FROM users WHERE reset_code_plain IS NOT NULL AND reset_expires >= ? ORDER BY reset_sent_at DESC""",
         (datetime.utcnow().isoformat(timespec="seconds"),)).fetchall()
     counts = {
         "review": _count("SELECT COUNT(*) FROM projects WHERE status = 'em_revisao'"),
-        "accounts": _count(f"SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao' OR ({UNVERIFIED})"),
         "reported": _count("SELECT COUNT(*) FROM comments WHERE reported = 1"),
+        "suspended": _count("SELECT COUNT(*) FROM users WHERE status = 'suspensa'"),
         "active": _count("SELECT COUNT(*) FROM users WHERE status = 'ativa' AND role != 'admin'"),
         "live": _count("SELECT COUNT(*) FROM projects WHERE status = 'aprovado'"),
     }
@@ -269,8 +270,7 @@ def _user_filters():
     estado = request.args.get("estado", "")
     if estado not in USER_TABS:
         # por defeito mostra o que precisa de decisão; se não houver nada, mostra as ativas
-        estado = ("pendente_aprovacao" if _count("SELECT COUNT(*) FROM users WHERE status = 'pendente_aprovacao'")
-                  else "por_verificar" if _count(f"SELECT COUNT(*) FROM users WHERE {UNVERIFIED}") else "ativa")
+        estado = "ativa"
     role = request.args.get("tipo", "")
     q = clean(request.args.get("q"), 80)
     where, params = ["u.status != 'eliminada'"], []
@@ -305,7 +305,6 @@ def users():
     tab_counts = dict(get_db().execute(
         "SELECT status, COUNT(*) FROM users WHERE status != 'eliminada' GROUP BY status").fetchall())
     tab_counts["todas"] = sum(tab_counts.values())
-    tab_counts["por_verificar"] = _count(f"SELECT COUNT(*) FROM users WHERE {UNVERIFIED}")
     return render_template("admin/users.html", users=rows, estado=estado, tipo=role, q=q,
                            tab_counts=tab_counts, tabs=USER_TABS)
 

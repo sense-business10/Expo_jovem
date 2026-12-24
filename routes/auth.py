@@ -653,11 +653,13 @@ def _send_reset_code(user_id):
     code = f"{secrets.randbelow(1_000_000):06d}"
     token = secrets.token_urlsafe(32)
     expires = (datetime.utcnow() + timedelta(minutes=CODE_MINUTES)).isoformat(timespec="seconds")
-    # o código fica também visível à equipa (Painel › Pedidos de nova palavra-passe), que o dá à pessoa depois de
-    # confirmar que é mesmo ela — enquanto o envio de emails não estiver configurado
+    # Com o envio de emails ligado, o código vai só para o email da pessoa (ela trata de tudo sozinha).
+    # Sem emails, fica também visível à equipa (Painel › Pedidos de nova palavra-passe) como recurso.
+    from mailer import mail_configured
+    plain = None if mail_configured(current_app.config) else code
     db.execute("""UPDATE users SET reset_token = ?, reset_expires = ?, reset_code_hash = ?, reset_attempts = 0,
                   reset_sent_at = ?, reset_code_plain = ? WHERE id = ?""",
-               (token, expires, _code_hash(user_id, "r" + code), _now(), code, user_id))
+               (token, expires, _code_hash(user_id, "r" + code), _now(), plain, user_id))
     db.commit()
     log_action(user_id, "PASSWORD_RESET_REQUESTED", "")
     send_email(user["email"], f"{code} é o teu código para mudar a palavra-passe", _link("auth.reset_password", token=token),

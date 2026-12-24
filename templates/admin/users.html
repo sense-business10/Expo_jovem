@@ -47,21 +47,16 @@
     </div>
     <div class="adm-item-act">
       {% if x.id != current_user.id %}
-        {% if x.status == 'pendente_aprovacao' %}
-        <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
-          <button class="adm-btn adm-btn-ok" name="action" value="approve" type="submit">{{ i('check', 16) }}Aprovar</button></form>
-        {% endif %}
         {% if x.status == 'ativa' and not x.verified and x.role in ('investidor', 'instituicao') %}
         <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
-          <button class="adm-btn adm-btn-ok" name="action" value="verify" type="submit">{{ i('check', 16) }}Verificar</button></form>
+          <button class="adm-btn adm-btn-ok" name="action" value="verify" type="submit">{{ i('check', 16) }}Dar selo</button></form>
         {% endif %}
         {% if x.status == 'suspensa' %}
         <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
           <button class="adm-btn adm-btn-ghost" name="action" value="reactivate" type="submit">{{ i('undo', 16) }}Reativar</button></form>
         {% elif x.role != 'admin' %}
-        {% set refuse = x.status == 'pendente_aprovacao' %}
-        <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}" data-confirm="{{ 'Recusar' if refuse else 'Suspender' }} a conta de {{ x.full_name }}? A pessoa deixa de conseguir entrar{{ '' if refuse else ' até reativares' }}.">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
-          <button class="adm-btn adm-btn-quiet adm-btn-danger" name="action" value="suspend" type="submit">{{ i('ban', 16) }}{{ 'Recusar' if refuse else 'Suspender' }}</button></form>
+        <form method="post" action="{{ url_for('admin.user_status', user_id=x.id) }}" data-confirm="Suspender a conta de {{ x.full_name }}? A pessoa deixa de conseguir entrar até reativares.">{{ csrf() }}<input type="hidden" name="back" value="{{ back }}">
+          <button class="adm-btn adm-btn-quiet adm-btn-danger" name="action" value="suspend" type="submit">{{ i('ban', 16) }}Suspender</button></form>
         {% endif %}
         <a class="adm-btn adm-btn-quiet" href="mailto:{{ x.email }}">{{ i('mail', 16) }}Email</a>
       {% endif %}
@@ -71,7 +66,6 @@
 </div>
 {% else %}
 {% if q or tipo %}{{ empty('search', 'Sem resultados', 'Nenhuma conta corresponde à pesquisa. Experimenta outro nome ou limpa os filtros.') }}
-{% elif estado in ('pendente_aprovacao', 'por_verificar') %}{{ empty('check', 'Nenhuma conta à espera', 'Investidores e organizações aparecem aqui depois de confirmarem o email.') }}
 {% else %}{{ empty('people', 'Sem contas neste estado', 'Quando houver, aparecem aqui.') }}{% endif %}
 {% endif %}
 {% endblock %}

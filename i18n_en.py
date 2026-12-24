@@ -3,6 +3,19 @@
 # O conteúdo escrito pelas pessoas (títulos, nomes, comentários) nunca passa por aqui.
 
 CATALOG = {
+    'Assistente': 'Assistant',
+    'Dúvidas respondidas na hora': 'Questions answered instantly',
+    'Assistente Expo Empodera+ · disponível 24 horas': 'Expo Empodera+ assistant · available 24/7',
+    'Em que posso ajudar?': 'How can I help?',
+    'Respondo na hora a dúvidas sobre contas, publicações, oportunidades, conversas e a feira, e dou ideias para o teu projecto.': 'I answer questions about accounts, posts, opportunities, chats and the fair right away, and share ideas for your project.',
+    'Responde na hora': 'Replies instantly',
+    'A tua pergunta': 'Your question',
+    'Escreve a tua pergunta…': 'Type your question…',
+    'Enviar pergunta': 'Send question',
+    'Pergunta ao assistente': 'Ask the assistant',
+    'Respostas na hora, a qualquer hora, sobre tudo na Expo Empodera+.': 'Instant answers, any time, about everything on Expo Empodera+.',
+    'Dúvidas? Pergunta ao assistente': 'Questions? Ask the assistant',
+    'Conversa com o assistente': 'Chat with the assistant',
     "Novo por aqui?": "New here?", "Ideias, projectos e oportunidades para os jovens de Angola.": "Ideas, projects and opportunities for Angola's young people.",
     "Expo Empodera+, ver a plataforma": "Expo Empodera+, see the platform",
     "Toca numa foto para a tirar ou voltar a pôr": "Tap a photo to remove it or add it back",
@@ -771,6 +784,9 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    'Também te pode interessar': 'You might also like',
+    'O assistente está a escrever': 'The assistant is typing',
+    'Não foi possível responder agora. Tenta de novo.': "Couldn't answer right now. Try again.",
     "A procurar…": "Searching…", "Não foi possível procurar. Tenta outra vez.": "Couldn't search. Try again.",
     "Não foi possível entrar com Google. Tenta de novo.": "Couldn't sign in with Google. Please try again.",
     "O navegador bloqueou a janela do Google. Permite janelas para este site e tenta de novo.": "Your browser blocked the Google window. Allow pop-ups for this site and try again.",

@@ -112,11 +112,11 @@
       <div class="field"><label for="video_url">Vídeo do YouTube</label>
         <input type="url" id="video_url" name="video_url" value="{{ values.video_url or '' }}" placeholder="https://www.youtube.com/watch?v=…"{{ finv('video_url', errors) }}>{{ ferr('video_url', errors) }}</div>
       <div class="field for-nonopp"><label for="description">Detalhes só para investidores</label>
-        <textarea id="description" name="description" rows="5" maxlength="8000" data-autogrow placeholder="Números, plano, o que já fizeste… Só investidores verificados e quem aceitares veem isto."{{ finv('description', errors) }}>{{ values.description or '' }}</textarea>{{ ferr('description', errors) }}</div>
+        <textarea id="description" name="description" rows="5" maxlength="8000" data-autogrow placeholder="Números, plano, o que já fizeste… Só os investidores (se escolheres abaixo) e quem aceitares veem isto."{{ finv('description', errors) }}>{{ values.description or '' }}</textarea>{{ ferr('description', errors) }}</div>
       <div class="field for-nonopp"><label for="pdf">Plano de negócio (PDF, máx. 5 MB)</label>
         {% if project and project.pdf_original %}<span class="hint">Atual: {{ project.pdf_original }}. Envia outro para substituir.</span>{% endif %}
         <input type="file" id="pdf" name="pdf" accept=".pdf">
-        <label class="check mt-1"><input type="checkbox" name="pdf_visibility" value="investidores" {{ 'checked' if values.pdf_visibility == 'investidores' }}><span>Qualquer investidor verificado pode descarregar (senão, só quem aceitares)</span></label>
+        <label class="check mt-1"><input type="checkbox" name="pdf_visibility" value="investidores" {{ 'checked' if values.pdf_visibility == 'investidores' }}><span>Qualquer investidor com conta pode descarregar (senão, só quem aceitares)</span></label>
       </div>
     </div>
   </details>

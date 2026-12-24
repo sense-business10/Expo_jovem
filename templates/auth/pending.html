@@ -16,13 +16,8 @@
   </ol>
   <p class="reg-note">Pede-lhe para ver também a pasta de spam.</p>
   {% else %}
-  <p class="reg-lead">A equipa Expo Empodera+ vai verificar os dados da tua organização. Normalmente demora até 48 horas.</p>
-  <ol class="sent-steps">
-    <li>Confirmamos o nome e o NIF.</li>
-    <li>Recebes um email quando a conta for aprovada.</li>
-    <li>Entras e começas a publicar oportunidades.</li>
-  </ol>
-  <p class="reg-note">Entretanto podes entrar e preparar o teu perfil.</p>
+  <p class="reg-lead">A tua conta está ativa. Já podes entrar e usar a Expo Empodera+.</p>
+  <a class="btn btn-primary btn-block" href="{{ url_for('auth.login') }}">Entrar</a>
   {% endif %}
   <a class="reg-btn" href="{{ url_for('auth.login') }}">Ir para Entrar</a>
 </div>

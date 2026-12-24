@@ -63,8 +63,10 @@ def _account_ctx(user, db, tab):
     # Pedidos que eu enviei (investidores: contactos; jovens: candidaturas)
     ctx["sent"] = db.execute(
         """SELECT c.*, p.title, p.id AS pid, p.category, p.deadline, u.full_name AS author_name, u.email AS author_email,
-                  u.phone AS author_phone, u.birth_date AS author_birth
+                  u.phone AS author_phone, u.birth_date AS author_birth,
+                  g.name AS guardian_name, g.contact AS guardian_contact
            FROM contact_requests c JOIN projects p ON p.id = c.project_id JOIN users u ON u.id = p.author_id
+           LEFT JOIN guardians g ON g.user_id = u.id AND g.approved_at IS NOT NULL
            WHERE c.sender_id = ? ORDER BY c.created_at DESC""", (user["id"],)).fetchall()
     ctx["totals"] = {
         "views": sum(p["views"] for p in ctx["projects"]),
@@ -137,6 +139,8 @@ def answer_contact(contact_id):
         """SELECT u.email, u.notify_answers, p.title, p.id AS pid FROM contact_requests c
            JOIN users u ON u.id = c.sender_id JOIN projects p ON p.id = c.project_id WHERE c.id = ?""",
         (contact_id,)).fetchone()
+    if decision == "aceite":
+        _tell_guardian(user, contact_id)
     if sender and sender["notify_answers"]:
         send_email(sender["email"], f"Tens uma resposta sobre «{sender['title']}» — Expo Empodera+",
                    current_app.config["BASE_URL"].rstrip("/") + url_for("dashboard.index", tab="enviados"), show_link=False,
@@ -145,6 +149,33 @@ def answer_contact(contact_id):
     flash("Pedido aceite: o contacto passou a ver os teus dados." if decision == "aceite" else "Pedido recusado.",
           "success" if decision == "aceite" else "info")
     return redirect(url_for("dashboard.index") + "#contactos")
+
+
+def _tell_guardian(author, contact_id):
+    """Autor menor aceitou um pedido: o encarregado recebe os dados de quem pediu e fala com ele.
+    Assim a ligação faz-se entre as famílias e as organizações, sem esperar pela equipa."""
+    if (age_from(author["birth_date"]) or 99) >= 18:
+        return
+    db = get_db()
+    g = db.execute("SELECT name, contact FROM guardians WHERE user_id = ? AND approved_at IS NOT NULL",
+                   (author["id"],)).fetchone()
+    who = db.execute(
+        """SELECT u.full_name, u.email, u.phone, p.title, c.message,
+                  COALESCE(i.name, ip.company) AS org
+           FROM contact_requests c JOIN users u ON u.id = c.sender_id JOIN projects p ON p.id = c.project_id
+           LEFT JOIN institutions i ON i.user_id = u.id LEFT JOIN investor_profiles ip ON ip.user_id = u.id
+           WHERE c.id = ?""", (contact_id,)).fetchone()
+    if not g or not who:
+        return
+    org = f" ({who['org']})" if who["org"] and who["org"] != who["full_name"] else ""
+    phone = f" · telefone {who['phone']}" if who["phone"] else ""
+    send_email(g["contact"], f"{author['full_name'].split()[0]} aceitou um contacto sobre «{who['title']}» — Expo Empodera+",
+               "mailto:" + who["email"], show_link=False,
+               heading="Um pedido de contacto foi aceite",
+               intro=(f"Olá {g['name'].split()[0]}. {author['full_name']} aceitou o pedido de {who['full_name']}{org} "
+                      f"sobre «{who['title']}». Como é menor, os dados de contacto foram partilhados contigo e não com ele/ela. "
+                      f"Contacto: {who['email']}{phone}. Mensagem: «{who['message']}»"),
+               button="Responder por email")
 
 
 @bp.route("/foto", methods=["POST"])
