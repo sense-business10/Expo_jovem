@@ -1,17 +1,17 @@
 {% extends "auth/_layout.html" %}
 {% from "partials/macros.html" import csrf, social_logo %}
-{% block title %}Entrar — Expo Jovem{% endblock %}
+{% block title %}Entrar — Expo Empodera+{% endblock %}
 {% block shell_class %}lgx{% endblock %}
 {% block body_class %}auth-page lgx-page{% endblock %}
 {% block art %}
-{# Topo: a fotografia da Expo Jovem, a marca e o slogan, com uma onda que entra na folha branca #}
+{# Topo: a fotografia da Expo Empodera+, a marca e o slogan, com uma onda que entra na folha branca #}
 <div class="auth-art lgx-hero">
   <picture>
     <source type="image/webp" srcset="{{ url_for('static', filename='img/capa-jovens.webp') }}">
     <img src="{{ url_for('static', filename='img/capa-jovens.jpg') }}" width="638" height="480" alt="Grupo de jovens de mãos dadas e braços erguidos ao pôr do sol" fetchpriority="high" decoding="async">
   </picture>
-  <a class="lgx-brand" href="{{ url_for('main.home', explorar=1) }}" aria-label="Expo Jovem, ver a plataforma">
-    <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="34" height="34"><span>Expo Jovem</span>
+  <a class="lgx-brand" href="{{ url_for('main.home', explorar=1) }}" aria-label="Expo Empodera+, ver a plataforma">
+    <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="34" height="34"><span>{{ brand }}</span>
   </a>
   <div class="lgx-copy">
     <h1>O teu talento merece ser visto</h1>

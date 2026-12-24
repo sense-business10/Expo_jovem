@@ -1,6 +1,6 @@
 """Listas fixas usadas em formulários, filtros e validação."""
 
-# As 7 Expos da EXPO JOVEM ONLINE — Mercado Digital de Ideias, Iniciativas e Oportunidades
+# As 7 Expos da EXPO EMPODERA+ ONLINE — Mercado Digital de Ideias, Iniciativas e Oportunidades
 EXPOS = {
     "empreendedorismo": {
         "name": "Expo Empreendedorismo", "short": "Empreendedorismo",

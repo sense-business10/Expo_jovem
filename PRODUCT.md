@@ -1,6 +1,6 @@
-# Expo Jovem — produto
+# Expo Empodera+ — produto
 
-Plataforma (web, pensada primeiro para telemóvel) da empresa Expo Jovem, de partilha de ideias e projetos de jovens angolanos (14–35 anos) com investidores, empresas e organizações. Também é o catálogo digital da Feira Expo Jovem 2027 (26–28 de março, Dundo, Lunda-Norte).
+Plataforma (web, pensada primeiro para telemóvel) da empresa Expo Empodera+, de partilha de ideias e projetos de jovens angolanos (14–35 anos) com investidores, empresas e organizações. Também é o catálogo digital da Feira Expo Empodera+ 2027 (26–28 de março, Dundo, Lunda-Norte).
 
 - Utilizadores: jovens (publicam projetos), investidores/empresas e organizações parceiras (verificados pela equipa), administração.
 - Uso real: maioritariamente telemóvel Android/iPhone, dados móveis, luz exterior. Português de Angola, tratamento por "tu".

@@ -36,7 +36,7 @@
   {% if conv.kind == 'group' and not mine %}<span class="msg-av" aria-hidden="true">{{ avatar_html(m.full_name or '?', m.avatar) }}</span>{% endif %}
   <div class="msg-col">
     <div class="msg-b">
-      {% if conv.kind == 'group' and not mine %}<b class="msg-name">{{ m.full_name }}{% if m.role == 'admin' %} · Equipa Expo Jovem{% endif %}</b>{% endif %}
+      {% if conv.kind == 'group' and not mine %}<b class="msg-name">{{ m.full_name }}{% if m.role == 'admin' %} · Equipa Expo Empodera+{% endif %}</b>{% endif %}
       {% if m.reply and not m.deleted %}{% set q = m.reply %}
       <button type="button" class="msg-quote{{ ' is-me' if q.sender_id == u.id }}" data-goto="{{ q.id }}" aria-label="Ver a mensagem respondida">
         <span class="mq-in"><b>{{ 'Tu' if q.sender_id == u.id else (q.full_name or 'Mensagem') }}</b><span class="mq-t"{% if q.body and not q.deleted and q.kind != 'post' %} translate="no"{% endif %}>{{ q.text }}</span></span>

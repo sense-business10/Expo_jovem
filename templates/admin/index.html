@@ -1,7 +1,7 @@
 {% extends "admin/_layout.html" %}
 {% from "partials/macros.html" import expo_icon %}
 {% from "admin/_ui.html" import i, empty %}
-{% block title %}Painel — Administração Expo Jovem{% endblock %}
+{% block title %}Painel — Administração Expo Empodera+{% endblock %}
 {% block heading %}Painel{% endblock %}
 {% block lead %}{% set wd = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'] %}{% set mo = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'] %}{{ wd[today.weekday()] }}, {{ today.day }} de {{ mo[today.month - 1] }} · faltam {{ days_to_fair }} dias para a feira{% endblock %}
 {% block admin %}

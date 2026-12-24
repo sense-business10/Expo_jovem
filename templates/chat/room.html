@@ -18,7 +18,7 @@
         <i class="cl-on" data-online{% if not online %} hidden{% endif %}></i>
       </span>
       <span class="ch-name"><b>{{ title }}</b>
-        <small data-status>{% if conv.kind == 'group' %}{{ (others|map(attribute='full_name')|map('first_word')|list)[:6]|join(', ') }}{% if others|length > 6 %}…{% endif %}{% elif peer and peer.role == 'admin' %}Equipa Expo Jovem{% elif online %}online{% endif %}</small></span>
+        <small data-status>{% if conv.kind == 'group' %}{{ (others|map(attribute='full_name')|map('first_word')|list)[:6]|join(', ') }}{% if others|length > 6 %}…{% endif %}{% elif peer and peer.role == 'admin' %}Equipa Expo Empodera+{% elif online %}online{% endif %}</small></span>
     </a>
   </header>
 

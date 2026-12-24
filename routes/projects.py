@@ -814,7 +814,7 @@ def report_post(project_id):
                            (project_id, user["id"], reason, note or None))
                 db.commit()
                 log_action(user["id"], "POST_REPORT", f"Projeto {project_id}: {reason}")
-            flash("Obrigado. A equipa Expo Jovem vai analisar a publicação.", "success")
+            flash("Obrigado. A equipa Expo Empodera+ vai analisar a publicação.", "success")
             return redirect(url_for("projects.detail", project_id=project_id))
     return render_template("projects/report.html", project=project, reasons=POST_REPORT_REASONS,
                            already=already, errors=errors, values=request.form)

@@ -1,4 +1,4 @@
-"""Configuração da aplicação Expo Jovem.
+"""Configuração da aplicação Expo Empodera+.
 
 Os valores sensíveis vêm de variáveis de ambiente (ficheiro .env).
 Nunca escrevas a SECRET_KEY diretamente no código.
@@ -58,7 +58,7 @@ class Config:
     MAX_AUDIO_BYTES = 12 * 1024 * 1024  # mensagens de voz (até 5 minutos)
 
     # --- Negócio ---
-    APP_NAME = "Expo Jovem"
+    APP_NAME = "Expo Empodera+"
     BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:5050")
     EVENT_START = "2027-03-26T09:00:00"
     EVENT_CITY = "Dundo, Lunda-Norte"
@@ -85,7 +85,7 @@ class Config:
     # Entrar com Google / Apple (vazio = botão mostra que ainda não está ativo)
     # Entrar com Google pelo Firebase Authentication (como no Império Muambumba e na Townly).
     # Estes valores são a «firebaseConfig» da app Web no Firebase: são públicos (vão para o navegador), não são segredos.
-    # O projeto Firebase da Expo Jovem já vem aqui; no Railway basta pôr FIREBASE_API_KEY.
+    # O projeto Firebase da Expo Empodera+ já vem aqui; no Railway basta pôr FIREBASE_API_KEY.
     FIREBASE_API_KEY = os.getenv("FIREBASE_API_KEY", "")
     FIREBASE_AUTH_DOMAIN = os.getenv("FIREBASE_AUTH_DOMAIN", "expo-jovem.firebaseapp.com")
     FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "expo-jovem")

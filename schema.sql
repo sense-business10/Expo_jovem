@@ -190,7 +190,7 @@ CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status, category);
 CREATE INDEX IF NOT EXISTS idx_comments_project ON comments(project_id);
 CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts(email, attempted_at);
 
--- Contas Google / Apple ligadas a uma conta Expo Jovem
+-- Contas Google / Apple ligadas a uma conta Expo Empodera+
 CREATE TABLE IF NOT EXISTS oauth_accounts (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

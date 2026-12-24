@@ -68,7 +68,7 @@ def can_message(me, other):
     if me["role"] == "admin":
         return True, ""
     if other["role"] == "admin":
-        return False, "A equipa Expo Jovem fala contigo quando precisar."
+        return False, "A equipa Expo Empodera+ fala contigo quando precisar."
     # proteção de menores: só recebem mensagens de quem eles seguem
     if (age_from(other["birth_date"]) or 99) < 18 and not _follows(other["id"], me["id"]):
         return False, "Esta pessoa só recebe mensagens de quem ela segue."

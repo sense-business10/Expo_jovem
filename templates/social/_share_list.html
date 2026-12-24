@@ -6,7 +6,7 @@
   <input type="checkbox" name="to" value="c:{{ c.id }}" class="sr-only">
   {% if c.kind == 'group' %}{{ group_avatar(c.photo, 'avatar-md', 20) }}
   {% else %}{{ avatar_html(c.title, c.peer.avatar, 'avatar-md') }}{% endif %}
-  <span class="s-who"><b>{{ c.title }}</b><small>{{ 'Grupo · ' ~ c.n ~ ' membros' if c.kind == 'group' else ('Equipa Expo Jovem' if c.peer.role == 'admin' else ROLE_LABELS[c.peer.role]) }}</small></span>
+  <span class="s-who"><b>{{ c.title }}</b><small>{{ 'Grupo · ' ~ c.n ~ ' membros' if c.kind == 'group' else ('Equipa Expo Empodera+' if c.peer.role == 'admin' else ROLE_LABELS[c.peer.role]) }}</small></span>
   <span class="s-tick" aria-hidden="true"></span>
 </label>
 {% endfor %}

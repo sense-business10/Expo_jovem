@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import csrf, status_badge, pcard, expo_icon, opp_row, prow, icon with context %}
-{% block title %}A minha conta — Expo Jovem{% endblock %}
+{% block title %}A minha conta — Expo Empodera+{% endblock %}
 {% block app_title %}{{ page_title or "Perfil" }}{% endblock %}
 {% block body_class %}{{ "page-activity" if standalone else "page-profile" }}{% endblock %}
 {% block app_variant %}{{ "" if standalone else "plum" }}{% endblock %}
@@ -18,7 +18,7 @@
       <input type="file" name="photo" accept="image/*" class="sr-only" data-quick-photo="cover"></label>
   </form>
   <div class="pf-band-row">
-    <a class="pf-logo" href="{{ url_for('main.home') }}" aria-label="Início"><img src="{{ url_for('static', filename='img/logo-white.svg') }}" alt="" width="34" height="34"><span>Expo Jovem</span></a>
+    <a class="pf-logo" href="{{ url_for('main.home') }}" aria-label="Início"><img src="{{ url_for('static', filename='img/logo-white.svg') }}" alt="" width="34" height="34"><span>Expo Empodera+</span></a>
     <h1 class="pf-band-title">Perfil</h1>
     <span></span>
   </div>
@@ -130,7 +130,7 @@
         {% if c.status == 'aceite' %}
           {% if (age_from(c.author_birth) or 99) >= 18 %}
           <p>✉ <a href="mailto:{{ c.author_email }}">{{ c.author_email }}</a>{% if c.author_phone %} · {{ c.author_phone }}{% endif %}</p>
-          {% else %}<p>O autor é menor: a equipa Expo Jovem vai fazer a ponte com o encarregado de educação.</p>{% endif %}
+          {% else %}<p>O autor é menor: a equipa Expo Empodera+ vai fazer a ponte com o encarregado de educação.</p>{% endif %}
         {% endif %}
       </div>
       <div>{{ status_badge(c.status) }}</div>

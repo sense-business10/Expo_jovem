@@ -7,7 +7,7 @@
   <div class="c-body">
     <p class="c-text">
       {%- if c.role != 'admin' %}<a class="c-name" href="{{ url_for('social.person', user_id=c.user_id) }}">{{ c.full_name }}</a>{% else %}<b class="c-name">{{ c.full_name }}</b>{% endif -%}
-      {%- if c.role != 'jovem' %} <span class="c-role">{{ 'Equipa Expo Jovem' if c.role == 'admin' else ROLE_LABELS[c.role] }}</span>{% endif -%}
+      {%- if c.role != 'jovem' %} <span class="c-role">{{ 'Equipa Expo Empodera+' if c.role == 'admin' else ROLE_LABELS[c.role] }}</span>{% endif -%}
       {%- if c.reported and ctx.admin %} <span class="c-flag">Denunciado</span>{% endif %}
       {% if c.body %}<span class="c-said" data-c-body translate="no">{{ c.body|mentions }}</span>{% endif %}</p>
     {% if c.image %}

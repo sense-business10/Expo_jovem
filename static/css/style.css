@@ -20,7 +20,7 @@
 }
 
 /* =========================================================================
-   Expo Jovem — folha de estilos
+   Expo Empodera+ — folha de estilos
    Cores retiradas da identidade da feira: magenta → laranja, vermelho, azul.
    ========================================================================= */
 
@@ -454,8 +454,8 @@ html.splash-on #splash {
 .sl-trail.t3 { animation: slDraw .4s cubic-bezier(.3,.1,.2,1) .42s forwards, slFade .35s ease .84s forwards; }
 .sl-rocket { fill: #fff8e8; opacity: 0; filter: drop-shadow(0 0 2.5px #ffd58a); }
 .sl-rocket.r1 { --dy: 41px; animation: slRise .45s cubic-bezier(.3,.1,.2,1) .15s both; }
-.sl-rocket.r2 { --dy: 28px; animation: slRise .4s cubic-bezier(.3,.1,.2,1) .32s both; }
-.sl-rocket.r3 { --dy: 28px; animation: slRise .4s cubic-bezier(.3,.1,.2,1) .42s both; }
+.sl-rocket.r2 { --dy: 25px; animation: slRise .4s cubic-bezier(.3,.1,.2,1) .32s both; }
+.sl-rocket.r3 { --dy: 25px; animation: slRise .4s cubic-bezier(.3,.1,.2,1) .42s both; }
 .sl-head { fill: #fff; transform-box: fill-box; transform-origin: center; transform: scale(0); }
 .sl-head.h1 { animation: slPop .55s cubic-bezier(.2,.9,.3,1.5) .58s forwards; }
 .sl-head.h2 { animation: slPop .55s cubic-bezier(.2,.9,.3,1.5) .7s forwards; }
@@ -464,20 +464,26 @@ html.splash-on #splash {
 .sl-body.b1 { animation: slGrow .5s cubic-bezier(.2,.8,.2,1) .5s forwards; }
 .sl-body.b2 { animation: slGrow .45s cubic-bezier(.2,.8,.2,1) .64s forwards; }
 .sl-body.b3 { animation: slGrow .45s cubic-bezier(.2,.8,.2,1) .74s forwards; }
-.sl-mark { --shift: 132px; filter: drop-shadow(0 6px 16px rgba(52, 12, 38, .35)); transform: translateX(var(--shift)) scale(1.18); animation: slSlide .7s cubic-bezier(.65,0,.25,1) .95s forwards; }
+.sl-mark { --shift: 181px; filter: drop-shadow(0 6px 16px rgba(52, 12, 38, .35)); transform: translateX(var(--shift)) scale(1.18); animation: slSlide .7s cubic-bezier(.65,0,.25,1) .95s forwards; }
 @keyframes slSlide { to { transform: none; } }
 /* Nome: cada letra desenha-se sozinha e depois enche */
-.sl-word path { fill: #fff; fill-opacity: 0; stroke: #fff; stroke-width: 16; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.sl-word path:nth-child(1) { animation: slWrite .62s cubic-bezier(.45,0,.25,1) 1.00s forwards, slInk .38s ease 1.42s forwards; }
-.sl-word path:nth-child(2) { animation: slWrite .62s cubic-bezier(.45,0,.25,1) 1.09s forwards, slInk .38s ease 1.51s forwards; }
-.sl-word path:nth-child(3) { animation: slWrite .62s cubic-bezier(.45,0,.25,1) 1.18s forwards, slInk .38s ease 1.60s forwards; }
-.sl-word path:nth-child(4) { animation: slWrite .62s cubic-bezier(.45,0,.25,1) 1.27s forwards, slInk .38s ease 1.69s forwards; }
-.sl-word path:nth-child(5) { animation: slWrite .62s cubic-bezier(.45,0,.25,1) 1.36s forwards, slInk .38s ease 1.78s forwards; }
-.sl-word path:nth-child(6) { animation: slWrite .62s cubic-bezier(.45,0,.25,1) 1.45s forwards, slInk .38s ease 1.87s forwards; }
-.sl-word path:nth-child(7) { animation: slWrite .62s cubic-bezier(.45,0,.25,1) 1.54s forwards, slInk .38s ease 1.96s forwards; }
-.sl-word path:nth-child(8) { animation: slWrite .62s cubic-bezier(.45,0,.25,1) 1.63s forwards, slInk .38s ease 2.05s forwards; }
-.sl-word path:nth-child(9) { animation: slWrite .62s cubic-bezier(.45,0,.25,1) 1.72s forwards, slInk .38s ease 2.14s forwards; }
+.sl-word path { fill: #fff; fill-opacity: 0; stroke: #fff; stroke-width: 18; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sl-word path:nth-child(1) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.00s forwards, slInk .36s ease 1.42s forwards; }
+.sl-word path:nth-child(2) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.07s forwards, slInk .36s ease 1.49s forwards; }
+.sl-word path:nth-child(3) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.14s forwards, slInk .36s ease 1.56s forwards; }
+.sl-word path:nth-child(4) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.21s forwards, slInk .36s ease 1.63s forwards; }
+.sl-word path:nth-child(5) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.28s forwards, slInk .36s ease 1.70s forwards; }
+.sl-word path:nth-child(6) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.35s forwards, slInk .36s ease 1.77s forwards; }
+.sl-word path:nth-child(7) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.42s forwards, slInk .36s ease 1.84s forwards; }
+.sl-word path:nth-child(8) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.49s forwards, slInk .36s ease 1.91s forwards; }
+.sl-word path:nth-child(9) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.56s forwards, slInk .36s ease 1.98s forwards; }
+.sl-word path:nth-child(10) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.63s forwards, slInk .36s ease 2.05s forwards; }
+.sl-word path:nth-child(11) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.70s forwards, slInk .36s ease 2.12s forwards; }
+.sl-word path:nth-child(12) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.77s forwards, slInk .36s ease 2.19s forwards; }
+.sl-word path:nth-child(13) { animation: slWrite .6s cubic-bezier(.45,0,.25,1) 1.84s forwards, slInk .36s ease 2.26s forwards; }
 .sl-word { filter: drop-shadow(0 6px 20px rgba(52, 12, 38, .3)); }
+.sl-word .sl-p { fill: #ffc94d; stroke: #ffc94d; }
+.sl-head.sl-plus { fill: #ffc94d; }
 .splash-tag { margin-top: 18px; color: rgba(255, 255, 255, .8); font-size: .76rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 600; opacity: 0; animation: fadeUp .7s ease 2.25s forwards; }
 @keyframes slDraw { to { stroke-dashoffset: 0; } }
 @keyframes slFade { to { opacity: 0; } }
@@ -492,7 +498,7 @@ html.splash-on #splash {
 @keyframes splashOut { to { opacity: 0; visibility: hidden; transform: scale(1.03); } }
 html.splash-on body { overflow: hidden; }
 html.splash-done body { overflow: auto; }
-@media (max-width: 400px) { .sl-mark { width: 58px; height: 58px; --shift: 113px; } .sl-word { width: 216px; height: 36px; } .sl { gap: 10px; } .splash-tag { font-size: .68rem; letter-spacing: .26em; } }
+@media (max-width: 400px) { .sl-mark { width: 54px; height: 54px; --shift: 130px; } .sl-word { width: 251px; height: 30px; } .sl { gap: 10px; } .splash-tag { font-size: .68rem; letter-spacing: .26em; } }
 @media (prefers-reduced-motion: reduce) { html.splash-on #splash { display: none; } .auth-sheet, .auth-art img { animation: none; } }
 
 /* ----------------------------------------------------------- Detail */
@@ -999,7 +1005,7 @@ html.splash-on .welcome-body { animation-delay: 3.3s; }
 @media (prefers-reduced-motion: reduce) { .login-btn, .login-social a { transition: none; } }
 
 /* =========================================================================
-   EXPO JOVEM ONLINE — Mercado digital: sete expos, cada uma com a sua cor
+   EXPO EMPODERA+ ONLINE — Mercado digital: sete expos, cada uma com a sua cor
    ========================================================================= */
 [hidden] { display: none !important; }
 .x-empreendedorismo { --c: #a8427b; --t: #f8eaf2; --d: #551d42; }
@@ -3342,7 +3348,7 @@ b.c-name { margin-right: 4px; }
 .ph-tile.is-video::after { content: ""; position: absolute; left: 8px; bottom: 8px; width: 0; height: 0; border-left: 10px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
 .lb-slide video { max-width: 100%; max-height: 100%; }
 
-/* ===================================================== v28 conversas (estilo WhatsApp, com a cara da Expo Jovem) */
+/* ===================================================== v28 conversas (estilo WhatsApp, com a cara da Expo Empodera+) */
 @media (max-width: 820px) {
   .dock-pill a { flex: 1 1 0; min-width: 0; padding: 0 2px; }
 }
@@ -4829,3 +4835,9 @@ html.splash-on .auth-shell.lgx .auth-sheet { animation-delay: 3.1s; }
 @keyframes bellPop { 0% { transform: scale(.5); } 60% { transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { [data-bell].is-pop { animation: none; } }
 .nt-kind.k-message { background: var(--brand); }
+
+/* ===================================================== Marca Expo Empodera+ (o + é a cabeça do jovem do meio) */
+.bp { color: #c93a86; font-weight: 800; margin-left: .03em; font-size: 1.08em; line-height: 0; }
+.welcome-brand .bp, .lgx-brand .bp, .auth-brand .bp, .appbar-plum .bp { color: #ffc94d; }
+.rail-brand span, .appbar-word, .welcome-brand span, .lgx-brand span, .auth-back span { white-space: nowrap; }
+.rail-brand { font-size: 1.08rem; letter-spacing: -.025em; gap: 9px; }

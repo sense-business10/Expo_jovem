@@ -138,7 +138,7 @@ def answer_contact(contact_id):
            JOIN users u ON u.id = c.sender_id JOIN projects p ON p.id = c.project_id WHERE c.id = ?""",
         (contact_id,)).fetchone()
     if sender and sender["notify_answers"]:
-        send_email(sender["email"], f"Tens uma resposta sobre «{sender['title']}» — Expo Jovem",
+        send_email(sender["email"], f"Tens uma resposta sobre «{sender['title']}» — Expo Empodera+",
                    current_app.config["BASE_URL"].rstrip("/") + url_for("dashboard.index", tab="enviados"), show_link=False,
                    intro=f"Responderam ao teu pedido sobre «{sender['title']}». Abre a tua conta para ver a resposta.",
                    button="Ver resposta")
@@ -419,7 +419,7 @@ def export_data():
     log_action(user["id"], "DATA_EXPORT", "")
     body = json.dumps(data, ensure_ascii=False, indent=2, default=str)
     return Response(body, mimetype="application/json",
-                    headers={"Content-Disposition": "attachment; filename=expo-jovem-os-meus-dados.json",
+                    headers={"Content-Disposition": "attachment; filename=expo-empodera-os-meus-dados.json",
                              "Cache-Control": "no-store"})
 
 

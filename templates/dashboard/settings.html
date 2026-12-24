@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import csrf, status_badge, icon with context %}
-{% block title %}Definições — Expo Jovem{% endblock %}
+{% block title %}Definições — Expo Empodera+{% endblock %}
 {% block app_title %}Definições{% endblock %}
 {% block app_back %}{{ url_for('dashboard.index') }}{% endblock %}
 {% block body_class %}page-settings{% endblock %}
@@ -32,7 +32,7 @@
         <div class="row"><span class="mi">{{ icon('mail') }}</span>Email<span class="mv mv-strong">{{ u.email }}</span></div>
         <div class="row"><span class="mi">{{ icon('badge') }}</span>Tipo de conta<span class="mv mv-strong">{{ ROLE_LABELS[u.role] }} {% if u.status != 'ativa' %}{{ status_badge(u.status) }}{% endif %}</span></div>
       </div>
-      <p class="st-note">O email e o tipo de conta não se alteram aqui. Se precisares, fala com a equipa Expo Jovem.</p>
+      <p class="st-note">O email e o tipo de conta não se alteram aqui. Se precisares, fala com a equipa Expo Empodera+.</p>
     </section>
 
     <section class="st-sec" id="aparencia">
@@ -129,7 +129,7 @@
       <form class="menu-list" method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}
         <button type="submit" class="is-danger"><span class="mi">{{ icon('logout') }}</span>Terminar sessão</button>
       </form>
-      <p class="st-foot">Expo Jovem · Mercado digital de ideias, iniciativas e oportunidades</p>
+      <p class="st-foot">Expo Empodera+ · Mercado digital de ideias, iniciativas e oportunidades</p>
     </section>
   </div>
 </div>

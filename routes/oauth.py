@@ -197,7 +197,7 @@ def start(provider):
         return _fail("Para entrares com Google, atualiza a página e toca outra vez no botão Google.")
     if provider == "google" and EMBEDDED_UA.search(request.headers.get("User-Agent", "")):
         # O Google não deixa entrar dentro do navegador do Instagram, Facebook, TikTok…
-        return _fail("Para entrares com Google, abre a Expo Jovem no Chrome ou no Safari: toca nos três pontos (⋯) "
+        return _fail("Para entrares com Google, abre a Expo Empodera+ no Chrome ou no Safari: toca nos três pontos (⋯) "
                      "e escolhe «Abrir no navegador».")
     state, nonce = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
     params = {"client_id": _client_id(provider), "redirect_uri": _redirect_uri(provider), "response_type": "code",
@@ -216,7 +216,7 @@ def start(provider):
 
 @bp.route("/entrar/google/firebase", methods=["POST"])
 def firebase_login():
-    """O navegador entrou com Google no Firebase e envia o ID token; aqui confirma-se e entra-se na Expo Jovem."""
+    """O navegador entrou com Google no Firebase e envia o ID token; aqui confirma-se e entra-se na Expo Empodera+."""
     from flask import jsonify
     from security import verify_csrf
     verify_csrf()
@@ -303,7 +303,7 @@ def _finish(provider, subject, email, name):
         return create_social_account({"p": provider, "sub": subject, "email": email, "name": name, "label": label})
 
     if user["status"] == "suspensa":
-        field_errors_later({"_form": "Esta conta está suspensa. Contacta a equipa Expo Jovem."})
+        field_errors_later({"_form": "Esta conta está suspensa. Contacta a equipa Expo Empodera+."})
         return redirect(url_for("auth.login"))
     if user["status"] == "pendente_email":
         # O email acabou de ser confirmado pelo Google/Apple: não é preciso o código

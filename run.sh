@@ -34,7 +34,7 @@ if [ "$1" = "rede" ]; then
   IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}')
 fi
 echo ""
-echo "  Expo Jovem a correr em:  http://127.0.0.1:5050"
+echo "  Expo Empodera+ a correr em:  http://127.0.0.1:5050"
 if [ -n "$IP" ]; then
   echo "  No telemóvel (mesmo Wi-Fi): http://$IP:5050"
 fi

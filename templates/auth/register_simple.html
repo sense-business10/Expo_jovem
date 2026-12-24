@@ -1,6 +1,6 @@
 {% extends "auth/_layout.html" %}
 {% from "partials/macros.html" import csrf, social_logo with context %}
-{% block title %}Criar conta — Expo Jovem{% endblock %}
+{% block title %}Criar conta — Expo Empodera+{% endblock %}
 {% block shell_class %}reg{% endblock %}
 {% block body_class %}auth-page reg-page{% endblock %}
 {% block art %}{% endblock %}
@@ -12,7 +12,7 @@
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
     <button type="button" class="reg-icon-btn" id="reg-back" aria-label="Passo anterior" hidden>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Jovem" width="30" height="30">
+    <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Empodera+" width="30" height="30">
     <div class="reg-bar" aria-hidden="true"><span></span><span></span></div>
     <span class="reg-count" id="reg-count" aria-live="polite">1 de 2</span>
   </div>

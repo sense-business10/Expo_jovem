@@ -232,7 +232,7 @@ def moderate(project_id):
         flash(f"«{project['title']}» está publicada.", "success")
         send_email(project["author_email"], f"A tua publicação está online — «{project['title']}»",
                    _link("projects.detail", project_id=project_id), show_link=False,
-                   intro=f"Boa notícia: «{project['title']}» foi aprovada e já está visível na Expo Jovem. "
+                   intro=f"Boa notícia: «{project['title']}» foi aprovada e já está visível na Expo Empodera+. "
                          "Partilha o link para receberes mais gostos e contactos.",
                    button="Ver publicação", heading="A tua publicação está online")
     elif action == "reject":
@@ -328,10 +328,10 @@ def user_status(user_id):
         db.execute("UPDATE users SET status = 'ativa', verified = 1 WHERE id = ?", (user_id,))
         db.execute("UPDATE institutions SET status = 'aprovada' WHERE user_id = ?", (user_id,))
         flash(f"A conta de {target['full_name']} foi aprovada.", "success")
-        send_email(target["email"], "A tua conta foi aprovada — Expo Jovem", _link("auth.login"), show_link=False,
-                   intro="A equipa Expo Jovem verificou os teus dados e a tua conta já está ativa. "
+        send_email(target["email"], "A tua conta foi aprovada — Expo Empodera+", _link("auth.login"), show_link=False,
+                   intro="A equipa Expo Empodera+ verificou os teus dados e a tua conta já está ativa. "
                          "Já podes publicar oportunidades e contactar jovens.",
-                   button="Entrar na Expo Jovem", heading="A tua conta foi aprovada")
+                   button="Entrar na Expo Empodera+", heading="A tua conta foi aprovada")
     elif (action == "verify" and target["status"] == "ativa" and not target["verified"]
           and target["role"] in ("investidor", "instituicao")):
         db.execute("UPDATE users SET verified = 1 WHERE id = ?", (user_id,))
@@ -368,7 +368,7 @@ def _csv(filename, header, rows):
 def users_csv():
     estado, role, q, where, params = _user_filters()
     rows = get_db().execute(f"{USER_SELECT} WHERE {where} ORDER BY u.created_at DESC", params).fetchall()
-    return _csv(f"expo-jovem-contas-{date.today().isoformat()}.csv",
+    return _csv(f"expo-empodera-contas-{date.today().isoformat()}.csv",
                 ["Nome", "Email", "Telefone", "Tipo", "Entidade", "NIF", "Província", "Estado", "Publicações online", "Criada em"],
                 [[r["full_name"], r["email"], r["phone"] or "", ROLE_LABELS.get(r["role"], r["role"]),
                   r["org_name"] or r["company"] or "", r["org_nif"] or r["inv_nif"] or "", r["province"] or "",
@@ -384,7 +384,7 @@ def projects_csv():
                    (SELECT COUNT(*) FROM likes l WHERE l.project_id = p.id) AS like_count
             FROM projects p JOIN users u ON u.id = p.author_id WHERE {where} ORDER BY p.category, p.title""",
         params).fetchall()
-    return _csv(f"expo-jovem-publicacoes-{STATUS_LABELS.get(estado, estado).lower().replace(' ', '-')}-{date.today().isoformat()}.csv",
+    return _csv(f"expo-empodera-publicacoes-{STATUS_LABELS.get(estado, estado).lower().replace(' ', '-')}-{date.today().isoformat()}.csv",
                 ["Título", "Expo", "Autor", "Email", "Telefone", "Província", "Estado", "Stand", "Prémio", "Gostos", "Visualizações"],
                 [[r["title"], CATEGORIES.get(r["category"], r["category"]), r["author_name"], r["author_email"],
                   r["author_phone"] or "", r["province"] or "", STATUS_LABELS.get(r["status"], r["status"]),

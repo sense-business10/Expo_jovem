@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Termos de Uso' if page == 'termos' else 'Política de Privacidade' }} — Expo Jovem{% endblock %}
+{% block title %}{{ 'Termos de Uso' if page == 'termos' else 'Política de Privacidade' }} — Expo Empodera+{% endblock %}
 {% block app_title %}{{ 'Termos de Uso' if page == 'termos' else 'Privacidade' }}{% endblock %}
 {% block app_back %}{{ url_for('dashboard.index') if current_user else url_for('auth.login') }}{% endblock %}
 {% block content %}
@@ -10,11 +10,11 @@
 </div></section>
 <section class="section-sm"><div class="container narrow prose">
 {% if page == 'termos' %}
-  <h3>1. O serviço</h3><p>A Expo Jovem é uma plataforma de partilha de ideias e projetos de jovens, que os liga a investidores, empresas e organizações.</p>
+  <h3>1. O serviço</h3><p>A Expo Empodera+ é uma plataforma de partilha de ideias e projetos de jovens, que os liga a investidores, empresas e organizações.</p>
   <h3>2. Contas</h3><p>Cada pessoa é responsável pela sua conta e pela veracidade dos dados. Contas de investidores e organizações são verificadas antes de terem acesso completo. Menores de 18 anos precisam de autorização do encarregado de educação.</p>
-  <h3>3. Conteúdos publicados</h3><p>O autor mantém a propriedade da ideia e de todo o conteúdo que publica. Ao publicar, autoriza a Expo Jovem a mostrar o resumo, as imagens e o vídeo na plataforma e na feira. Os detalhes e o plano de negócio só são mostrados conforme as regras de visibilidade escolhidas pelo autor.</p>
+  <h3>3. Conteúdos publicados</h3><p>O autor mantém a propriedade da ideia e de todo o conteúdo que publica. Ao publicar, autoriza a Expo Empodera+ a mostrar o resumo, as imagens e o vídeo na plataforma e na feira. Os detalhes e o plano de negócio só são mostrados conforme as regras de visibilidade escolhidas pelo autor.</p>
   <h3>4. Regras de conduta</h3><p>Não é permitido copiar projetos de outros, publicar conteúdos ofensivos, fazer spam ou usar contactos obtidos na plataforma para outros fins. A equipa pode remover conteúdos e suspender contas que não cumpram estas regras.</p>
-  <h3>5. Responsabilidade</h3><p>A Expo Jovem não é parte nos acordos entre jovens e investidores e não garante investimento.</p>
+  <h3>5. Responsabilidade</h3><p>A Expo Empodera+ não é parte nos acordos entre jovens e investidores e não garante investimento.</p>
 {% else %}
   <h3>Que dados recolhemos</h3><p>Nome, email, telefone, província, data de nascimento, ocupação e os conteúdos que publicas. Para investidores e organizações, também o nome da entidade e o NIF.</p>
   <h3>Para que usamos</h3><p>Para criar e verificar a conta, mostrar os projetos, permitir pedidos de contacto e organizar a feira. Não vendemos dados a terceiros.</p>

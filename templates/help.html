@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Perguntas frequentes — Expo Jovem{% endblock %}
+{% block title %}Perguntas frequentes — Expo Empodera+{% endblock %}
 {% block app_title %}Ajuda{% endblock %}
 {% block app_back %}{{ url_for('dashboard.settings') if current_user else url_for('main.home') }}{% endblock %}
 {% block body_class %}page-settings{% endblock %}
@@ -9,7 +9,7 @@
     <header class="st-head">
       {% if current_user %}<a class="st-back" href="{{ url_for('dashboard.settings') }}">Definições</a>{% endif %}
       <h1>Perguntas frequentes</h1>
-      <p>O essencial para publicar, candidatar-te e usar a Expo Jovem sem complicações.</p>
+      <p>O essencial para publicar, candidatar-te e usar a Expo Empodera+ sem complicações.</p>
     </header>
 
     <h2 class="pf-label">Publicar</h2>
@@ -36,7 +36,7 @@
     <div class="faq">
       <details>
         <summary>Como me candidato a uma oportunidade?</summary>
-        <p>Abre a oportunidade e toca em «Candidatar-me pela Expo Jovem», ou usa o link da entidade quando existir. A resposta aparece em Perfil → As minhas candidaturas.</p>
+        <p>Abre a oportunidade e toca em «Candidatar-me pela Expo Empodera+», ou usa o link da entidade quando existir. A resposta aparece em Perfil → As minhas candidaturas.</p>
       </details>
       <details>
         <summary>Quem vê o meu email e telefone?</summary>

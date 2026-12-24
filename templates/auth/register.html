@@ -1,7 +1,7 @@
 {% extends "auth/_layout.html" %}
 {% from "partials/macros.html" import csrf, select_options, social_logo with context %}
 {% set t = tipo if tipo in ['jovem', 'investidor', 'instituicao'] else '' %}
-{% block title %}Criar conta — Expo Jovem{% endblock %}
+{% block title %}Criar conta — Expo Empodera+{% endblock %}
 {% block shell_class %}reg{% endblock %}
 {% block art %}{% endblock %}
 {% block auth %}
@@ -12,7 +12,7 @@
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
     <button type="button" class="reg-icon-btn" id="reg-back" aria-label="Passo anterior" hidden>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Jovem" width="30" height="30">
+    <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Empodera+" width="30" height="30">
     <div class="reg-bar" aria-hidden="true"><span></span><span></span><span></span></div>
     <span class="reg-count" id="reg-count" aria-live="polite">1 de 3</span>
   </div>
@@ -20,7 +20,7 @@
   <!-- 1 · Quem és -->
   <section class="reg-step" data-step="1">
     <h1>{{ 'Conta de organização' if org_only else 'Cria a tua conta' }}</h1>
-    <p class="reg-lead">{{ 'Para investidores, empresas, universidades, escolas e ONG.' if org_only else 'Primeiro, diz-nos como vais usar a Expo Jovem.' }}</p>
+    <p class="reg-lead">{{ 'Para investidores, empresas, universidades, escolas e ONG.' if org_only else 'Primeiro, diz-nos como vais usar a Expo Empodera+.' }}</p>
     <fieldset class="kind-pick">
       <legend class="sr-only">Tipo de conta</legend>
       {% if not org_only %}
@@ -124,7 +124,7 @@
       <div class="for-type reg-fields" data-for="jovem">
         <div class="fx"><label for="birth_date">Data de nascimento</label>
           <input type="date" id="birth_date" name="birth_date" value="{{ form.birth_date }}" required aria-describedby="birth-help"{{ finv('birth_date', errors) }}>{{ ferr('birth_date', errors) }}
-          <small class="fx-help" id="birth-help">A Expo Jovem é para quem tem entre 14 e 35 anos. A data não aparece no perfil.</small></div>
+          <small class="fx-help" id="birth-help">A Expo Empodera+ é para quem tem entre 14 e 35 anos. A data não aparece no perfil.</small></div>
       </div>
 
       <div class="fx"><label for="province">Província</label>

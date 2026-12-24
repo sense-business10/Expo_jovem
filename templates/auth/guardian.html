@@ -1,9 +1,9 @@
 {% extends "auth/_layout.html" %}
 {% from "partials/macros.html" import csrf %}
-{% block title %}Autorização do encarregado — Expo Jovem{% endblock %}
+{% block title %}Autorização do encarregado — Expo Empodera+{% endblock %}
 {% block auth %}
 <h1>Autorização do encarregado</h1>
-<p class="muted">Olá {{ g_row.name }}. <b>{{ g_row.full_name }}</b> criou uma conta na Expo Jovem e indicou-o/a como encarregado/a de educação.</p>
+<p class="muted">Olá {{ g_row.name }}. <b>{{ g_row.full_name }}</b> criou uma conta na Expo Empodera+ e indicou-o/a como encarregado/a de educação.</p>
 {% if g_row.approved_at %}
   <div class="notice">Esta conta já foi autorizada. Obrigado!</div>
 {% else %}
@@ -12,13 +12,13 @@
   <ul class="muted">
     <li>Publicar projetos, acompanhados pela nossa equipa.</li>
     <li>Receber pedidos de contacto de investidores verificados, sem revelar telefone nem email.</li>
-    <li>Participar na feira Expo Jovem e na votação do público.</li>
+    <li>Participar na feira Expo Empodera+ e na votação do público.</li>
   </ul>
 </div>
 <form method="post" class="form-grid">
   {{ csrf() }}
   <label class="check"><input type="checkbox" name="authorize" required>
-    <span>Sou o/a encarregado/a de educação de {{ g_row.full_name }} e autorizo a criação da conta na Expo Jovem.</span></label>
+    <span>Sou o/a encarregado/a de educação de {{ g_row.full_name }} e autorizo a criação da conta na Expo Empodera+.</span></label>
   <button class="btn btn-primary btn-lg btn-block" type="submit">Autorizar conta</button>
 </form>
 {% endif %}

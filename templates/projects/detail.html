@@ -2,7 +2,7 @@
 {% from "partials/macros.html" import save_btn, post_head, media_carousel, expo_icon, status_badge, csrf with context %}
 {% from "partials/inspect.html" import vistoria with context %}
 {% from "partials/comments.html" import thread, composer with context %}
-{% block title %}{{ project.title }} — Expo Jovem{% endblock %}
+{% block title %}{{ project.title }} — Expo Empodera+{% endblock %}
 {% block description %}{{ project.summary }}{% endblock %}
 {% block app_title %}Publicação{% endblock %}
 {% block app_back %}{{ url_for('main.home') }}{% endblock %}
@@ -134,12 +134,12 @@
     {% elif contact %}
       {% if contact.status == 'pendente' %}<div class="pd-box">{{ 'Candidatura enviada. À espera de resposta.' if opp else 'Pedido de contacto enviado. À espera de resposta.' }}</div>
       {% elif contact.status == 'recusado' %}<div class="pd-box is-no">{{ 'A entidade não avançou com a tua candidatura.' if opp else 'O autor recusou o pedido de contacto.' }}</div>
-      {% elif author_is_minor %}<div class="pd-box">Pedido aceite. Como o autor é menor, a equipa Expo Jovem faz a ponte com o encarregado de educação.</div>{% endif %}
+      {% elif author_is_minor %}<div class="pd-box">Pedido aceite. Como o autor é menor, a equipa Expo Empodera+ faz a ponte com o encarregado de educação.</div>{% endif %}
     {% elif opp and p.status == 'aprovado' and (p.deadline|days_left or 0) >= 0 %}
       {% if p.apply_url %}<a class="btn btn-primary btn-block pd-cta" href="{{ p.apply_url }}" target="_blank" rel="noopener noreferrer">Candidatar-me no site da entidade</a>{% endif %}
       {% if u and u.role == 'jovem' and u.status == 'ativa' and u.id != p.author_id %}
       <details class="pd-more pd-ask"{% if errors and errors.message %} open{% endif %}>
-        <summary><span>Candidatar-me pela Expo Jovem</span><i aria-hidden="true"></i></summary>
+        <summary><span>Candidatar-me pela Expo Empodera+</span><i aria-hidden="true"></i></summary>
         <form method="post" action="{{ url_for('projects.request_contact', project_id=p.id) }}" class="pd-more-in">{{ csrf() }}
           <label class="sr-only" for="message">Mensagem</label>
           <textarea id="message" name="message" rows="4" minlength="20" maxlength="500" data-max="500" placeholder="Apresenta-te: o que estudas ou fazes e porque és uma boa escolha…" required{{ finv('message', errors) }}></textarea>{{ ferr('message', errors) }}

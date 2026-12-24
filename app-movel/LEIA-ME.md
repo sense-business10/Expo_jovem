@@ -1,6 +1,6 @@
-# Expo Jovem no telemóvel (Expo Go)
+# Expo Empodera+ no telemóvel (Expo Go)
 
-Esta pasta é uma app Expo que abre a plataforma Expo Jovem, a correr no teu Mac, dentro do Expo Go.
+Esta pasta é uma app Expo que abre a plataforma Expo Empodera+, a correr no teu Mac, dentro do Expo Go.
 Vês as mudanças no telemóvel assim que as fazes no código Flask.
 
 ## Uma vez só

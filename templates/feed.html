@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import expo_icon, opp_row, post with context %}
 {% from "partials/expo_art.html" import expo_art %}
-{% block title %}Início — Expo Jovem{% endblock %}
+{% block title %}Início — Expo Empodera+{% endblock %}
 {% block body_class %}page-home{% endblock %}
 {% block content %}
 {% set u = current_user %}
@@ -13,7 +13,7 @@
           {% if u and u.role == 'admin' %}
           {% set ac = admin_counts or {} %}
           <h1>{{ greeting }}, {{ u.full_name.split()[0] }}</h1>
-          <p class="hm-loc"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Equipa Expo Jovem</p>
+          <p class="hm-loc"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Equipa Expo Empodera+</p>
           {% elif u %}
           <h1>{{ greeting }}, {{ u.full_name.split()[0] }}</h1>
           <p class="hm-loc"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15.3 12 22 12 22s7.5-6.7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 10.2a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"/></svg>{{ u.province or 'Angola' }}</p>

@@ -1,9 +1,9 @@
 /**
- * Expo Jovem — envio de emails pelo Gmail (Google Apps Script).
+ * Expo Empodera+ — envio de emails pelo Gmail (Google Apps Script).
  *
- * A app Expo Jovem (no Railway) chama este script por HTTPS para enviar os códigos de confirmação
+ * A app Expo Empodera+ (no Railway) chama este script por HTTPS para enviar os códigos de confirmação
  * e de recuperação da palavra-passe. Os emails saem do Gmail de quem publicou o script,
- * com o nome «Expo Jovem». Grátis, até cerca de 100 emails por dia.
+ * com o nome «Expo Empodera+». Grátis, até cerca de 100 emails por dia.
  *
  * O segredo NÃO fica neste código: corre uma vez a função criarSegredo() (botão Executar).
  * Ela guarda um segredo novo nas Propriedades do script (EXPO_SECRET) e mostra-o no
@@ -27,10 +27,10 @@ function doPost(e) {
     if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to)) return answer_({ ok: false, error: 'email inválido' });
     MailApp.sendEmail({
       to: to,
-      subject: String(d.subject || 'Expo Jovem').slice(0, 200),
+      subject: String(d.subject || 'Expo Empodera+').slice(0, 200),
       body: String(d.text || '').slice(0, 20000),
       htmlBody: String(d.html || '').slice(0, 100000),
-      name: 'Expo Jovem'
+      name: 'Expo Empodera+'
     });
     return answer_({ ok: true, quota: MailApp.getRemainingDailyQuota() });
   } catch (err) {
@@ -38,9 +38,9 @@ function doPost(e) {
   }
 }
 
-/** Para testar a ligação no navegador: abrir o endereço da implantação mostra «Expo Jovem email: pronto». */
+/** Para testar a ligação no navegador: abrir o endereço da implantação mostra «Expo Empodera+ email: pronto». */
 function doGet() {
-  return ContentService.createTextOutput('Expo Jovem email: pronto');
+  return ContentService.createTextOutput('Expo Empodera+ email: pronto');
 }
 
 function answer_(obj) {

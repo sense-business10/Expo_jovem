@@ -1,20 +1,20 @@
-# Expo Jovem
+# Expo Empodera+
 
 **A plataforma onde jovens angolanos mostram o que estão a construir e encontram quem os apoie.**
 
-A Expo Jovem liga jovens empreendedores, estudantes, investigadores e criadores a investidores, empresas e organizações. Um jovem publica a sua ideia ou projeto; um investidor descobre-o, comenta, segue e pede contacto; uma universidade ou empresa publica estágios, bolsas e concursos a que os jovens se candidatam.
+A Expo Empodera+ liga jovens empreendedores, estudantes, investigadores e criadores a investidores, empresas e organizações. Um jovem publica a sua ideia ou projeto; um investidor descobre-o, comenta, segue e pede contacto; uma universidade ou empresa publica estágios, bolsas e concursos a que os jovens se candidatam.
 
-A plataforma é também o **catálogo digital da Feira Expo Jovem 2027** — 26 a 28 de março, no Dundo, Lunda-Norte.
+A plataforma é também o **catálogo digital da Feira Expo Empodera+ 2027** — 26 a 28 de março, no Dundo, Lunda-Norte.
 
 Foi pensada primeiro para o **telemóvel** (dados móveis, ecrãs pequenos, luz exterior), em português de Angola, e funciona como uma rede social: um feed de publicações, perfis, seguidores, comentários e conversas.
 
 <p align="center">
   <a href="https://expojovem-production.up.railway.app">
-    <img src="docs/qr-expo-jovem.png" width="200" alt="Código QR que abre a Expo Jovem em expojovem-production.up.railway.app">
+    <img src="docs/qr-expo-jovem.png" width="200" alt="Código QR que abre a Expo Empodera+ em expojovem-production.up.railway.app">
   </a>
 </p>
 <p align="center">
-  <a href="https://expojovem-production.up.railway.app"><strong>Abrir a Expo Jovem →</strong></a><br>
+  <a href="https://expojovem-production.up.railway.app"><strong>Abrir a Expo Empodera+ →</strong></a><br>
   <sub>expojovem-production.up.railway.app · ou aponta a câmara do telemóvel ao código</sub>
 </p>
 
@@ -22,7 +22,7 @@ Foi pensada primeiro para o **telemóvel** (dados móveis, ecrãs pequenos, luz 
 
 ## Aceder à plataforma
 
-A Expo Jovem está online em **[expojovem-production.up.railway.app](https://expojovem-production.up.railway.app)**. Funciona no computador e no telemóvel, sem instalar nada: basta abrir o endereço ou ler o código QR acima com a câmara do telemóvel.
+A Expo Empodera+ está online em **[expojovem-production.up.railway.app](https://expojovem-production.up.railway.app)**. Funciona no computador e no telemóvel, sem instalar nada: basta abrir o endereço ou ler o código QR acima com a câmara do telemóvel.
 
 **Usar como uma app no telemóvel**
 
@@ -31,7 +31,7 @@ A Expo Jovem está online em **[expojovem-production.up.railway.app](https://exp
 | iPhone (Safari) | **Partilhar** → **Adicionar ao ecrã principal** |
 | Android (Chrome) | Menu **⋮** → **Instalar app** (ou **Adicionar ao ecrã principal**) |
 
-O ícone da Expo Jovem fica no ecrã principal e a plataforma abre em ecrã inteiro, como uma app.
+O ícone da Expo Empodera+ fica no ecrã principal e a plataforma abre em ecrã inteiro, como uma app.
 
 O código QR está em [`docs/qr-expo-jovem.png`](docs/qr-expo-jovem.png), para usar em cartazes, convites e materiais da feira.
 
@@ -57,7 +57,7 @@ Os dados da demonstração são repostos periodicamente: tudo o que lá for cria
 
 ## Para que serve
 
-| Problema | Como a Expo Jovem ajuda |
+| Problema | Como a Expo Empodera+ ajuda |
 | --- | --- |
 | Os jovens têm ideias, mas ninguém as vê | Publicam o projeto em segundos, com fotos e vídeo, e ele aparece no Início para toda a gente |
 | Investidores e empresas não sabem onde encontrar talento | Descobrem projetos por área (as 7 Expos), seguem quem lhes interessa e falam diretamente com os jovens |

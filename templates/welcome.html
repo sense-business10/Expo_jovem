@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import flash_list, social_logo %}
-{% block title %}Bem-vindo à Expo Jovem{% endblock %}
+{% block title %}Bem-vindo à Expo Empodera+{% endblock %}
 {% block body_class %}welcome-page{% endblock %}
 {% block header %}{% endblock %}
 {% block flashes %}{% endblock %}
@@ -8,12 +8,12 @@
 {% block mobilenav %}{% endblock %}
 {% block content %}
 <div class="welcome">
-  <div class="welcome-art" role="img" aria-label="Jovem a caminhar ao pôr do sol em direção à feira Expo Jovem"></div>
+  <div class="welcome-art" role="img" aria-label="Jovem a caminhar ao pôr do sol em direção à feira Expo Empodera+"></div>
   <div class="welcome-body">
     {{ flash_list('in-welcome') }}
     <div class="welcome-brand">
       <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="44" height="44">
-      <span>Expo Jovem</span>
+      <span>{{ brand }}</span>
     </div>
     <p class="welcome-tag">A tua ideia merece ser vista.</p>
     <div class="welcome-actions">

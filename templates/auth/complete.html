@@ -1,14 +1,14 @@
 {% extends "auth/_layout.html" %}
 {% from "partials/macros.html" import csrf, select_options with context %}
 {% from "auth/_area_pick.html" import area_pick with context %}
-{% block title %}Completa o teu perfil — Expo Jovem{% endblock %}
+{% block title %}Completa o teu perfil — Expo Empodera+{% endblock %}
 {% block shell_class %}reg{% endblock %}
 {% block art %}{% endblock %}
 {% block auth %}
 <form method="post" class="reg reg-complete" id="complete-form" enctype="multipart/form-data" novalidate>
   {{ csrf() }}
   <div class="reg-top">
-    <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Jovem" width="30" height="30">
+    <img class="reg-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Expo Empodera+" width="30" height="30">
     <span class="reg-done"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Conta criada</span>
   </div>
   <h1>Falta só o teu perfil</h1>
@@ -19,7 +19,7 @@
       <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" maxlength="120" autocomplete="name" autocapitalize="words" placeholder="Ex.: Ana Kiluange" minlength="3" required{{ finv('full_name', errors) }}>{{ ferr('full_name', errors) }}</div>
     <div class="fx"><label for="birth_date">Data de nascimento</label>
       <input type="date" id="birth_date" name="birth_date" value="{{ form.birth_date }}" required aria-describedby="birth-help"{{ finv('birth_date', errors) }}>{{ ferr('birth_date', errors) }}
-      <small class="fx-help" id="birth-help">Não aparece no perfil. A Expo Jovem é para quem tem entre 14 e 35 anos.</small></div>
+      <small class="fx-help" id="birth-help">Não aparece no perfil. A Expo Empodera+ é para quem tem entre 14 e 35 anos.</small></div>
     <div id="guardian-fields" class="guardian hidden">
       <p><b>Tens menos de 18 anos.</b> O teu encarregado de educação recebe um email para autorizar a conta.</p>
       <div class="fx"><label for="guardian_name">Nome do encarregado</label>

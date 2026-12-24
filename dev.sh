@@ -17,7 +17,7 @@ trap 'kill "$FLASK_PID" 2>/dev/null' EXIT INT TERM
 
 # Espera até o servidor responder de verdade (até 90 segundos) antes de mostrar o QR
 echo ""
-echo "  A arrancar o servidor da Expo Jovem..."
+echo "  A arrancar o servidor da Expo Empodera+..."
 for _ in $(seq 1 90); do
   if curl -s -o /dev/null --max-time 2 http://127.0.0.1:5050/login; then
     READY=1

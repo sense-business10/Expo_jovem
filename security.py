@@ -88,7 +88,7 @@ def role_required(*roles):
 def pending_message(user):
     return {
         "pendente_encarregado": "A tua conta está à espera da autorização do encarregado de educação.",
-        "pendente_aprovacao": "A tua conta está a ser verificada pela equipa Expo Jovem.",
+        "pendente_aprovacao": "A tua conta está a ser verificada pela equipa Expo Empodera+.",
     }.get(user["status"], "A tua conta ainda não está ativa.")
 
 
@@ -333,8 +333,8 @@ def send_email(to, subject, link, show_link=True, intro=None, button=None, code=
     """
     from mailer import mail_configured, send_async
     cfg = current_app.config
-    intro = intro or "Tens novidades na tua conta Expo Jovem."
-    button = button or "Abrir a Expo Jovem"
+    intro = intro or "Tens novidades na tua conta Expo Empodera+."
+    button = button or "Abrir a Expo Empodera+"
     if mail_configured(cfg):
         send_async(cfg, current_app.logger, to, subject, link, intro, button, code, heading)
         return

@@ -81,7 +81,7 @@ def register():
         existing = db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
         if existing:
             # Não revelar que o email já tem conta (enumeração — 2.7)
-            send_email(email, "Já tens conta na Expo Jovem", _link("auth.forgot_password"),
+            send_email(email, "Já tens conta na Expo Empodera+", _link("auth.forgot_password"),
                        intro="Alguém tentou criar uma conta nova com este email, mas ele já está registado. "
                              "Se foste tu e não te lembras da palavra-passe, cria uma nova aqui.",
                        button="Recuperar palavra-passe")
@@ -122,7 +122,7 @@ def _register_simple():
         db = get_db()
         if db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
             # Não revelar que o email já tem conta (enumeração — 2.7)
-            send_email(email, "Já tens conta na Expo Jovem", _link("auth.forgot_password"),
+            send_email(email, "Já tens conta na Expo Empodera+", _link("auth.forgot_password"),
                        intro="Alguém tentou criar uma conta nova com este email, mas ele já está registado. "
                              "Se foste tu e não te lembras da palavra-passe, cria uma nova aqui.",
                        button="Recuperar palavra-passe")
@@ -168,7 +168,7 @@ def _register_org():
         db = get_db()
         if db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
             # Não revelar que o email já tem conta (enumeração — 2.7)
-            send_email(email, "Já tens conta na Expo Jovem", _link("auth.forgot_password"),
+            send_email(email, "Já tens conta na Expo Empodera+", _link("auth.forgot_password"),
                        intro="Alguém tentou criar uma conta de organização com este email, mas ele já está registado. "
                              "Se foste tu e não te lembras da palavra-passe, cria uma nova aqui.",
                        button="Recuperar palavra-passe")
@@ -216,9 +216,9 @@ def create_social_account(social):
 def _ask_guardian(user):
     """Menor de 18: pede autorização ao encarregado por email."""
     guardian = get_db().execute("SELECT * FROM guardians WHERE user_id = ?", (user["id"],)).fetchone()
-    send_email(guardian["contact"], f"Autorização para {user['full_name']} — Expo Jovem",
+    send_email(guardian["contact"], f"Autorização para {user['full_name']} — Expo Empodera+",
                _link("auth.guardian_approve", token=guardian["token"]),
-               intro=f"{user['full_name']} criou conta na Expo Jovem, a plataforma onde jovens angolanos partilham "
+               intro=f"{user['full_name']} criou conta na Expo Empodera+, a plataforma onde jovens angolanos partilham "
                      "ideias e se candidatam a oportunidades. Como tem menos de 18 anos, precisa da tua autorização "
                      "antes de publicar.",
                button="Ver e autorizar", show_link=False)
@@ -245,9 +245,9 @@ def complete_profile():
         if age is None:
             errors["birth_date"] = "Indica a data de nascimento."
         elif age < cfg["MIN_AGE"]:
-            errors["birth_date"] = f"A idade mínima para usar a Expo Jovem é {cfg['MIN_AGE']} anos."
+            errors["birth_date"] = f"A idade mínima para usar a Expo Empodera+ é {cfg['MIN_AGE']} anos."
         elif age > cfg["MAX_AGE"]:
-            errors["birth_date"] = (f"A Expo Jovem é para jovens até {cfg['MAX_AGE']} anos. "
+            errors["birth_date"] = (f"A Expo Empodera+ é para jovens até {cfg['MAX_AGE']} anos. "
                                     "Se representas uma empresa ou organização, cria uma conta de organização.")
         elif age < 18:
             minor = True
@@ -330,8 +330,8 @@ def _send_code(user_id):
                   email_code_attempts = 0, email_code_sent_at = ? WHERE id = ?""",
                (token, _code_hash(user_id, code), expires, _now(), user_id))
     db.commit()
-    send_email(user["email"], f"{code} é o teu código da Expo Jovem", _link("auth.confirm_email", token=token),
-               intro="Obrigado por te registares na Expo Jovem. Escreve este código na app para ativar a tua conta.",
+    send_email(user["email"], f"{code} é o teu código da Expo Empodera+", _link("auth.confirm_email", token=token),
+               intro="Obrigado por te registares na Expo Empodera+. Escreve este código na app para ativar a tua conta.",
                button="Confirmar email", code=code, heading="Confirma o teu email")
 
 
@@ -350,9 +350,9 @@ def _activate(user):
         guardian = db.execute("SELECT * FROM guardians WHERE user_id = ?", (user["id"],)).fetchone()
         if guardian and not guardian["approved_at"]:
             new_status = "pendente_encarregado"
-            send_email(guardian["contact"], f"Autorização para {user['full_name']} — Expo Jovem",
+            send_email(guardian["contact"], f"Autorização para {user['full_name']} — Expo Empodera+",
                        _link("auth.guardian_approve", token=guardian["token"]),
-                       intro=f"{user['full_name']} criou conta na Expo Jovem, a plataforma onde jovens angolanos partilham "
+                       intro=f"{user['full_name']} criou conta na Expo Empodera+, a plataforma onde jovens angolanos partilham "
                              "ideias e se candidatam a oportunidades. Como tem menos de 18 anos, precisa da tua autorização "
                              "antes de publicar.",
                        button="Ver e autorizar", show_link=False)
@@ -475,7 +475,7 @@ def _validate_registration(tipo, form, social=False):
         elif age < cfg["MIN_AGE"]:
             add("birth_date", f"A idade mínima para criar conta é {cfg['MIN_AGE']} anos.")
         elif age > cfg["MAX_AGE"]:
-            add("birth_date", f"A Expo Jovem é para jovens até {cfg['MAX_AGE']} anos. Podes registar-te como investidor ou organização.")
+            add("birth_date", f"A Expo Empodera+ é para jovens até {cfg['MAX_AGE']} anos. Podes registar-te como investidor ou organização.")
         elif age < 18:
             if len(clean(form.get("guardian_name"), 120)) < 3:
                 add("guardian_name", "Indica o nome do encarregado de educação.")
@@ -602,7 +602,7 @@ def login():
             return redirect(url_for("auth.verify_email", aviso="confirmar"))
         if user["status"] == "suspensa":
             return render_template("auth/login.html", email=email, errors={
-                "_form": "Esta conta está suspensa. Contacta a equipa Expo Jovem."}), 403
+                "_form": "Esta conta está suspensa. Contacta a equipa Expo Empodera+."}), 403
 
         clear_attempts(email)
         login_user(user)

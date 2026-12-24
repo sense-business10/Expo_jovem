@@ -1,4 +1,4 @@
-/* Expo Jovem — comportamento da interface (sem scripts inline, por causa da CSP). */
+/* Expo Empodera+ — comportamento da interface (sem scripts inline, por causa da CSP). */
 (function () {
   "use strict";
   // Liga comportamentos a elementos; volta a ligar nas publicações que chegam ao carregar mais
@@ -542,7 +542,7 @@
     setTimeout(function () { t.classList.remove("in"); setTimeout(function () { t.remove(); }, 300); }, link ? 4000 : 2200);
   };
   // Entrar com Google pelo Firebase (como no Império Muambumba e na Townly): abre a janela do Google com as contas
-  // do aparelho; depois o servidor confirma o token e entra na Expo Jovem.
+  // do aparelho; depois o servidor confirma o token e entra na Expo Empodera+.
   var fbMeta = document.querySelector('meta[name="ej-firebase"]');
   if (fbMeta) {
     var fbCfg = null; try { fbCfg = JSON.parse(fbMeta.getAttribute("content")); } catch (e) {}
@@ -646,7 +646,7 @@
     });
   });
   var copyLink = function (url, title) {
-    if (navigator.share && !window.matchMedia("(pointer: fine)").matches) { navigator.share({ title: title || "Expo Jovem", url: url }).catch(function () {}); return; }
+    if (navigator.share && !window.matchMedia("(pointer: fine)").matches) { navigator.share({ title: title || "Expo Empodera+", url: url }).catch(function () {}); return; }
     if (navigator.clipboard) {
       navigator.clipboard.writeText(url).then(function () { toast(T("Link copiado")); }, function () { window.prompt(T("Copia o link:"), url); });
     } else { window.prompt(T("Copia o link:"), url); }
@@ -654,7 +654,7 @@
   var shareSheet = document.getElementById("s-sheet");
   bindAll("[data-share]", function (b) {
     b.addEventListener("click", function () {
-      var url = b.getAttribute("data-share"), title = b.getAttribute("data-share-title") || "Expo Jovem";
+      var url = b.getAttribute("data-share"), title = b.getAttribute("data-share-title") || "Expo Empodera+";
       var sheetUrl = b.getAttribute("data-share-sheet");
       if (sheetUrl && shareSheet && window.fetch) { openShare(sheetUrl, url, title, b); return; }
       copyLink(url, title);

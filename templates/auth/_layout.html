@@ -8,7 +8,7 @@
 {% block content %}
 <div class="auth-stage">
   <a class="auth-back" href="{{ url_for('main.home') }}">
-    <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="28" height="28"><span>Expo Jovem</span>
+    <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="28" height="28"><span>{{ brand }}</span>
   </a>
   <aside class="auth-aside" aria-hidden="true">
     <picture>
@@ -23,7 +23,7 @@
   <div class="auth-shell {% block shell_class %}{% endblock %}">
     {% block art %}
     <div class="auth-art">
-      <img src="{{ url_for('static', filename='img/auth-hero.svg') }}" alt="Jovem com uma ideia a caminho da Expo Jovem">
+      <img src="{{ url_for('static', filename='img/auth-hero.svg') }}" alt="Jovem com uma ideia a caminho da Expo Empodera+">
     </div>
     {% endblock %}
     <div class="auth-sheet">
@@ -32,6 +32,6 @@
       {% block auth %}{% endblock %}
     </div>
   </div>
-  <p class="auth-legal"><a href="{{ url_for('main.terms') }}">Termos</a> · <a href="{{ url_for('main.privacy') }}">Privacidade</a> · © {{ now_year }} Expo Jovem</p>
+  <p class="auth-legal"><a href="{{ url_for('main.terms') }}">Termos</a> · <a href="{{ url_for('main.privacy') }}">Privacidade</a> · © {{ now_year }} Expo Empodera+</p>
 </div>
 {% endblock %}

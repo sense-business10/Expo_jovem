@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import csrf, select_options, expo_icon with context %}
-{% block title %}{{ 'Editar publicação' if project else 'Nova publicação' }} — Expo Jovem{% endblock %}
+{% block title %}{{ 'Editar publicação' if project else 'Nova publicação' }} — Expo Empodera+{% endblock %}
 {% block app_title %}{{ 'Editar publicação' if project else 'Nova publicação' }}{% endblock %}
 {% block app_back %}{{ url_for('projects.detail', project_id=project.id) if project else url_for('main.home') }}{% endblock %}
 {% block content %}
@@ -14,12 +14,12 @@
   {% if project and project.status == 'rejeitado' and project.reject_reason %}
     <div class="notice reject"><b>A equipa pediu ajustes:</b>&nbsp;{{ project.reject_reason }}</div>
   {% elif project and project.status == 'arquivado' %}
-    <div class="notice">A equipa arquivou esta publicação e ela não está visível. Se achas que foi engano, fala com a equipa Expo Jovem.</div>
+    <div class="notice">A equipa arquivou esta publicação e ela não está visível. Se achas que foi engano, fala com a equipa Expo Empodera+.</div>
   {% endif %}
 
   <div class="cmp-who">
     {{ avatar_html(current_user.full_name, current_user.avatar, "avatar-md") }}
-    <div><b>{{ current_user.full_name }}</b><small>{{ 'Visível para todos no Início' if current_user.role != 'admin' else 'Equipa Expo Jovem' }}</small></div>
+    <div><b>{{ current_user.full_name }}</b><small>{{ 'Visível para todos no Início' if current_user.role != 'admin' else 'Equipa Expo Empodera+' }}</small></div>
   </div>
 
   <p class="cmp-tip">Preenche só o que quiseres. Basta um texto, uma foto ou um vídeo para publicar.</p>

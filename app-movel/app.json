@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Expo Jovem",
+    "name": "Expo Empodera+",
     "slug": "expo-jovem",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,7 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "A Expo Jovem usa o microfone para gravares mensagens de voz nas conversas."
+        "NSMicrophoneUsageDescription": "A Expo Empodera+ usa o microfone para gravares mensagens de voz nas conversas."
       }
     },
     "android": {

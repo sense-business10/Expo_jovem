@@ -16,7 +16,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
 /*
- * Expo Jovem — app de desenvolvimento para o Expo Go.
+ * Expo Empodera+ — app de desenvolvimento para o Expo Go.
  *
  * Abre o servidor Flask que corre no teu Mac. O endereço é descoberto
  * sozinho: o Expo Go já sabe o IP do Mac (é de lá que vem o código),
@@ -131,7 +131,7 @@ function AppShell() {
       <SafeAreaView style={[styles.fill, styles.dark]} edges={['top', 'bottom']}>
         <StatusBar style="light" />
         <View style={styles.errorBox}>
-          <Text style={styles.brand}>Expo Jovem</Text>
+          <Text style={styles.brand}>Expo Empodera+</Text>
           <Text style={styles.errorTitle}>Não consegui ligar ao servidor</Text>
           <Text style={styles.errorText}>
             {webUrl ? `Tentei abrir ${webUrl}.` : 'Não encontrei o endereço do teu computador.'}
@@ -198,7 +198,7 @@ function AppShell() {
         />
         {loading && (
           <View style={[StyleSheet.absoluteFill, styles.dark, styles.center]} pointerEvents="none">
-            <Text style={styles.brand}>Expo Jovem</Text>
+            <Text style={styles.brand}>Expo Empodera+</Text>
             <ActivityIndicator color="#ffffff" style={styles.spinner} />
           </View>
         )}

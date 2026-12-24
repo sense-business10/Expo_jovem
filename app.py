@@ -1,5 +1,5 @@
 import os
-"""Expo Jovem — plataforma de partilha de ideias e projetos de jovens.
+"""Expo Empodera+ — plataforma de partilha de ideias e projetos de jovens.
 
 Arrancar em desenvolvimento:
     flask --app app init-db
@@ -420,6 +420,10 @@ def register_template_helpers(app):
     def firebase_cfg():
         from routes.oauth import firebase_config
         return firebase_config()
+
+    # A marca escrita: «Expo Empodera» com o sinal + a cor; os leitores de ecrã dizem «Expo Empodera Mais»
+    from markupsafe import Markup
+    app.jinja_env.globals["brand"] = Markup('Expo Empodera<span class="bp" aria-hidden="true">+</span><span class="sr-only"> Mais</span>')
 
     app.jinja_env.globals.update(linked_accounts=linked_accounts, social_ready=social_ready, is_subpage=is_subpage,
                                  firebase_cfg=firebase_cfg)

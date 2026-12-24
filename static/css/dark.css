@@ -1822,3 +1822,6 @@ html[data-theme="escuro"] .rso-id { background: #241a26; border-color: #3a2d3b; 
 html[data-theme="escuro"] .rso-via { background: #33202c; color: #e7cfe0; }
 html[data-theme="escuro"] .org-badge { background: #33202c; color: #e7a6c8; }
 
+html[data-theme="escuro"] .bp { color: #ff7dbd; }
+html[data-theme="escuro"] .welcome-brand .bp, html[data-theme="escuro"] .lgx-brand .bp, html[data-theme="escuro"] .appbar-plum .bp { color: #ffc94d; }
+

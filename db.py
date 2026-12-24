@@ -179,7 +179,7 @@ def init_db_command():
 
 @click.command("create-admin")
 @click.option("--email", prompt="Email do admin")
-@click.option("--name", prompt="Nome do admin", default="Administração Expo Jovem")
+@click.option("--name", prompt="Nome do admin", default="Administração Expo Empodera+")
 @click.option("--password", prompt="Palavra-passe", hide_input=True, confirmation_prompt=True)
 def create_admin_command(email, name, password):
     """Cria uma conta de administração (nunca pelo registo público)."""
@@ -233,7 +233,7 @@ def seed_demo():
         )
         return cur.lastrowid
 
-    add_user("Administração Expo Jovem", "admin@expojovem.ao", "admin", "Lunda Norte", is_jury=1)
+    add_user("Administração Expo Empodera+", "admin@expojovem.ao", "admin", "Lunda Norte", is_jury=1)
 
     inst_user = add_user("Universidade Lueji A'Nkonde", "uni@expojovem.ao", "instituicao", "Lunda Norte", verified=1)
     inst_id = db.execute(
@@ -362,7 +362,7 @@ def restore_backup(zip_file):
         infos = [i for i in z.infolist() if not i.is_dir()]
         names = {i.filename for i in infos}
         if BACKUP_DB_NAME not in names:
-            raise ValueError("O .zip não tem a base de dados da Expo Jovem.")
+            raise ValueError("O .zip não tem a base de dados da Expo Empodera+.")
         if sum(i.file_size for i in infos) > max_total:
             raise ValueError("A cópia é demasiado grande.")
         for i in infos:
@@ -370,7 +370,7 @@ def restore_backup(zip_file):
                 continue
             parts = i.filename.split("/")
             if len(parts) != 2 or parts[0] != "uploads" or not name_ok.match(parts[1]):
-                raise ValueError("O .zip tem ficheiros que não pertencem a uma cópia da Expo Jovem.")
+                raise ValueError("O .zip tem ficheiros que não pertencem a uma cópia da Expo Empodera+.")
         with tempfile.TemporaryDirectory(dir=str(Path(current_app.config["DATABASE"]).parent)) as tmp:
             tmp = Path(tmp)
             new_db = tmp / BACKUP_DB_NAME
@@ -473,8 +473,8 @@ def test_email_command(para):
     cfg = current_app.config
     if not mail_configured(cfg):
         raise click.ClickException("Falta configurar BREVO_API_KEY (ou MAIL_SERVER) e MAIL_FROM.")
-    msg = build_message(cfg, para, "Email de teste — Expo Jovem", cfg["BASE_URL"],
-                        "Se estás a ler isto, o envio de emails da Expo Jovem está a funcionar.", "Abrir a Expo Jovem")
+    msg = build_message(cfg, para, "Email de teste — Expo Empodera+", cfg["BASE_URL"],
+                        "Se estás a ler isto, o envio de emails da Expo Empodera+ está a funcionar.", "Abrir a Expo Empodera+")
     ok = deliver(cfg, msg, current_app.logger)
     click.echo("Enviado. Vê a caixa de entrada (e o spam)." if ok else "Não foi possível enviar. Vê a mensagem de erro acima.")
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ conv.title }} — Expo Jovem{% endblock %}
+{% block title %}{{ conv.title }} — Expo Empodera+{% endblock %}
 {% block app_title %}Grupo{% endblock %}
 {% block app_back %}{{ url_for('chat.room', conv_id=conv.id) }}{% endblock %}
 {% block content %}
@@ -74,7 +74,7 @@
     <li>
       <a class="pl-who" href="{{ url_for('social.person', user_id=o.id) if o.role != 'admin' else '#' }}">
         <span class="cl-av">{{ avatar_html(o.full_name, o.avatar, 'avatar-md') }}{% if is_online(o.last_seen_at) %}<i class="cl-on"></i>{% endif %}</span>
-        <span><b>{{ o.full_name }}</b><small>{{ 'Administrador do grupo' if o.conv_role == 'admin' else ('Equipa Expo Jovem' if o.role == 'admin' else ROLE_LABELS[o.role]) }}</small></span></a>
+        <span><b>{{ o.full_name }}</b><small>{{ 'Administrador do grupo' if o.conv_role == 'admin' else ('Equipa Expo Empodera+' if o.role == 'admin' else ROLE_LABELS[o.role]) }}</small></span></a>
       {% if me.role == 'admin' %}
       <details class="post-menu">
         <summary aria-label="Opções para {{ o.full_name }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></summary>
