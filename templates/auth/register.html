@@ -104,7 +104,7 @@
   <!-- 3 · Detalhes -->
   <section class="reg-step" data-step="3">
     <h1><span class="for-type" data-for="jovem">Falta pouco</span><span class="for-type" data-for="investidor">A tua empresa</span><span class="for-type" data-for="instituicao">A tua organização</span></h1>
-    <p class="reg-lead"><span class="for-type" data-for="jovem">Com isto mostramos-te as oportunidades certas.</span><span class="for-type" data-for="investidor instituicao">Usamos estes dados para confirmar a conta.</span></p>
+    <p class="reg-lead"><span class="for-type" data-for="jovem">Com isto mostramos-te as oportunidades certas.</span><span class="for-type" data-for="investidor instituicao">Só o essencial: sem NIF nem documentos.</span></p>
     <div class="reg-fields">
       <div class="for-type reg-fields" data-for="instituicao">
         <div class="fx"><label for="org_name">Nome oficial</label>
@@ -115,10 +115,6 @@
       <div class="for-type reg-fields" data-for="investidor">
         <div class="fx"><label for="company">Empresa ou entidade</label>
           <input type="text" id="company" name="company" value="{{ form.company }}" maxlength="160" placeholder="Ex.: Kwanza Ventures" required{{ finv('company', errors) }}>{{ ferr('company', errors) }}</div>
-      </div>
-      <div class="for-type" data-for="investidor instituicao">
-        <div class="fx"><label for="nif">NIF</label>
-          <input type="text" id="nif" name="nif" value="{{ form.nif }}" maxlength="20" inputmode="numeric" placeholder="Ex.: 5000123456" required{{ finv('nif', errors) }}>{{ ferr('nif', errors) }}</div>
       </div>
 
       <div class="for-type reg-fields" data-for="jovem">

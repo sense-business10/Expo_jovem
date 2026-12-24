@@ -1,0 +1,15 @@
+{# Uma conta numa lista (pesquisa e «Online agora»), como nas redes sociais: foto, nome, o que faz e onde #}
+{% macro person_row(p, q=None, mark=None, me=None) -%}
+{% set mine = me and me.id == p.id %}
+<li class="pr{{ ' is-online' if p.online }}">
+  <a class="pr-link" href="{{ url_for('dashboard.index') if mine else url_for('social.person', user_id=p.id) }}">
+    <span class="pr-av">{{ avatar_html(p.full_name, p.avatar, 'avatar-md', p.id) }}{% if p.online %}<i class="pr-dot" aria-hidden="true"></i>{% endif %}</span>
+    <span class="pr-txt">
+      <b translate="no">{{ mark(p.full_name, q) if (mark and q) else p.full_name }}{% if p.verified %}{{ vbadge(14) }}{% endif %}</b>
+      <small>{% if p.why %}<span class="pr-why">{{ p.why }}</span>{% elif p.area %}{{ p.area }}{% else %}{{ ROLE_LABELS[p.role] }}{% endif %}{% if p.municipality or p.province %} · {{ p.municipality or p.province }}{% endif %}</small>
+      <small class="pr-meta">{% if p.online %}<span class="pr-on">Online agora</span>{% endif %}{% if p.followers is defined %}{% if p.online %} · {% endif %}{{ p.followers }} {{ 'seguidor' if p.followers == 1 else 'seguidores' }}{% endif %}</small>
+    </span>
+    <span class="pr-go">{{ 'O teu perfil' if mine else 'Ver perfil' }}</span>
+  </a>
+</li>
+{%- endmacro %}

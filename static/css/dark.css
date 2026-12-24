@@ -1908,4 +1908,9 @@ html[data-theme="escuro"] .fb-item.is-new { background: #2b2316; border-color: #
 html[data-theme="escuro"] .fb-dist li a:hover, html[data-theme="escuro"] .fb-dist li a.on { background: #2b2316; color: #f3ecf1; }
 html[data-theme="escuro"] .fb-stars { color: #4a3d47; }
 html[data-theme="escuro"] .legal-tabs { background: #241c23; } html[data-theme="escuro"] .legal-tabs a { color: #cbbcc6; } html[data-theme="escuro"] .legal-tabs a.on { background: #3a2f38; color: #fff; }
+html[data-theme="escuro"] .pr-dot { box-shadow: 0 0 0 2.5px #161116; }
+html[data-theme="escuro"] .pr-go { background: #2c232b; color: #f3ecf1; }
+html[data-theme="escuro"] .pr-why { color: #e7dce4; }
+html[data-theme="escuro"] .pr-on { color: #4ade80; }
+html[data-theme="escuro"] .on-av .avatar-lg { box-shadow: 0 0 0 2px #161116; }
 

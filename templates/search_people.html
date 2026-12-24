@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "partials/_person.html" import person_row with context %}
+{% block title %}Contas: {{ raw }} — Expo Empodera+{% endblock %}
+{% block app_title %}Contas{% endblock %}
+{% block app_back %}{{ url_for('main.home') }}{% endblock %}
+{% block content %}
+<div class="container narrow pp">
+  <form class="pp-search" action="{{ url_for('search.people') }}" method="get" role="search">
+    <label class="sr-only" for="pp-q">Pesquisar contas</label>
+    <input id="pp-q" type="search" name="q" value="{{ raw }}" placeholder="Nome ou profissão, por exemplo eletricista" autocomplete="off" enterkeyhint="search">
+    <button class="btn btn-primary" type="submit">Pesquisar</button>
+  </form>
+  {% if raw %}
+  <p class="pp-count">{{ total }} {{ 'conta' if total == 1 else 'contas' }} para «{{ raw }}»</p>
+  {% if people %}<ul class="pr-list">{% for u in people %}{{ person_row(u, q, mark, current_user) }}{% endfor %}</ul>
+  {% else %}<div class="empty-soft"><b>Ninguém com esse nome ou profissão</b><p>Experimenta outra palavra, por exemplo «electricista», «contabilista» ou o nome da pessoa.</p></div>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -75,7 +75,8 @@ CREATE TABLE IF NOT EXISTS investor_profiles (
     company     TEXT NOT NULL,
     nif         TEXT,
     position    TEXT,
-    sectors     TEXT
+    sectors     TEXT,
+    contact_name TEXT                                 -- nome do responsável pela conta
 );
 
 CREATE TABLE IF NOT EXISTS projects (

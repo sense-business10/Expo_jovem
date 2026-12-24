@@ -45,6 +45,21 @@
         </form>
         <div class="srp" id="srp" data-live-results="{{ url_for('search.live') }}" aria-live="polite" hidden></div>
 
+        {% if online %}
+        <section class="hm-online" aria-labelledby="on-h">
+          <div class="feed-head"><h2 id="on-h"><i class="hm-on-dot" aria-hidden="true"></i>Online agora <small>{{ online|length }}</small></h2><a href="{{ url_for('search.online') }}">Ver todos</a></div>
+          <ul class="on-row" data-hscroll>
+            {% for p in online %}
+            <li><a href="{{ url_for('social.person', user_id=p.id) }}" aria-label="{{ p.full_name }}, online agora">
+              <span class="on-av">{{ avatar_html(p.full_name, p.avatar, 'avatar-lg', p.id) }}<i class="pr-dot" aria-hidden="true"></i></span>
+              <span class="on-name" translate="no">{{ (p.full_name or '').split()[0] }}{% if p.verified %}{{ vbadge(12) }}{% endif %}</span>
+              {% if p.area %}<small class="on-area">{{ p.area }}</small>{% endif %}
+            </a></li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+
         {% if staff %}
         <section class="st-day" aria-labelledby="day-h">
           <div class="feed-head"><h2 id="day-h">Hoje na plataforma</h2><a href="{{ url_for('admin.index') }}">Painel</a></div>

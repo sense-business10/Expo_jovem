@@ -3,17 +3,13 @@
 {% set any = people or areas or provinces or expos or posts %}
 <div class="ls" data-q="{{ raw }}">
   {% if people %}
-  <section class="ls-sec" aria-label="Pessoas">
-    <h3>Pessoas <small>{{ n_people }}</small></h3>
-    <ul class="ls-people">
-      {% for u in people %}
-      <li><a href="{{ url_for('dashboard.index') if me and me.id == u.id else url_for('social.person', user_id=u.id) }}">
-        {{ avatar_html(u.full_name, u.avatar, 'avatar-md', u.id) }}
-        <span class="ls-who"><b translate="no">{{ mark(u.full_name, q) }}{% if u.verified %}{{ vbadge(14) }}{% endif %}</b>
-          <small>{{ u.area or ROLE_LABELS[u.role] }}{% if u.province %} · {{ u.province }}{% endif %}</small></span>
-      </a></li>
-      {% endfor %}
+  {% from "partials/_person.html" import person_row with context %}
+  <section class="ls-sec" aria-label="Contas">
+    <h3>Contas <small>{{ n_people }}</small></h3>
+    <ul class="pr-list">
+      {% for u in people %}{{ person_row(u, q, mark, me) }}{% endfor %}
     </ul>
+    {% if n_people > people|length %}<a class="ls-more" href="{{ url_for('search.people', q=raw) }}">Ver as {{ n_people }} contas</a>{% endif %}
   </section>
   {% endif %}
 

@@ -297,7 +297,7 @@ def _user_filters():
 
 
 USER_SELECT = """SELECT u.*, i.name AS org_name, i.nif AS org_nif, i.type AS org_type,
-       ip.company, ip.nif AS inv_nif, ip.position, ip.sectors,
+       ip.company, ip.nif AS inv_nif, ip.position, ip.sectors, ip.contact_name,
        (SELECT COUNT(*) FROM projects p WHERE p.author_id = u.id AND p.status = 'aprovado') AS live_count
     FROM users u LEFT JOIN institutions i ON i.user_id = u.id
     LEFT JOIN investor_profiles ip ON ip.user_id = u.id"""
@@ -381,9 +381,9 @@ def users_csv():
     estado, role, q, where, params = _user_filters()
     rows = get_db().execute(f"{USER_SELECT} WHERE {where} ORDER BY u.created_at DESC", params).fetchall()
     return _csv(f"expo-empodera-contas-{date.today().isoformat()}.csv",
-                ["Nome", "Email", "Telefone", "Tipo", "Entidade", "NIF", "Província", "Estado", "Publicações online", "Criada em"],
+                ["Nome", "Email", "Telefone", "Tipo", "Entidade", "Responsável", "NIF", "Província", "Estado", "Publicações online", "Criada em"],
                 [[r["full_name"], r["email"], r["phone"] or "", ROLE_LABELS.get(r["role"], r["role"]),
-                  r["org_name"] or r["company"] or "", r["org_nif"] or r["inv_nif"] or "", r["province"] or "",
+                  r["org_name"] or r["company"] or "", r["contact_name"] or "", r["org_nif"] or r["inv_nif"] or "", r["province"] or "",
                   STATUS_LABELS.get(r["status"], r["status"]), r["live_count"], (r["created_at"] or "")[:10]] for r in rows])
 
 

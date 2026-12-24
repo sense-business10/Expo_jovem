@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "partials/_person.html" import person_row with context %}
+{% block title %}Online agora — Expo Empodera+{% endblock %}
+{% block app_title %}Online agora{% endblock %}
+{% block app_back %}{{ url_for('main.home') }}{% endblock %}
+{% block content %}
+<div class="container narrow pp">
+  <header class="pp-head"><h1>Online agora</h1><p>Pessoas com a app aberta neste momento.</p></header>
+  {% if not current_user %}
+  <div class="empty-soft"><b>Entra para veres quem está online</b><p><a href="{{ url_for('auth.login') }}">Entrar</a> ou <a href="{{ url_for('auth.register') }}">criar conta</a>.</p></div>
+  {% elif hidden %}
+  <div class="empty-soft"><b>Escondeste o teu estado</b><p>Para veres quem está online, mostra também o teu em <a href="{{ url_for('dashboard.privacy_data') }}">Privacidade e dados</a>.</p></div>
+  {% elif people %}
+  <p class="pp-count">{{ people|length }} {{ 'pessoa online' if people|length == 1 else 'pessoas online' }}</p>
+  <ul class="pr-list">{% for p in people %}{{ person_row(p, None, None, current_user) }}{% endfor %}</ul>
+  {% else %}
+  <div class="empty-soft"><b>Ninguém online neste momento</b><p>Volta daqui a pouco.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

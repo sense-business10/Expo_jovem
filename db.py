@@ -132,6 +132,9 @@ def _migrate(db):
         db.execute("ALTER TABLE users ADD COLUMN notif_seen_msg INTEGER NOT NULL DEFAULT 0")  # mensagens no sino
     if "avatar" not in ucols:
         db.execute("ALTER TABLE users ADD COLUMN avatar TEXT")
+    icols2 = {r[1] for r in db.execute("PRAGMA table_info(investor_profiles)").fetchall()}
+    if icols2 and "contact_name" not in icols2:
+        db.execute("ALTER TABLE investor_profiles ADD COLUMN contact_name TEXT")
     if "badge" not in ucols:
         db.execute("ALTER TABLE users ADD COLUMN badge INTEGER NOT NULL DEFAULT 0")
     if "official" not in ucols:

@@ -58,8 +58,10 @@ def home():
         closing = []
     hour = datetime.now(timezone(timedelta(hours=1))).hour  # hora de Angola (WAT)
     greeting = "Bom dia" if 5 <= hour < 12 else ("Boa tarde" if hour < 19 else "Boa noite")
+    from presence import active_now
+    online = active_now(user, limit=20) if user and page == 1 and not expo else []
     return render_template("feed.html", posts=posts[:per], has_more=has_more, page=page, expo=expo, pinned=pinned,
-                           pin_missing=bool(pin) and not pinned,
+                           pin_missing=bool(pin) and not pinned, online=online,
                            closing=closing, expo_counts=counts, greeting=greeting, staff=staff)
 
 

@@ -5289,3 +5289,41 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 .legal-tabs { display: inline-flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 999px; background: var(--soft, #f4eef2); }
 .legal-tabs a { padding: 8px 16px; border-radius: 999px; color: var(--ink-2); font-weight: 700; font-size: .88rem; }
 .legal-tabs a.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 10, 18, .12); }
+
+/* ---------- Contas na pesquisa e «Online agora» (como nas redes sociais) ---------- */
+.pr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pr-link { display: flex; align-items: center; gap: 12px; padding: 9px 8px; border-radius: 14px; color: var(--ink); text-decoration: none; transition: background .12s; }
+.pr-link:hover, .pr-link:active { background: var(--soft); color: var(--ink); }
+.pr-av { position: relative; flex: none; }
+.pr-av .avatar-md { width: 52px; height: 52px; }
+.pr-dot { position: absolute; right: 1px; bottom: 1px; width: 13px; height: 13px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2.5px var(--surface, #fff); }
+.pr-txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pr-txt b { font-size: .97rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-txt b .vbadge { margin-left: 4px; vertical-align: -2px; }
+.pr-txt small { color: var(--muted); font-size: .83rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-why { color: var(--ink-2); font-weight: 600; }
+.pr-meta { font-size: .78rem !important; }
+.pr-on { color: #15803d; font-weight: 700; }
+.pr-go { flex: none; height: 34px; padding: 0 14px; display: inline-grid; place-items: center; border-radius: 10px; background: var(--soft); color: var(--ink); font-weight: 700; font-size: .82rem; }
+.pr-link:hover .pr-go { background: var(--brand); color: #fff; }
+.ls-more { display: block; margin: 6px 4px 0; padding: 10px; border-radius: 12px; text-align: center; color: var(--brand); font-weight: 700; font-size: .9rem; }
+.ls-more:hover { background: var(--soft); }
+.hm-online { margin: 6px 0 14px; }
+.hm-online h2 { display: inline-flex; align-items: center; gap: 8px; }
+.hm-online h2 small { color: var(--muted); font-weight: 600; font-size: .85rem; }
+.hm-on-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, .18); }
+.on-row { list-style: none; margin: 0; padding: 2px 2px 6px; display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; }
+.on-row::-webkit-scrollbar { display: none; }
+.on-row li { flex: none; width: 70px; }
+.on-row a { display: grid; justify-items: center; gap: 4px; color: var(--ink); text-decoration: none; text-align: center; }
+.on-av { position: relative; padding: 2px; border-radius: 50%; background: linear-gradient(135deg, #22c55e, #16a34a); }
+.on-av .avatar-lg { width: 60px; height: 60px; box-shadow: 0 0 0 2px var(--surface, #fff); }
+.on-av .pr-dot { right: 2px; bottom: 2px; }
+.on-name { display: inline-flex; align-items: center; gap: 2px; max-width: 70px; font-size: .8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.on-area { max-width: 70px; color: var(--muted); font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp { padding-top: 16px; padding-bottom: 40px; }
+.pp-head h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.pp-head p { margin: 0 0 14px; color: var(--muted); }
+.pp-search { display: flex; gap: 8px; margin-bottom: 14px; }
+.pp-search input { flex: 1; min-width: 0; }
+.pp-count { margin: 0 0 8px; color: var(--muted); font-size: .86rem; font-weight: 600; }

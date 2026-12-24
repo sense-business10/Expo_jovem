@@ -20,12 +20,23 @@
 
   <section class="reg-step" data-step="1">
     <h1>Conta de organização</h1>
-    <p class="reg-lead">Para empresas e instituições que procuram talento, fornecedores e projetos. Crias a conta e entras logo, sem esperar por ninguém.</p>
+    <p class="reg-lead">Para empresas e instituições que procuram talento, fornecedores e projetos. Só pedimos o essencial, sem NIF nem documentos, e entras logo.</p>
     {% if errors and errors._form %}<p class="form-error" role="alert">{{ errors._form }}</p>{% endif %}
     <div class="reg-fields">
       <div class="fx">
         <label for="org_name">Nome da empresa ou instituição</label>
         <input type="text" id="org_name" name="org_name" value="{{ form.org_name }}" maxlength="160" minlength="2" autocomplete="organization" autocapitalize="words" placeholder="Ex.: Catoca, Universidade Lueji" required{{ finv('org_name', errors) }}>{{ ferr('org_name', errors) }}
+      </div>
+      <fieldset class="fx chips-field">
+        <legend>Tipo</legend>
+        <div class="chips-pick">
+          <label class="chip-opt"><input type="radio" name="org_kind" value="investidor"{{ ' checked' if kind != 'instituicao' }}><span>Empresa ou investidor</span></label>
+          <label class="chip-opt"><input type="radio" name="org_kind" value="instituicao"{{ ' checked' if kind == 'instituicao' }}><span>Instituição, escola ou ONG</span></label>
+        </div>
+      </fieldset>
+      <div class="fx">
+        <label for="contact_name">Nome do responsável</label>
+        <input type="text" id="contact_name" name="contact_name" value="{{ form.contact_name }}" maxlength="120" minlength="3" autocomplete="name" autocapitalize="words" placeholder="Ex.: Ana Kiluange" required{{ finv('contact_name', errors) }}>{{ ferr('contact_name', errors) }}
       </div>
       <div class="fx">
         <label for="email">Email da organização</label>

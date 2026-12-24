@@ -74,7 +74,7 @@ def active_now(viewer, limit=24):
         return []
     uid = viewer["id"]
     return get_db().execute(
-        f"""SELECT u.id, u.full_name, u.avatar, u.area FROM users u
+        f"""SELECT u.id, u.full_name, u.avatar, u.area, u.role, u.province, u.municipality, u.badge AS verified FROM users u
             WHERE u.id != ? AND u.status = 'ativa' AND u.role != 'admin' AND COALESCE(u.show_active, 1) = 1
               AND u.last_seen_at >= datetime('now', '-{ONLINE_SECONDS} seconds')
             ORDER BY (u.id IN (SELECT o.user_id FROM conversation_members o JOIN conversation_members m

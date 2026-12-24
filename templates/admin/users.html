@@ -41,7 +41,7 @@
         {% if x.phone %}<span><a href="tel:{{ x.phone|replace(' ', '') }}">{{ x.phone }}</a></span>{% endif %}
       </p>
       {% if x.org_name or x.company %}
-      <p class="adm-ent"><b>{{ x.org_name or x.company }}</b>{% if x.position %} · {{ x.position }}{% endif %} · NIF {{ x.org_nif or x.inv_nif or '—' }}{% if x.sectors %} · {{ x.sectors }}{% endif %}</p>
+      <p class="adm-ent"><b>{{ x.org_name or x.company }}</b>{% if x.contact_name %} · Responsável: {{ x.contact_name }}{% endif %}{% if x.phone %} · {{ x.phone }}{% endif %}{% if x.position %} · {{ x.position }}{% endif %}{% if x.org_nif or x.inv_nif %} · NIF {{ x.org_nif or x.inv_nif }}{% endif %}{% if x.sectors %} · {{ x.sectors }}{% endif %}</p>
       {% endif %}
       <p class="adm-stats"><span>{{ x.province or 'Província por indicar' }}</span><span title="{{ x.created_at }}">Criada {{ x.created_at|ago|lower }}</span>{% if x.role != 'admin' %}<span>{{ x.live_count }} publicaç{{ 'ão' if x.live_count == 1 else 'ões' }} online</span>{% endif %}</p>
     </div>

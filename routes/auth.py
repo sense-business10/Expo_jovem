@@ -35,7 +35,7 @@ def register():
     # Contas normais: email + palavra-passe (o resto pede-se no «completar perfil»).
     # Organizações e empresas: nome, email, telefone do responsável e palavra-passe.
     legacy_youth = request.method == "POST" and tipo == "jovem" and request.form.get("full_name")  # página antiga aberta
-    if request.values.get("conta") == "organizacao" and tipo not in ("investidor", "instituicao"):
+    if request.values.get("conta") == "organizacao" or (tipo in ("investidor", "instituicao") and not social):
         return _register_org()
     if (not social and not legacy_youth and tipo not in ("investidor", "instituicao")):
         return _register_simple()
@@ -129,15 +129,20 @@ def _register_simple():
 
 
 def _register_org():
-    """Conta de organização ou empresa: nome, email, telefone do responsável e palavra-passe.
-    Ao confirmar o email, a conta fica logo ativa, sem aprovação de ninguém."""
+    """Conta de organização ou empresa: só dados simples (nome, responsável, email, telefone e palavra-passe).
+    Sem NIF nem documentos. A conta fica logo ativa, sem aprovação de ninguém."""
     form = request.form
+    kind = form.get("org_kind") or request.values.get("tipo") or "investidor"
+    kind = kind if kind in ("investidor", "instituicao") else "investidor"
     if request.method == "POST":
         verify_csrf()
         errors = {}
-        org = clean(form.get("org_name"), 160)
+        org = clean(form.get("org_name") or form.get("company"), 160)
         if len(org) < 2:
             errors["org_name"] = "Escreve o nome da empresa ou instituição."
+        contact = clean(form.get("contact_name") or form.get("full_name"), 120)
+        if len(contact) < 3:
+            errors["contact_name"] = "Escreve o nome do responsável pela conta."
         email = clean(form.get("email"), 190).lower()
         if not valid_email(email):
             errors["email"] = "Escreve um email válido, por exemplo geral@empresa.ao."
@@ -149,21 +154,25 @@ def _register_org():
         for prob in password_problems(form.get("password", ""), None):
             errors.setdefault("password", prob)
         if errors:
-            return render_template("auth/register_org.html", form=form, errors=errors), 400
+            return render_template("auth/register_org.html", form=form, errors=errors, kind=kind), 400
         db = get_db()
         if db.execute("SELECT id FROM users WHERE email = ? AND status != 'eliminada'", (email,)).fetchone():
-            return render_template("auth/register_org.html", form=form, has_account=True,
+            return render_template("auth/register_org.html", form=form, has_account=True, kind=kind,
                                    errors={"email": "Este email já tem conta. Entra com ele ou recupera a palavra-passe."}), 400
         else:
             uid = db.execute(
                 """INSERT INTO users (full_name, email, phone, password_hash, role, status, profile_done, email_token)
-                   VALUES (?, ?, ?, ?, 'investidor', 'pendente_email', 1, ?)""",
-                (org, email, phone, generate_password_hash(form["password"]), secrets.token_urlsafe(32))).lastrowid
-            db.execute("INSERT INTO investor_profiles (user_id, company) VALUES (?, ?)", (uid, org))
+                   VALUES (?, ?, ?, ?, ?, 'pendente_email', 1, ?)""",
+                (org, email, phone, generate_password_hash(form["password"]), kind, secrets.token_urlsafe(32))).lastrowid
+            if kind == "instituicao":
+                inst = db.execute("INSERT INTO institutions (name, type, user_id, status) VALUES (?, 'outra', ?, 'pendente')",
+                                  (org, uid)).lastrowid
+                db.execute("UPDATE users SET institution_id = ? WHERE id = ?", (inst, uid))
+            db.execute("INSERT INTO investor_profiles (user_id, company, contact_name) VALUES (?, ?, ?)", (uid, org, contact))
             db.commit()
             log_action(uid, "REGISTER", f"Nova conta de organização · {org}")
             return _enter_now(uid)
-    return render_template("auth/register_org.html", form=form, errors={})
+    return render_template("auth/register_org.html", form=form, errors={}, kind=kind)
 
 
 def create_social_account(social):
@@ -475,13 +484,10 @@ def _validate_registration(tipo, form, social=False):
             add("org_name", "Indica o nome oficial da organização.")
         if form.get("org_type") not in INSTITUTION_TYPES:
             add("org_type", "Escolhe o tipo de organização.")
-        if len(clean(form.get("nif"), 20)) < 6:
-            add("nif", "Indica o NIF da organização.")
     elif tipo == "investidor":
         if len(clean(form.get("company"), 160)) < 2:
             add("company", "Indica a empresa ou entidade.")
-        if len(clean(form.get("nif"), 20)) < 6:
-            add("nif", "Indica o NIF da empresa ou entidade.")
+
     return errors
 
 

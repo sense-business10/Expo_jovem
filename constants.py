@@ -96,6 +96,7 @@ INSTITUTION_TYPES = {
     "associacao": "Associação",
     "ong": "ONG",
     "empresa": "Empresa formadora",
+    "outra": "Instituição",
 }
 
 ROLE_LABELS = {
