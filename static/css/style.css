@@ -5341,3 +5341,5 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 .as-prof-t small { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .as-prof-role { color: var(--brand) !important; font-weight: 700; }
 .as-prof-go { flex: none; width: 34px; height: 34px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; }
+.as-prof + .as-prof { margin-top: 0; }
+.as-prof-role { white-space: normal !important; }

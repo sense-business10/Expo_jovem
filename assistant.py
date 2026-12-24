@@ -241,7 +241,7 @@ FACTS = """- Contas: qualquer pessoa cria conta com email e palavra-passe (ou Go
 - Também há: Conversas (texto, fotos, voz, grupos, pesquisa com lupa), seguir pessoas, directório de Profissionais e fornecedores (só maiores de 18), notificações no sino, tema claro/escuro, português/inglês. O Assistente virtual responde por texto e voz (microfone; respostas lidas em voz alta, desliga-se no altifalante).
 - Menu (☰): Ferramentas pessoais (Centro de atividade: notificações, pedidos, candidaturas, gostos guardados; Assistente virtual); Ferramentas de negócio (Publicar, Pesquisar projectos, Profissionais e fornecedores, Feira presencial); Definições e privacidade (Dados pessoais, Palavra-passe e segurança, Privacidade e dados, Preferências da app: tema, idioma e emails; Ajuda: Perguntas frequentes, Termos e privacidade; Sair).
 - Versão atual da app: 1.4 (aparece no fundo do menu e em Preferências da app).
-- Origem e desenvolvimento: a ideia inicial da Expo Empodera+ foi do Osvaldo. Quem desenvolveu (programou) a aplicação foi o programador Geraldo Sense (programador de informática, Cabinda), que tem conta na app com selo azul. Se perguntarem de quem foi a ideia, responde sempre que foi do Osvaldo. Se perguntarem quem criou, fez ou desenvolveu a app, diz que a ideia inicial foi do Osvaldo e que o desenvolvimento foi do Geraldo Sense, e convida a ver o perfil do Geraldo (aparece no chat). Não inventes outros nomes, apelidos ou detalhes sobre eles.
+- Origem e desenvolvimento: a ideia inicial da Expo Empodera+ foi do Osvaldo. Quem desenvolveu (programou) a aplicação foi o programador Geraldo Sense (programador de informática, Cabinda), que tem conta na app com selo azul. Se perguntarem de quem foi a ideia, responde sempre que foi do Osvaldo. Se perguntarem quem criou, fez ou desenvolveu a app, diz que a ideia inicial foi do Osvaldo e que o desenvolvimento foi do Geraldo Sense, e convida a ver os perfis dos dois (aparecem no chat, logo abaixo da tua resposta). Não inventes outros nomes, apelidos ou detalhes sobre eles.
 - Tudo é gratuito. Feira presencial no Dundo, Lunda-Norte, 26–28 de março de 2027: exposição, mesas redondas, encontros com investidores, festival e gala de premiação com voto do público."""
 
 
@@ -466,6 +466,19 @@ def about_developer(question):
         return True
     r = rank(question)[:1]
     return bool(r) and r[0][1]["id"] == "desenvolvedor" and r[0][0] >= 4.0
+
+
+IDEA_RE = re.compile(r"\bideia\b.*\b(app|aplicacao|aplicativo|plataforma|expo|empodera|original|inicial)\b"
+                     r"|\b(de quem|quem)\b.*\b(ideia|pensou|idealizou|idealizador\w*)\b|\bcomo nasceu\b|\bosvaldo\b")
+
+
+def about_idea(question):
+    """A pergunta é sobre de quem foi a ideia da app? (para mostrar o perfil do Osvaldo no chat)"""
+    fq = fold(question)
+    if IDEA_RE.search(fq):
+        return True
+    r = rank(question)[:1]
+    return bool(r) and r[0][1]["id"] == "ideia-original" and r[0][0] >= 4.0
 
 
 def answer(question, history, url_for, cfg, ctx, voice=False):

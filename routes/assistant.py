@@ -48,20 +48,31 @@ def _ctx():
             "team_email": current_app.config.get("MAIL_FROM")}
 
 
-def _developer_card():
-    """O perfil de quem desenvolveu a app, para aparecer como cartão na conversa."""
-    from constants import DEVELOPER_ID
+def _profile_card(user_id, role, name_has):
+    """Cartão de perfil para aparecer na conversa (só se a conta existir e tiver o nome esperado)."""
     from db import get_db
     row = get_db().execute("SELECT id, full_name, avatar, area, province, municipality, badge FROM users "
-                           "WHERE id = ? AND status = 'ativa'", (DEVELOPER_ID,)).fetchone()
-    if not row:
+                           "WHERE id = ? AND status = 'ativa'", (user_id,)).fetchone()
+    if not row or name_has.lower() not in (row["full_name"] or "").lower():
         return None
     return {"name": row["full_name"], "href": url_for("social.person", user_id=row["id"]),
             "avatar": url_for("projects.avatar", name=row["avatar"]) if row["avatar"] else "",
             "initials": "".join(w[0] for w in (row["full_name"] or "?").split()[:2]).upper(),
-            "role": "Desenvolveu a Expo Empodera+",
+            "role": role,
             "sub": " · ".join(x for x in (row["area"], row["municipality"] or row["province"]) if x),
             "verified": bool(row["badge"])}
+
+
+def _creator_cards(question):
+    """Quem teve a ideia (Osvaldo) e quem desenvolveu (Geraldo Sense), conforme a pergunta."""
+    from constants import DEVELOPER_ID, IDEA_AUTHOR_ID
+    idea, dev = engine.about_idea(question), engine.about_developer(question)
+    cards = []
+    if idea or dev:  # a resposta sobre quem criou a app fala sempre da ideia do Osvaldo
+        cards.append(_profile_card(IDEA_AUTHOR_ID, "Teve a ideia inicial da app", "osvaldo"))
+    if dev or idea:
+        cards.append(_profile_card(DEVELOPER_ID, "Programador: desenvolveu a app", "geraldo"))
+    return [c for c in cards if c]
 
 
 def info():
@@ -109,10 +120,10 @@ def ask():
         history = []
     voice = request.form.get("voice") == "1"
     res = engine.answer(question, history, url_for, current_app.config, _ctx(), voice=voice)
-    if not res.get("illicit") and engine.about_developer(question):
-        card = _developer_card()
-        if card:
-            res["profile"] = card
+    if not res.get("illicit"):
+        cards = _creator_cards(question)
+        if cards:
+            res["profiles"] = cards
     token = tts.prepare(res.get("speech"))
     if token:
         res["audio"] = url_for("assistant.voice", token=token)

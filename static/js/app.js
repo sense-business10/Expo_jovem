@@ -2209,8 +2209,9 @@
           } else { ul = null; bub.appendChild(el("p", null, line)); }
         });
         body.appendChild(bub);
-        var pf = d.profile;
-        if (pf && typeof pf.href === "string" && /^\/[^/]/.test(pf.href)) { // perfil de quem desenvolveu a app
+        var cards = Array.isArray(d.profiles) ? d.profiles : (d.profile ? [d.profile] : []);
+        cards.slice(0, 3).forEach(function (pf) { // perfis de quem teve a ideia e de quem desenvolveu a app
+          if (!pf || typeof pf.href !== "string" || !/^\/[^/]/.test(pf.href)) return;
           var card = el("a", "as-prof"); card.href = pf.href;
           var pav = el("span", "as-prof-av");
           if (pf.avatar && /^\/[^/]/.test(pf.avatar)) { var pim = el("img"); pim.src = pf.avatar; pim.alt = ""; pim.width = 52; pim.height = 52; pav.appendChild(pim); }
@@ -2225,7 +2226,7 @@
           go.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
           card.appendChild(go); card.setAttribute("aria-label", T("Ver perfil") + ": " + (pf.name || ""));
           body.appendChild(card);
-        }
+        });
         li.appendChild(body); log.appendChild(li);
         if (autoplay && d.speech) setTimeout(function () { speak(d, li); }, 40);
       };

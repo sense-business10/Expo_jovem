@@ -2,6 +2,7 @@
 
 APP_VERSION = "1.4"  # versão atual da Expo Empodera+ (menu, Preferências da app e Assistente virtual)
 DEVELOPER_ID = 2     # conta de quem desenvolveu a app (Geraldo Sense): o assistente mostra este perfil
+IDEA_AUTHOR_ID = 8   # conta de quem teve a ideia inicial (Osvaldo): o assistente mostra este perfil
 
 # As 7 Expos da EXPO EMPODERA+ ONLINE — Mercado Digital de Ideias, Iniciativas e Oportunidades
 EXPOS = {
