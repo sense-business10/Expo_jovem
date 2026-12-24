@@ -49,7 +49,7 @@ def info():
     """O que o chat precisa para se desenhar (página e botão flutuante)."""
     ctx = _ctx()
     return {"starters": engine.starters(ctx["kind"]), "first_name": ctx["first_name"],
-            "ai": bool(current_app.config.get("ANTHROPIC_API_KEY"))}
+            "ai": bool(engine.ai_provider(current_app.config))}
 
 
 # Páginas onde o botão flutuante não aparece (têm a sua própria barra em baixo, ou são o próprio assistente)

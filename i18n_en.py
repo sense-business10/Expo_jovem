@@ -852,6 +852,7 @@ GREETINGS = {"Bom dia": "Good morning", "Boa tarde": "Good afternoon", "Boa noit
 
 # Textos do JavaScript (validação dos formulários, avisos curtos)
 JS = {
+    "Escolhe a que se aplica": "Pick the one that applies",
     'Ouvir': 'Listen',
     'Parar': 'Stop',
     'Mensagem de voz': 'Voice message',

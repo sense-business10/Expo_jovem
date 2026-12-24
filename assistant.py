@@ -134,6 +134,7 @@ def related(entry_ids, question_ranked, limit=3):
 
 
 GREETING = re.compile(r"^\s*(ola|oi|bom dia|boa tarde|boa noite|hello|hi|hey|e ai|tudo bem)\b[\s!.?]*$")
+HELP = re.compile(r"^\s*(ajuda|socorro|help|preciso de ajuda|tenho uma duvida|tenho duvidas|duvida|podes ajudar\w*|ajuda-me)\b[\s!.?]*$")
 THANKS = re.compile(r"^\s*(obrigad[oa]|muito obrigad[oa]|valeu|thanks|obg|ok|certo|perfeito|fixe)\b[\s!.?]*$")
 
 
@@ -146,13 +147,21 @@ def answer_kb(question, url_for, ctx):
         return {"text": [f"{hi} Sou o assistente da Expo Empodera+. Pergunta-me o que quiseres sobre contas, publicações, "
                          "oportunidades, conversas ou a feira."],
                 "links": [], "related": starters(ctx.get("kind", "anon"))[:3], "source": "kb"}
+    if HELP.match(fq):
+        hi = f"Claro, {name}!" if name else "Claro!"
+        return {"text": [f"{hi} Diz-me o que precisas: posso explicar como funciona a plataforma ou ajudar-te a pensar numa "
+                         "ideia de negócio. Aqui ficam algumas sugestões para começar."],
+                "links": [], "related": starters(ctx.get("kind", "anon"))[:4], "source": "kb"}
     if THANKS.match(fq):
         return {"text": ["De nada! Se surgir mais alguma dúvida, estou aqui."], "links": [], "related": [], "source": "kb"}
     ranked = rank(question)
     exact = BY_Q.get(" ".join(re.findall(r"[a-z0-9]+", fq)))
     if exact:  # tocou numa pergunta sugerida: responde exatamente a essa
         ranked = [(99.0, exact)] + [(sc, e) for sc, e in ranked if e is not exact]
-    if ranked and ranked[0][0] >= 2.2:
+    s1 = ranked[0][0] if ranked else 0
+    s2 = ranked[1][0] if len(ranked) > 1 else 0
+    # só responde quando tem confiança: pontuação alta, ou claramente melhor do que a segunda hipótese
+    if ranked and (s1 >= 4.0 or (s1 >= 2.2 and (s2 == 0 or s1 >= 1.5 * s2))):
         best = ranked[0][1]
         text = list(best["a"])
         personal = personal_note(best["id"], ctx)
@@ -165,6 +174,11 @@ def answer_kb(question, url_for, ctx):
     if not on_topic(question):
         return {"text": [SCOPE_MSG], "links": [], "related": starters(ctx.get("kind", "anon"))[:3],
                 "source": "kb", "match": None, "scope": True}
+    if ranked and s1 >= 1.2:  # há pistas, mas não chega para ter a certeza: pergunta em vez de adivinhar
+        return {"text": ["Quero ter a certeza de que te respondo ao que precisas. Estás a perguntar sobre uma destas coisas? "
+                         "Se não for, escreve com um pouco mais de detalhe."],
+                "links": [], "related": [{"id": e["id"], "q": e["q"]} for _, e in ranked[:3]],
+                "source": "kb", "match": None, "clarify": True, "related_h": "Escolhe a que se aplica"}
     sugg = [{"id": e["id"], "q": e["q"]} for _, e in ranked[:3]] or starters(ctx.get("kind", "anon"))[:3]
     return {"text": ["Não encontrei uma resposta certa para isso. Talvez uma destas perguntas ajude, ou escreve de outra forma "
                      "(por exemplo: «como me candidato a um estágio?»)."],
@@ -241,10 +255,81 @@ VOICE_NOTE = ("A pessoa falou contigo por voz e a tua resposta vai ser lida em v
               "falada, em 2 a 4 frases curtas, sem listas nem símbolos, e termina com uma pergunta simples se fizer sentido.")
 
 
+def ai_provider(cfg):
+    """Que IA está ligada (pela ordem: Claude, Gemini, Groq). None se nenhuma."""
+    for name, key in (("anthropic", "ANTHROPIC_API_KEY"), ("gemini", "GEMINI_API_KEY"), ("groq", "GROQ_API_KEY")):
+        if (cfg.get(key) or "").strip():
+            return name
+    return None
+
+
+def _http_json(url, body, headers, timeout=30):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers=dict({"content-type": "application/json"}, **headers))
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def _turns(history, question):
+    """Conversa anterior (até 8 falas) + a pergunta nova, alternando pessoa/assistente."""
+    msgs = []
+    for turn in history[-8:]:
+        role = "assistant" if turn.get("role") == "assistant" else "user"
+        text = str(turn.get("text") or "")[:1500]
+        if not text:
+            continue
+        if msgs and msgs[-1]["role"] == role:
+            msgs[-1]["content"] += "\n" + text
+        else:
+            msgs.append({"role": role, "content": text})
+    while msgs and msgs[0]["role"] != "user":
+        msgs.pop(0)
+    if msgs and msgs[-1]["role"] == "user":
+        msgs.pop()
+    msgs.append({"role": "user", "content": question})
+    return msgs
+
+
+def _ask_anthropic(cfg, system, msgs):
+    data = _http_json("https://api.anthropic.com/v1/messages",
+                      {"model": cfg.get("ASSISTANT_MODEL") or "claude-haiku-5-5", "max_tokens": 900,
+                       "system": system, "messages": msgs},
+                      {"x-api-key": cfg["ANTHROPIC_API_KEY"].strip(), "anthropic-version": "2023-06-01"})
+    return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+
+
+def _ask_gemini(cfg, system, msgs):
+    contents = [{"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]} for m in msgs]
+    body = {"system_instruction": {"parts": [{"text": system}]}, "contents": contents,
+            "generationConfig": {"maxOutputTokens": 2048, "temperature": 0.6}}
+    headers = {"x-goog-api-key": cfg["GEMINI_API_KEY"].strip()}
+    models = [m for m in (cfg.get("GEMINI_MODEL"), "gemini-flash-latest", "gemini-2.5-flash") if m]
+    last = None
+    for model in dict.fromkeys(models):  # se um nome de modelo deixar de existir, tenta o seguinte
+        try:
+            data = _http_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", body, headers)
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code == 404:
+                continue
+            raise
+        parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+        return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    raise last
+
+
+def _ask_groq(cfg, system, msgs):
+    data = _http_json("https://api.groq.com/openai/v1/chat/completions",
+                      {"model": cfg.get("GROQ_MODEL") or "openai/gpt-oss-120b", "max_tokens": 1500, "temperature": 0.6,
+                       "messages": [{"role": "system", "content": system}] + msgs},
+                      {"authorization": "Bearer " + cfg["GROQ_API_KEY"].strip()})
+    return ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+
+
 def answer_ai(question, history, cfg, ctx, voice=False):
-    """Pergunta ao Claude. Devolve a lista de parágrafos ou None se não for possível."""
-    key = (cfg.get("ANTHROPIC_API_KEY") or "").strip()
-    if not key:
+    """Pergunta à IA ligada. Devolve a lista de parágrafos ou None se não for possível."""
+    provider = ai_provider(cfg)
+    if not provider:
         return None
     who = {"anon": "visitante sem sessão iniciada", "jovem": "jovem com conta", "org": "organização ou investidor com conta"}
     who_txt = who.get(ctx.get("kind"), "visitante")
@@ -252,37 +337,23 @@ def answer_ai(question, history, cfg, ctx, voice=False):
         who_txt += f", primeiro nome {ctx['first_name']}"
     if ctx.get("status") == "pendente_encarregado":
         who_txt += "; a conta espera a autorização do encarregado de educação"
-    msgs = []
-    for turn in history[-6:]:
-        role = "assistant" if turn.get("role") == "assistant" else "user"
-        text = str(turn.get("text") or "")[:1200]
-        if text and (not msgs or msgs[-1]["role"] != role):
-            msgs.append({"role": role, "content": text})
-    while msgs and msgs[0]["role"] != "user":
-        msgs.pop(0)
-    if msgs and msgs[-1]["role"] == "user":
-        msgs.pop()
-    msgs.append({"role": "user", "content": question})
-    body = {"model": cfg.get("ASSISTANT_MODEL") or "claude-haiku-5-5", "max_tokens": 700,
-            "system": SYSTEM.format(who=who_txt, ref=_kb_reference(), voice=VOICE_NOTE if voice else ""), "messages": msgs}
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), method="POST",
-                                 headers={"content-type": "application/json", "x-api-key": key,
-                                          "anthropic-version": "2023-06-01"})
+    system = SYSTEM.format(who=who_txt, ref=_kb_reference(), voice=VOICE_NOTE if voice else "")
+    msgs = _turns(history, question)
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
-            data = json.loads(r.read().decode("utf-8", "replace"))
+        text = {"anthropic": _ask_anthropic, "gemini": _ask_gemini, "groq": _ask_groq}[provider](cfg, system, msgs)
     except urllib.error.HTTPError as exc:
-        log.warning("Assistente: a IA respondeu %s", exc.code)
+        log.warning("Assistente: a IA (%s) respondeu %s", provider, exc.code)
         return None
     except Exception as exc:  # rede, tempo esgotado, resposta inválida
-        log.warning("Assistente: IA indisponível (%s)", exc.__class__.__name__)
+        log.warning("Assistente: IA (%s) indisponível (%s)", provider, exc.__class__.__name__)
         return None
-    text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text").strip()
+    text = (text or "").strip()
     if not text:
         return None
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)  # alguns modelos mostram o raciocínio
     text = re.sub(r"\*\*(.+?)\*\*", r"\1", text).replace("#", "")
-    paras = [re.sub(r"^\s*[-*]\s+", "• ", p).strip() for p in text.split("\n")]
-    return [p for p in paras if p][:14]
+    paras = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "• ", p).strip() for p in text.split("\n")]
+    return [p for p in paras if p][:16]
 
 
 def speech_text(paras):
@@ -306,17 +377,14 @@ def answer(question, history, url_for, cfg, ctx, voice=False):
 
 
 def _answer(question, history, url_for, cfg, ctx, voice=False):
-    kb = answer_kb(question, url_for, ctx)
-    if cfg.get("ANTHROPIC_API_KEY"):
-        if GREETING.match(fold(question)) or THANKS.match(fold(question)):
-            return kb
+    if ai_provider(cfg):
         ai = answer_ai(question, history, cfg, ctx, voice=voice)
         if ai:
+            # botões só quando a pergunta é claramente sobre uma página da app (nada de sugestões ao acaso)
             ranked = rank(question)
             exact = BY_Q.get(" ".join(re.findall(r"[a-z0-9]+", fold(question))))
             if exact:
                 ranked = [(99.0, exact)] + [(sc, e) for sc, e in ranked if e is not exact]
-            best = ranked[0][1] if ranked and ranked[0][0] >= 2.2 else None
-            return {"text": ai, "links": links_for(best, url_for, ctx) if best else [],
-                    "related": related([best["id"]] if best else [], ranked[1:] if best else ranked), "source": "ai"}
-    return kb
+            best = ranked[0][1] if ranked and ranked[0][0] >= 4.0 else None
+            return {"text": ai, "links": links_for(best, url_for, ctx)[:2] if best else [], "related": [], "source": "ai"}
+    return answer_kb(question, url_for, ctx)

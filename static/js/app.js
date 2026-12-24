@@ -2137,7 +2137,7 @@
           body.appendChild(lw);
         }
         if ((d.related || []).length) {
-          var rw = el("div", "as-rel"); rw.appendChild(el("p", "as-rel-h", T("Também te pode interessar")));
+          var rw = el("div", "as-rel"); rw.appendChild(el("p", "as-rel-h", d.related_h ? T(d.related_h) : T("Também te pode interessar")));
           d.related.forEach(function (r) { var b = el("button", "as-chip as-chip-sm", r.q); b.type = "button"; b.setAttribute("data-as-ask", r.q); rw.appendChild(b); });
           body.appendChild(rw);
         }
