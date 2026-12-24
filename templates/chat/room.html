@@ -17,8 +17,8 @@
         {% else %}{{ avatar_html(title, peer.avatar if peer else None) }}{% endif %}
         <i class="cl-on" data-online{% if not online %} hidden{% endif %}></i>
       </span>
-      <span class="ch-name"><b>{{ title }}</b>
-        <small data-status>{% if conv.kind == 'group' %}{{ (others|map(attribute='full_name')|map('first_word')|list)[:6]|join(', ') }}{% if others|length > 6 %}…{% endif %}{% elif peer and peer.role == 'admin' %}Equipa Expo Empodera+{% elif online %}online{% endif %}</small></span>
+      <span class="ch-name"><b>{{ title }}{% if official %}{% include "partials/verified.html" %}{% endif %}</b>
+        <small data-status>{% if official %}Conta oficial verificada{% elif conv.kind == 'group' %}{{ (others|map(attribute='full_name')|map('first_word')|list)[:6]|join(', ') }}{% if others|length > 6 %}…{% endif %}{% elif peer and peer.role == 'admin' %}Equipa Expo Empodera+{% elif online %}online{% endif %}</small></span>
     </a>
   </header>
 
@@ -49,7 +49,14 @@
   </div>
 
   {% if blocked %}
+  {% if official %}
+  <div class="ch-official">
+    <p>{% include "partials/verified.html" %}<span>{{ blocked }} Não é possível responder nesta conversa.</span></p>
+    {% if feedback %}<a class="btn btn-primary ch-official-btn" href="{{ url_for('chat.direct', user_id=feedback.id) }}">Enviar feedback a {{ feedback.full_name }}</a>{% endif %}
+  </div>
+  {% else %}
   <p class="ch-blocked">{% if conv.kind == 'group' and conv.send_admins %}<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>{% endif %}{{ blocked }}</p>
+  {% endif %}
   {% else %}
   <form class="ch-compose" id="ch-form" autocomplete="off">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

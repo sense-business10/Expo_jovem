@@ -90,7 +90,8 @@
         <a class="msg-pdf" href="{{ url_for('chat.file', name=m.file_stored) }}" target="_blank" rel="noopener">
           <span class="msg-pdf-ico" aria-hidden="true">PDF</span><span class="msg-pdf-n" translate="no">{{ m.file_original }}</span></a>
         {% endif %}
-        {% if m.body %}<p class="msg-t" translate="no">{{ m.body|mentions }}</p>{% endif %}
+        {% if m.body and m.official and '\n\n' in m.body %}{% set parts = m.body.split('\n\n', 1) %}<p class="msg-t msg-official"><b class="msg-official-t">{{ parts[0] }}</b>{{ parts[1] }}</p>
+        {% elif m.body %}<p class="msg-t" translate="no">{{ m.body|mentions }}</p>{% endif %}
       {% endif %}
       <span class="msg-meta"><time datetime="{{ m.created_at }}">{{ m.created_at|hm }}</time>
         {%- if mine and not m.deleted %}<i class="tick t-{{ m.tick }}" data-tick aria-label="{{ {'sent': 'Enviada', 'delivered': 'Entregue', 'read': 'Lida'}[m.tick] }}">

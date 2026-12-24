@@ -602,7 +602,7 @@ def login():
                 "_form": f"Demasiadas tentativas. Tenta de novo dentro de {current_app.config['LOGIN_LOCK_MINUTES']} minutos."}), 429
 
         user = get_db().execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
-        if not user or not check_password_hash(user["password_hash"], password) or user["status"] == "eliminada":
+        if not user or user["official"] or not check_password_hash(user["password_hash"], password) or user["status"] == "eliminada":
             record_failed_attempt(email)
             log_action(user["id"] if user else None, "LOGIN_FAILED", email)
             errs = {"email": "Escreve o teu email."} if not email else {"password": "Email ou palavra-passe incorretos. Confirma e tenta de novo."}

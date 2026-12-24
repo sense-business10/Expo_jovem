@@ -186,3 +186,36 @@ def follow_counts(user_id):
 
 def following_ids(user_id):
     return {r[0] for r in get_db().execute("SELECT followed_id FROM follows WHERE follower_id = ?", (user_id,))}
+
+
+# ------------------------------------------------------------------ Conta oficial (comunicados)
+OFFICIAL_NAME = "Expo Empodera+"
+OFFICIAL_AVATAR = "oficial-expo-empodera.png"
+OFFICIAL_EMAIL = "oficial@expoempodera.invalid"  # endereço que não existe: ninguém recebe códigos nem entra nesta conta
+
+
+def official_account(create=True):
+    """A conta «Expo Empodera+» com selo de verificação. Não é de nenhuma pessoa: só envia comunicados."""
+    import secrets
+    import shutil
+    from pathlib import Path
+    from flask import current_app
+    from werkzeug.security import generate_password_hash
+    db = get_db()
+    row = db.execute("SELECT * FROM users WHERE official = 1 ORDER BY id LIMIT 1").fetchone()
+    if row or not create:
+        return row
+    try:
+        dest = Path(current_app.config["UPLOAD_FOLDER"]) / OFFICIAL_AVATAR
+        if not dest.exists():
+            shutil.copyfile(Path(current_app.static_folder) / "img" / "icon-512.png", dest)
+    except OSError:
+        pass
+    db.execute(
+        """INSERT INTO users (full_name, email, password_hash, role, status, official, verified, email_confirmed,
+                              avatar, in_directory, password_set, bio)
+           VALUES (?, ?, ?, 'admin', 'ativa', 1, 1, 1, ?, 0, 0, ?)""",
+        (OFFICIAL_NAME, OFFICIAL_EMAIL, generate_password_hash(secrets.token_urlsafe(48)), OFFICIAL_AVATAR,
+         "Conta oficial da Expo Empodera+. Comunicados importantes para toda a comunidade."))
+    db.commit()
+    return db.execute("SELECT * FROM users WHERE official = 1 ORDER BY id LIMIT 1").fetchone()

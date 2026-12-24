@@ -132,6 +132,13 @@ def _migrate(db):
         db.execute("ALTER TABLE users ADD COLUMN notif_seen_msg INTEGER NOT NULL DEFAULT 0")  # mensagens no sino
     if "avatar" not in ucols:
         db.execute("ALTER TABLE users ADD COLUMN avatar TEXT")
+    if "official" not in ucols:
+        db.execute("ALTER TABLE users ADD COLUMN official INTEGER NOT NULL DEFAULT 0")
+    db.execute("""CREATE TABLE IF NOT EXISTS announcements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, body TEXT NOT NULL,
+        feedback_id INTEGER REFERENCES users(id) ON DELETE SET NULL, recipients INTEGER NOT NULL DEFAULT 0,
+        emailed INTEGER NOT NULL DEFAULT 0, author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
     for col in ("email_code_hash", "email_code_expires", "email_code_sent_at"):
         if col not in ucols:
             db.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")

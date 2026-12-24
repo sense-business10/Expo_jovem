@@ -1,0 +1,65 @@
+{% extends "admin/_layout.html" %}
+{% from "partials/macros.html" import csrf %}
+{% from "admin/_ui.html" import i, empty %}
+{% block title %}Comunicados — Administração Expo Empodera+{% endblock %}
+{% block heading %}Comunicados{% endblock %}
+{% block lead %}Uma mensagem da conta oficial «Expo Empodera+», com selo de verificação, nas Conversas de todas as contas ativas.{% endblock %}
+{% block admin %}
+<div class="adm-grid ann">
+  <section class="adm-card">
+    <form method="post" novalidate class="ann-form">
+      {{ csrf() }}
+      <label class="adm-label" for="ann-title">Título</label>
+      <input id="ann-title" type="text" name="title" maxlength="120" value="{{ values.title }}" placeholder="Ex.: Novidades na Expo Empodera+"{{ finv('title', errors) }}>
+      {{ ferr('title', errors) }}
+      <label class="adm-label" for="ann-body">Mensagem</label>
+      <textarea id="ann-body" name="body" rows="12" maxlength="2500" placeholder="O que queres dizer a toda a comunidade."{{ finv('body', errors) }}>{{ values.body }}</textarea>
+      {{ ferr('body', errors) }}
+      <label class="adm-label" for="ann-fb">Quem recebe o feedback <small>(opcional: link do perfil, número da conta ou email)</small></label>
+      <input id="ann-fb" type="text" name="feedback" maxlength="200" value="{{ values.feedback }}" placeholder="Ex.: /pessoa/2"{{ finv('feedback', errors) }}>
+      {{ ferr('feedback', errors) }}
+      <label class="check ann-check"><input type="checkbox" name="email" value="1"{{ ' checked' if values.email == '1' }}{{ ' disabled' if not mail_on }}>
+        <span>Enviar também por email ({{ n_email }} {{ 'conta' if n_email == 1 else 'contas' }}){% if not mail_on %} · o email não está configurado{% endif %}</span></label>
+      {% if preview %}
+      <label class="check ann-check ann-confirm"><input type="checkbox" name="confirm" value="1"{{ finv('confirm', errors) }}>
+        <span>Confirmo: enviar a <b>{{ n_people }} {{ 'conta' if n_people == 1 else 'contas' }}</b>. Depois de enviado não se pode apagar.</span></label>
+      {{ ferr('confirm', errors) }}
+      {% endif %}
+      <div class="ann-act">
+        <button class="adm-btn adm-btn-ghost" type="submit" name="action" value="preview">Pré-visualizar</button>
+        {% if preview %}<button class="adm-btn adm-btn-ok" type="submit" name="action" value="send">Enviar a todas as contas</button>{% endif %}
+      </div>
+    </form>
+  </section>
+
+  <section class="adm-card ann-prev" aria-label="Como vai aparecer">
+    <header class="adm-card-h"><h2>Como aparece nas Conversas</h2><span class="adm-card-note">{{ n_people }} contas ativas</span></header>
+    <div class="ann-phone">
+      <div class="ann-who">
+        <span class="avatar has-photo"><img src="{{ url_for('static', filename='img/icon-192.png') }}" alt="" width="40" height="40"></span>
+        <span><b>Expo Empodera+{% include "partials/verified.html" %}</b><small>Conta oficial verificada</small></span>
+      </div>
+      <div class="ann-bub">
+        {% if values.title or values.body %}
+        <p class="msg-t"><b class="msg-official-t">{{ values.title }}</b>{{ values.body }}{% if fb %}
+
+Envia o teu feedback a {{ fb.full_name }}: toca no botão por baixo desta conversa.{% endif %}</p>
+        {% else %}<p class="ann-empty">Escreve o título e a mensagem e toca em Pré-visualizar.</p>{% endif %}
+      </div>
+      <p class="ann-foot">{% include "partials/verified.html" %} Conta oficial da Expo Empodera+: aqui recebes os comunicados importantes. Não é possível responder nesta conversa.</p>
+      {% if fb %}<span class="btn btn-primary ann-fbbtn">Enviar feedback a {{ fb.full_name }}</span>{% endif %}
+    </div>
+  </section>
+</div>
+
+<section class="adm-card ann-hist">
+  <header class="adm-card-h"><h2>Enviados</h2></header>
+  {% if history %}
+  <ul class="ann-list">
+    {% for a in history %}
+    <li><b>{{ a.title }}</b><small>{{ a.created_at|ago }} · {{ a.recipients }} contas{% if a.emailed %} · {{ a.emailed }} emails{% endif %}{% if a.feedback_name %} · feedback para {{ a.feedback_name }}{% endif %}</small></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="adm-more">Ainda não enviaste nenhum comunicado.</p>{% endif %}
+</section>
+{% endblock %}

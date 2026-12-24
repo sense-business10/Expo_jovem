@@ -505,6 +505,9 @@ def avatar(name):
                            (Path(name).name, Path(name).name)).fetchone()
     if not row or row["status"] in ("eliminada", "suspensa"):
         abort(404)
+    from models import OFFICIAL_AVATAR
+    if Path(name).name == OFFICIAL_AVATAR and not (Path(current_app.config["UPLOAD_FOLDER"]) / OFFICIAL_AVATAR).exists():
+        return send_from_directory(Path(current_app.static_folder) / "img", "icon-512.png", max_age=86400)
     resp = send_from_directory(current_app.config["UPLOAD_FOLDER"], Path(name).name, max_age=86400)
     resp.headers["Content-Disposition"] = "inline"
     return resp

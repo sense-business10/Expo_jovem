@@ -51,7 +51,7 @@ def current_user():
     if uid:
         row = get_db().execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
         # Sessão inválida se a conta foi suspensa/eliminada ou a palavra-passe mudou (2.5)
-        if row and row["status"] not in ("suspensa", "eliminada", "pendente_email") and row["session_version"] == session.get("sv"):
+        if row and not row["official"] and row["status"] not in ("suspensa", "eliminada", "pendente_email") and row["session_version"] == session.get("sv"):
             g.user = row
         else:
             session.clear()

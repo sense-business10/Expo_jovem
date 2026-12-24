@@ -56,7 +56,8 @@ CREATE TABLE IF NOT EXISTS users (
     service         TEXT,                             -- o serviço que oferece (pesquisa de profissionais)
     service_photos  TEXT,                             -- fotos do serviço, separadas por vírgulas (até 6)
     in_directory    INTEGER NOT NULL DEFAULT 1,       -- aparece na pesquisa de profissionais e fornecedores
-    profile_done    INTEGER NOT NULL DEFAULT 1        -- 0 = criou conta em 3 passos e ainda falta o nome e a idade
+    profile_done    INTEGER NOT NULL DEFAULT 1,       -- 0 = criou conta em 3 passos e ainda falta o nome e a idade
+    official        INTEGER NOT NULL DEFAULT 0        -- 1 = conta oficial «Expo Empodera+» (só envia comunicados; ninguém entra nela)
 );
 
 CREATE TABLE IF NOT EXISTS guardians (
@@ -313,4 +314,15 @@ CREATE TABLE IF NOT EXISTS message_reactions (
     emoji       TEXT NOT NULL,
     created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (message_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS announcements (           -- comunicados enviados pela conta oficial a todas as contas
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    title         TEXT NOT NULL,
+    body          TEXT NOT NULL,
+    feedback_id   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    recipients    INTEGER NOT NULL DEFAULT 0,
+    emailed       INTEGER NOT NULL DEFAULT 0,
+    author_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

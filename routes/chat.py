@@ -88,7 +88,7 @@ def _rate_ok(user_id, limit=30, window=60):
 
 def _others(conv_id, user_id):
     return get_db().execute(
-        """SELECT u.id, u.full_name, u.avatar, u.role, CASE WHEN COALESCE(u.show_active, 1) = 1 AND (SELECT COALESCE(show_active, 1) FROM users WHERE id = ?) = 1 THEN u.last_seen_at END AS last_seen_at, cm.role AS conv_role, cm.last_read_id,
+        """SELECT u.id, u.full_name, u.avatar, u.role, u.official, CASE WHEN COALESCE(u.show_active, 1) = 1 AND (SELECT COALESCE(show_active, 1) FROM users WHERE id = ?) = 1 THEN u.last_seen_at END AS last_seen_at, cm.role AS conv_role, cm.last_read_id,
                   cm.last_delivered_id, cm.accepted
            FROM conversation_members cm JOIN users u ON u.id = cm.user_id
            WHERE cm.conversation_id = ? AND cm.user_id != ? ORDER BY u.full_name""", (user_id, conv_id, user_id)).fetchall()
@@ -150,16 +150,16 @@ def _messages(conv_id, after=0, before=None, limit=PAGE):
     db = get_db()
     if before:
         rows = db.execute(
-            """SELECT * FROM (SELECT m.*, u.full_name, u.avatar, u.role FROM messages m LEFT JOIN users u ON u.id = m.sender_id
+            """SELECT * FROM (SELECT m.*, u.full_name, u.avatar, u.role, u.official FROM messages m LEFT JOIN users u ON u.id = m.sender_id
                WHERE m.conversation_id = ? AND m.id < ? ORDER BY m.id DESC LIMIT ?) ORDER BY id""",
             (conv_id, before, limit)).fetchall()
     elif after:
         rows = db.execute(
-            """SELECT m.*, u.full_name, u.avatar, u.role FROM messages m LEFT JOIN users u ON u.id = m.sender_id
+            """SELECT m.*, u.full_name, u.avatar, u.role, u.official FROM messages m LEFT JOIN users u ON u.id = m.sender_id
                WHERE m.conversation_id = ? AND m.id > ? ORDER BY m.id LIMIT 200""", (conv_id, after)).fetchall()
     else:
         rows = db.execute(
-            """SELECT * FROM (SELECT m.*, u.full_name, u.avatar, u.role FROM messages m LEFT JOIN users u ON u.id = m.sender_id
+            """SELECT * FROM (SELECT m.*, u.full_name, u.avatar, u.role, u.official FROM messages m LEFT JOIN users u ON u.id = m.sender_id
                WHERE m.conversation_id = ? ORDER BY m.id DESC LIMIT ?) ORDER BY id""", (conv_id, limit)).fetchall()
     return [dict(r) for r in rows]
 
@@ -581,8 +581,18 @@ def room(conv_id):
         other = get_db().execute("SELECT * FROM users WHERE id = ?", (peer["id"],)).fetchone()
         ok, why = can_message(user, other)
         blocked = None if ok else why
+    official = bool(peer and peer["official"])
+    feedback = None
+    if official:
+        blocked = "Conta oficial da Expo Empodera+: aqui recebes os comunicados importantes."
+        from db import get_setting
+        fid = get_setting("official_feedback_user")
+        if fid and fid.isdigit():
+            row = get_db().execute("SELECT id, full_name, status FROM users WHERE id = ? AND status = 'ativa' AND official = 0",
+                                   (int(fid),)).fetchone()
+            feedback = row if row and row["id"] != user["id"] else None
     return render_template(
-        "chat/room.html", conv=conv, me=me, others=others, peer=peer, title=_title(conv, others),
+        "chat/room.html", conv=conv, me=me, others=others, peer=peer, title=_title(conv, others), official=official, feedback=feedback,
         html=_render_msgs(msgs, user, others, conv), last_id=msgs[-1]["id"] if msgs else 0,
         first_id=msgs[0]["id"] if msgs else 0, has_older=len(msgs) >= PAGE, online=bool(peer) and is_online(peer["last_seen_at"]),
         reactions=REACTIONS, blocked=blocked or (None if can_send(conv, me) else "Só os administradores podem enviar mensagens."))

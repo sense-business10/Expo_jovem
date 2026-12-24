@@ -31,7 +31,7 @@ def mail_configured(cfg):
     return bool(cfg.get("MAIL_FROM")) and bool(cfg.get("BREVO_API_KEY") or _apps_script(cfg) or cfg.get("MAIL_SERVER"))
 
 
-def build_message(cfg, to, subject, link, intro, button, code=None, heading=None):
+def build_message(cfg, to, subject, link, intro, button, code=None, heading=None, footer=None):
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = formataddr(("Expo Empodera+", cfg["MAIL_FROM"]))
@@ -39,7 +39,8 @@ def build_message(cfg, to, subject, link, intro, button, code=None, heading=None
     msg["Message-ID"] = make_msgid(domain=cfg["MAIL_FROM"].split("@")[-1])
     heading = heading or subject.split(" — ")[0]
     code_txt = f"O teu código: {code}\n(válido durante 30 minutos)\n\nOu abre este link: " if code else f"{button}: "
-    text = f"{intro}\n\n{code_txt}{link}\n\nSe não foste tu, podes ignorar este email.\n\n— Equipa Expo Empodera+"
+    footer = footer or "Se não foste tu, podes ignorar este email."
+    text = f"{intro}\n\n{code_txt}{link}\n\n{footer}\n\n— Equipa Expo Empodera+"
     msg.set_content(text)
     code_html = (f'<p style="margin:0 0 6px;font-size:13px;color:#8b7f8e">O teu código</p>'
                  f'<p style="margin:0 0 6px;font-size:34px;letter-spacing:8px;font-weight:bold;color:#1f1420;font-family:Menlo,Consolas,monospace">{escape(code)}</p>'
@@ -50,11 +51,11 @@ def build_message(cfg, to, subject, link, intro, button, code=None, heading=None
 <tr><td style="background:{BRAND};padding:20px 28px;color:#ffffff;font-size:18px;font-weight:bold">Expo Empodera+</td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;color:#1f1420">{escape(heading)}</h1>
-<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#43384a">{escape(intro)}</p>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#43384a">{str(escape(intro)).replace(chr(10), "<br>")}</p>
 {code_html}<a href="{escape(link)}" style="display:inline-block;background:{BRAND};color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 22px;border-radius:12px">{escape(button)}</a>
 <p style="margin:22px 0 0;font-size:12px;line-height:1.5;color:#8b7f8e">Se o botão não abrir, copia este link para o navegador:<br><span style="word-break:break-all">{escape(link)}</span></p>
 </td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #ece4ea;font-size:12px;color:#8b7f8e">Se não foste tu, podes ignorar este email. · Expo Empodera+, mercado digital de ideias, Angola</td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #ece4ea;font-size:12px;color:#8b7f8e">{escape(footer)} · Expo Empodera+, mercado digital de ideias, Angola</td></tr>
 </table></td></tr></table></body></html>"""
     msg.add_alternative(html, subtype="html")
     return msg

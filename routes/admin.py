@@ -38,6 +38,7 @@ ACTION_LABELS = {
     "DATA_EXPORT": ("Exportou os próprios dados", "conta"),
     "NOTIFY_PREFS": ("Alterou as notificações", "conta"),
     "LOGIN_SUCCESS": ("Entrou na conta", "sessao"),
+    "ANNOUNCEMENT_SENT": ("Comunicado enviado a todas as contas", "admin"),
     "OAUTH_LINK": ("Ligou a conta Google ou Apple", "sessao"),
     "LOGIN_FAILED": ("Tentativa de entrada falhada", "sessao"),
     "LOGOUT": ("Saiu da conta", "sessao"),
@@ -513,3 +514,109 @@ def audit():
         (*params, per + 1, (page - 1) * per)).fetchall()
     return render_template("admin/audit.html", rows=rows[:per], more=len(rows) > per, page=page,
                            grupo=grupo, q=q, groups=AUDIT_GROUPS)
+
+
+# ------------------------------------------------------------------ Comunicados (conta oficial)
+
+def _feedback_user(raw):
+    """Aceita o link do perfil (/pessoa/2), o número da conta ou o email. Devolve a conta, se puder receber mensagens."""
+    import re
+    raw = (raw or "").strip()
+    if not raw:
+        return None, ""
+    m = re.search(r"/pessoa/(\d+)", raw) or re.fullmatch(r"\s*(\d+)\s*", raw)
+    db = get_db()
+    if m:
+        row = db.execute("SELECT * FROM users WHERE id = ?", (int(m.group(1)),)).fetchone()
+    else:
+        row = db.execute("SELECT * FROM users WHERE lower(email) = lower(?)", (raw,)).fetchone()
+    if not row or row["status"] != "ativa" or row["official"] or row["role"] == "admin":
+        return None, "Não encontrámos uma conta ativa com esse link, número ou email."
+    return row, ""
+
+
+def _audience():
+    db = get_db()
+    users = db.execute("SELECT id, email, full_name FROM users WHERE status = 'ativa' AND role != 'admin' AND official = 0 "
+                       "ORDER BY id").fetchall()
+    return users
+
+
+def _email_all(cfg, logger, people, subject, body, link):
+    """Emails do comunicado, um de cada vez, em segundo plano (não bloqueia a página)."""
+    import threading
+    import time as _t
+    from mailer import build_message, deliver
+
+    def run():
+        sent = 0
+        for p in people:
+            try:
+                msg = build_message(cfg, p["email"], subject, link, body, "Abrir a mensagem na app", heading=subject,
+                                    footer="Recebes este comunicado porque tens conta na Expo Empodera+.")
+                sent += 1 if deliver(cfg, msg, logger) else 0
+            except Exception as exc:  # noqa: BLE001
+                logger.error("Comunicado: falha no email para %s: %s", p["email"], exc)
+            _t.sleep(0.4)
+        logger.info("Comunicado: %s de %s emails enviados", sent, len(people))
+    threading.Thread(target=run, daemon=True).start()
+
+
+@bp.route("/comunicados", methods=["GET", "POST"])
+@role_required("admin")
+def announcements():
+    """Mensagem da conta oficial «Expo Empodera+» (com selo) para as Conversas de todas as contas."""
+    from mailer import mail_configured
+    from models import official_account
+    from routes.chat import direct_conversation, post_message
+    db = get_db()
+    people = _audience()
+    with_email = [p for p in people if p["email"] and "@" in p["email"] and not p["email"].endswith(".invalid")]
+    values = {"title": "", "body": "", "feedback": "", "email": ""}
+    errors, preview, fb = {}, False, None
+    if request.method == "POST":
+        verify_csrf()
+        values = {"title": clean(request.form.get("title"), 120).strip(), "body": clean(request.form.get("body"), 2500).strip(),
+                  "feedback": clean(request.form.get("feedback"), 200).strip(), "email": request.form.get("email") or ""}
+        if len(values["title"]) < 4:
+            errors["title"] = "Escreve um título curto (é também o assunto do email)."
+        if len(values["body"]) < 20:
+            errors["body"] = "Escreve a mensagem."
+        fb, why = _feedback_user(values["feedback"])
+        if why:
+            errors["feedback"] = why
+        if not errors and request.form.get("action") == "send":
+            if request.form.get("confirm") != "1":
+                errors["confirm"] = "Confirma que queres enviar a todas as contas."
+            else:
+                me = current_user()
+                official = official_account()
+                text = values["title"] + "\n\n" + values["body"]
+                if fb:
+                    text += f"\n\nEnvia o teu feedback a {fb['full_name']}: toca no botão por baixo desta conversa."
+                n = 0
+                for p in people:
+                    cid, _why = direct_conversation(official, db.execute("SELECT * FROM users WHERE id = ?", (p["id"],)).fetchone())
+                    if cid:
+                        post_message(cid, official, text)
+                        n += 1
+                if fb:
+                    set_setting("official_feedback_user", str(fb["id"]))
+                emailed = 0
+                if values["email"] == "1" and mail_configured(current_app.config) and with_email:
+                    emailed = len(with_email)
+                db.execute("INSERT INTO announcements (title, body, feedback_id, recipients, emailed, author_id) VALUES (?, ?, ?, ?, ?, ?)",
+                           (values["title"], values["body"], fb["id"] if fb else None, n, emailed, me["id"]))
+                db.commit()
+                if emailed:
+                    _email_all(dict(current_app.config), current_app.logger, [dict(p) for p in with_email], values["title"],
+                               values["body"], url_for("chat.index", _external=True))
+                log_action(me["id"], "ANNOUNCEMENT_SENT", f"{values['title']} · {n} contas · {emailed} emails")
+                flash(f"Comunicado enviado a {n} contas" + (f" e a {emailed} emails." if emailed else "."), "success")
+                return redirect(url_for("admin.announcements"))
+        preview = not errors
+    history = db.execute("""SELECT a.*, u.full_name AS feedback_name FROM announcements a
+                            LEFT JOIN users u ON u.id = a.feedback_id ORDER BY a.id DESC LIMIT 20""").fetchall()
+    return render_template("admin/announcements.html", values=values, errors=errors, preview=preview, fb=fb,
+                           n_people=len(people), n_email=len(with_email), mail_on=mail_configured(current_app.config),
+                           history=history, official=official_account(create=False))

@@ -1891,4 +1891,9 @@ html[data-theme="escuro"] .as-say { color: #b9a9b4; }
 html[data-theme="escuro"] .as-say:hover { background: rgba(255,255,255,.08); color: #fff; }
 html[data-theme="escuro"] .as-msg.is-speaking .as-av { box-shadow: 0 0 0 2px #161116, 0 0 0 4px #e06bb4; }
 html[data-theme="escuro"] .as-voice-btn.is-on { color: #f0a6d3; border-color: #f0a6d3; }
+html[data-theme="escuro"] .ch-official { background: #161116; border-color: #2c232b; }
+html[data-theme="escuro"] .ann-phone { background: #1d161c; }
+html[data-theme="escuro"] .ann-bub { background: #241c23; border-color: #33293200; color: #f3ecf1; }
+html[data-theme="escuro"] .ann-confirm { background: #2b2316; border-color: #5a4720; color: #f3ecf1; }
+html[data-theme="escuro"] .msg-official-t { color: #fff; }
 

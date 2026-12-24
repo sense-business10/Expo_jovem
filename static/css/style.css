@@ -5166,3 +5166,37 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
   .as-voice-btn { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
   .as-voice-btn svg { width: 18px; height: 18px; }
 }
+
+/* ---------- Conta oficial «Expo Empodera+»: conversa só de leitura e comunicados ---------- */
+.ch-name b { display: inline-flex; align-items: center; gap: 4px; }
+.cl-top b .vbadge { margin-left: 3px; }
+.ch-official { flex: none; display: grid; gap: 10px; justify-items: center; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: #fff; border-top: 1px solid var(--line); text-align: center; }
+.ch-official p { display: flex; align-items: flex-start; gap: 7px; margin: 0; max-width: 46ch; color: var(--muted); font-size: .86rem; line-height: 1.45; text-align: left; }
+.ch-official p .vbadge { margin-top: 1px; }
+.ch-official-btn { width: 100%; max-width: 420px; justify-content: center; }
+.ann { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .ann { grid-template-columns: 1fr; } }
+.ann-form { display: grid; gap: 6px; }
+.ann-form input[type=text], .ann-form textarea { width: 100%; margin-bottom: 8px; }
+.ann-form textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
+.ann-form .adm-label small { font-weight: 500; color: var(--muted); }
+.ann-check { margin: 6px 0 2px; }
+.ann-confirm { padding: 12px; border-radius: 12px; background: #fff7e6; border: 1px solid #f3d9a4; color: var(--ink); }
+.ann-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ann-phone { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: #f6f1f4; }
+.ann-who { display: flex; align-items: center; gap: 10px; }
+.ann-who > span:last-child { display: grid; line-height: 1.25; }
+.ann-who b { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
+.ann-who small { color: var(--muted); font-size: .78rem; }
+.ann-bub { max-width: 92%; padding: 10px 13px; border-radius: 6px 18px 18px 18px; background: #fff; border: 1px solid var(--line); }
+.ann-bub .msg-t { display: block; }
+.ann-empty { margin: 0; color: var(--muted); font-size: .9rem; }
+.ann-foot { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.ann-fbbtn { justify-content: center; pointer-events: none; }
+.ann-hist { margin-top: 16px; }
+.ann-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.ann-list li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.ann-list li:first-child { border-top: 0; }
+.ann-list small { color: var(--muted); }
+.msg-official-t { display: block; margin-bottom: 2px; font-size: 1rem; color: var(--ink); }
