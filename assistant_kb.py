@@ -116,7 +116,7 @@ KB = [
      "q": "Como funciona o que aparece no Início?",
      "keys": ["como funciona o inicio", "o que aparece no inicio", "o que e o para ti", "como funciona o algoritmo", "algoritmo da app", "para ti", "recomendado para ti", "recomendacoes", "algoritmo",
               "feed", "ordem das publicacoes", "porque aparece", "publicacoes mudam", "mudam de lugar", "da minha area"],
-     "a": ["Cada publicação tem um tema profissional: a IA vê a imagem e lê o texto (por exemplo Tecnologia e programação, Eletricidade e energia, Beleza e estética). O Início mostra primeiro as publicações do mesmo tema da tua área ou curso, do teu serviço e do que costumas gostar, e das pessoas que segues. Essas têm a marca «Para ti» com o tema.",
+     "a": ["Cada publicação tem um tema profissional: a IA vê a imagem e lê o texto (por exemplo Tecnologia e programação, Eletricidade e energia, Beleza e estética). O Início mostra primeiro as publicações do mesmo tema da tua área ou curso, do teu serviço e do que costumas gostar, e das pessoas que segues. Essas têm a marca «Para ti» com o tema; pelo meio vêm as de áreas próximas («Área próxima»), e os temas sem relação com a tua área ficam só no fim. A IA também lê o teu perfil, e no Início aparecem «Pessoas da tua área» para seguires.",
            "Pelo meio aparecem também publicações de outras áreas, para descobrires coisas novas. Sempre que atualizas a página a ordem muda, e «Ver mais publicações» continua sem repetir. Para afinar as recomendações, completa a tua área e o teu serviço em Editar perfil."],
      "links": [("Editar perfil", "dashboard.profile", {})]},
     {"id": "online", "for": "todos",

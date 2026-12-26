@@ -1960,4 +1960,8 @@ html[data-theme="escuro"] .mn-tt .mn-list > * + * { border-top: 0; }
 html[data-theme="escuro"] .post-why { color: #f0a6d3; }
 html[data-theme="escuro"] .on-av .avatar-lg { box-shadow: none; }
 html[data-theme="escuro"] .pr-dot { box-shadow: 0 0 0 3px #161116; }
+html[data-theme="escuro"] .hp-card { background: #1d161c; border-color: #2c232b; }
+html[data-theme="escuro"] .hp-who { color: #f3ecf1; }
+html[data-theme="escuro"] .hp-who small { color: #cbbcc6; }
+html[data-theme="escuro"] .hp-av .pr-dot { box-shadow: 0 0 0 3px #1d161c; }
 

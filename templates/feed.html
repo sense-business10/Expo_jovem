@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import expo_icon, opp_row, post with context %}
 {% from "partials/expo_art.html" import expo_art %}
+{% from "social/_follow.html" import follow_btn with context %}
 {% block title %}Início — Expo Empodera+{% endblock %}
 {% block body_class %}page-home{% endblock %}
 {% block content %}
@@ -130,6 +131,25 @@
         </section>
         {% endif %}
 
+        {% if area_people %}
+        <section class="hp" aria-labelledby="hp-h">
+          <div class="feed-head"><h2 id="hp-h">Pessoas da tua área</h2>{% if current_user.area %}<a href="{{ url_for('search.people', q=current_user.area) }}">Ver todas</a>{% endif %}</div>
+          <ul class="hp-row" data-hscroll>
+            {% for p in area_people %}
+            <li class="hp-card">
+              <a class="hp-who" href="{{ url_for('social.person', user_id=p.id) }}">
+                <span class="hp-av">{{ avatar_html(p.full_name, p.avatar, 'avatar-lg', p.id) }}{% if p.online %}<i class="pr-dot" aria-hidden="true"></i>{% endif %}</span>
+                <b translate="no">{{ p.full_name }}{% if p.verified %}{{ vbadge(13) }}{% endif %}</b>
+                <small>{{ p.area }}</small>
+                {% if p.province %}<small class="hp-loc">{{ p.province }}</small>{% endif %}
+              </a>
+              {{ follow_btn(p.id, 'is-sm') }}
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+
         <section class="hm-feed" aria-label="Publicações">
           {% if posts %}
           {% if pinned %}
@@ -140,7 +160,7 @@
           {% elif pin_missing %}
           <p class="hm-pin-gone">A publicação partilhada já não está disponível.</p>
           {% endif %}
-          <div class="post-feed">{% for p in posts %}{{ post(p, ('Para ti · ' ~ for_you[p.id]) if p.id in for_you else '') }}{% endfor %}</div>
+          <div class="post-feed">{% for p in posts %}{{ post(p, for_you.get(p.id, '')) }}{% endfor %}</div>
           {% if has_more %}
           <a class="hm-more" data-more href="{{ url_for('main.home', expo=expo or None, pagina=page + 1, s=seed) }}">Ver mais publicações</a>
           {% endif %}

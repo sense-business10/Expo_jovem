@@ -162,6 +162,9 @@ def _migrate(db):
         user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
         stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5), comment TEXT,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (announcement_id, user_id))""")
+    for col in ("topics", "topics_near", "topics_src", "topics_ai_at"):  # temas do perfil (Início e pessoas da área)
+        if ucols and col not in ucols:
+            db.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")
     mcols2 = {r[1] for r in db.execute("PRAGMA table_info(messages)").fetchall()}
     if mcols2 and "announcement_id" not in mcols2:
         db.execute("ALTER TABLE messages ADD COLUMN announcement_id INTEGER")

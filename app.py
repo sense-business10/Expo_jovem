@@ -42,7 +42,9 @@ def create_app(config_class=Config):
                 send_scheduled(app.logger)
             except Exception as exc:  # noqa: BLE001 - nunca impede a app de arrancar
                 app.logger.error("Comunicados automáticos: %s", exc)
-        try:  # a IA vê as publicações que ainda não têm tema (em segundo plano; só com a chave da Groq)
+        try:  # temas dos perfis (rápido, pelas palavras) e, em segundo plano, a IA a ler perfis e publicações
+            import topics
+            topics.refresh_all(db.get_db())
             from topics_ai import backfill_later
             backfill_later(app)
         except Exception as exc:  # noqa: BLE001

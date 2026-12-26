@@ -77,7 +77,7 @@ TOPICS = {
         "transport", "logistic", "entrega", "entregas", "taxi", "taxis", "motorist", "mototaxi", "kupapata", "camiao",
         "frete", "mudanc", "estafet", "delivery", "condutor", "boleia")),
     "ambiente": ("Ambiente e reciclagem", (
-        "ambient", "reciclag", "reciclar", "reciclad", "lixo", "residuo", "sustentab", "ecolog", "clima", "climatic",
+        "ambient", "reciclag", "reciclar", "reciclad", "lixo", "residuo", "sustentab", "ecolog", "=clima", "climatic", "mudancas climaticas",
         "florest", "arvore", "arvores", "agua potavel", "saneamento", "plastico", "limpeza")),
     "turismo": ("Turismo e eventos", (
         "turism", "turist", "hotel", "hoteis", "hotelar", "hospedag", "viagens", "evento", "eventos", "casament", "festa",
@@ -102,36 +102,73 @@ TOPICS = {
 }
 LABEL = {k: v[0] for k, v in TOPICS.items()}
 
-# para cada tema: as palavras soltas (início de palavra) e as expressões (várias palavras, procuradas no texto todo)
-_ROOTS = {k: tuple(r for r in v[1] if " " not in r) for k, v in TOPICS.items()}
-# «=palavra»: só a palavra inteira (ou com «s»), para «banda» não apanhar «bandeira» nem «motor» apanhar «motorista»
-_PHRASES = {k: tuple(r for r in v[1] if " " in r) for k, v in TOPICS.items()}
+# Áreas próximas: o que também interessa a quem é de um tema (um eletricista vê construção e mecânica; um programador
+# vê design, marketing digital e ciência), sem cair em temas que não têm nada a ver (manicure para um programador).
+ADJACENT = {
+    "tecnologia": ("eletricidade", "design", "marketing", "ciencia", "jogos", "fotografia"),
+    "eletricidade": ("tecnologia", "construcao", "mecanica", "ambiente", "seguranca"),
+    "beleza": ("moda", "saude"),
+    "moda": ("beleza", "design", "comercio"),
+    "culinaria": ("agricultura", "turismo", "comercio"),
+    "agricultura": ("ambiente", "culinaria", "comercio", "ciencia"),
+    "saude": ("ciencia", "social", "desporto"),
+    "educacao": ("ciencia", "linguas", "escrita", "social"),
+    "direito": ("financas", "social"),
+    "financas": ("comercio", "direito", "tecnologia"),
+    "comercio": ("financas", "marketing", "transporte"),
+    "marketing": ("design", "comercio", "fotografia", "tecnologia"),
+    "design": ("marketing", "fotografia", "moda", "tecnologia"),
+    "fotografia": ("design", "marketing", "musica"),
+    "musica": ("fotografia", "turismo"),
+    "desporto": ("saude", "educacao"),
+    "construcao": ("eletricidade", "mecanica", "minas"),
+    "mecanica": ("transporte", "eletricidade", "construcao"),
+    "transporte": ("mecanica", "comercio"),
+    "ambiente": ("agricultura", "ciencia", "social"),
+    "turismo": ("culinaria", "musica", "comercio"),
+    "social": ("educacao", "saude", "ambiente"),
+    "ciencia": ("tecnologia", "educacao", "saude", "ambiente"),
+    "minas": ("construcao", "ambiente", "ciencia"),
+    "linguas": ("educacao", "escrita"),
+    "escrita": ("educacao", "linguas"),
+    "jogos": ("tecnologia", "design"),
+    "seguranca": ("tecnologia", "eletricidade"),
+}
 
 
-def _words(text):
-    return [w for w in re.split(r"[^a-z0-9-]+", norm(text or "")) if w]
+def _compile(roots):
+    """Uma expressão por tema: inícios de palavra e, para as raízes curtas ou com «=», a palavra inteira (com «s»)."""
+    pref, whole, phrases = [], [], []
+    for r in roots:
+        if " " in r:
+            phrases.append(re.escape(r))
+        elif r.startswith("=") or len(r) <= 4:
+            whole.append(re.escape(r.lstrip("=")))
+        else:
+            pref.append(re.escape(r))
+    alts = []
+    if pref:
+        alts.append(r"(?<![a-z0-9])(?:" + "|".join(sorted(pref, key=len, reverse=True)) + r")[a-z0-9-]*")
+    if whole:
+        alts.append(r"(?<![a-z0-9])(?:" + "|".join(sorted(whole, key=len, reverse=True)) + r")s?(?![a-z0-9])")
+    single = re.compile("|".join(alts)) if alts else None
+    multi = re.compile(r"(?<![a-z0-9])(?:" + "|".join(phrases) + r")(?![a-z0-9])") if phrases else None
+    return single, multi
+
+
+_RX = {k: _compile(v[1]) for k, v in TOPICS.items()}
 
 
 def classify(text):
-    """{tema: quantas vezes aparece} para um texto."""
+    """{tema: força} para um texto (cada palavra conta 1; cada expressão de várias palavras conta 2)."""
     if not text:
         return {}
-    words = _words(text)
-    flat = " " + " ".join(words) + " "
+    t = " ".join(re.split(r"[^a-z0-9-]+", norm(text)))
     out = {}
-    for key, roots in _ROOTS.items():
-        n = 0
-        for w in words:
-            for r in roots:
-                # raiz curta (até 4 letras, como «app», «moda», «pao») ou marcada com «=» só vale como palavra inteira
-                whole = r.startswith("=") or len(r) <= 4
-                rr = r.lstrip("=")
-                if (w == rr or w == rr + "s") if whole else w.startswith(rr):
-                    n += 1
-                    break
-        for ph in _PHRASES[key]:
-            if " " + ph in flat:
-                n += 2
+    for key, (single, multi) in _RX.items():
+        n = len(single.findall(t)) if single else 0
+        if multi:
+            n += 2 * len(multi.findall(t))
         if n:
             out[key] = n
     return out
@@ -171,3 +208,49 @@ def user_topics(user, liked=None):
 
 def labels(keys):
     return [LABEL[k] for k in keys if k in LABEL]
+
+
+# ------------------------------------------------------------------ temas guardados de cada perfil
+def profile_sig(user):
+    """O texto do perfil que dá os temas; quando muda, os temas são refeitos (e a IA volta a ler o perfil)."""
+    keys = user.keys() if hasattr(user, "keys") else user
+    return "|".join(str((user[k] if k in keys else "") or "").strip() for k in ("area", "service", "interest_area", "bio"))
+
+
+def near_of(main):
+    near = []
+    for t in main:
+        for n in ADJACENT.get(t, ()):
+            if n not in main and n not in near:
+                near.append(n)
+    return near
+
+
+def refresh_user(db, user, on_change=None):
+    """Garante que users.topics/topics_near correspondem ao perfil atual. Devolve (temas, próximos)."""
+    sig = profile_sig(user)
+    keys = user.keys()
+    if "topics_src" in keys and user["topics_src"] == sig:
+        main = [t for t in (user["topics"] or "").split(",") if t in TOPICS]
+        near = [t for t in (user["topics_near"] or "").split(",") if t in TOPICS]
+        return main, near
+    scores = user_topics(user)
+    main = [k for k, _ in sorted(scores.items(), key=lambda x: -x[1])][:4]
+    near = near_of(main)
+    db.execute("UPDATE users SET topics = ?, topics_near = ?, topics_src = ?, topics_ai_at = NULL WHERE id = ?",
+               (",".join(main), ",".join(near), sig, user["id"]))
+    db.commit()
+    if on_change and sig.strip("|"):
+        on_change(user["id"])
+    return main, near
+
+
+def refresh_all(db):
+    """Ao arrancar: temas de todos os perfis que ainda não os têm ou que mudaram."""
+    n = 0
+    for u in db.execute("SELECT id, area, service, interest_area, bio, topics, topics_near, topics_src FROM users "
+                        "WHERE official = 0").fetchall():
+        if u["topics_src"] != profile_sig(u):
+            refresh_user(db, u)
+            n += 1
+    return n

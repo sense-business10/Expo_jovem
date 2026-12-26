@@ -72,8 +72,10 @@ def home():
     greeting = "Bom dia" if 5 <= hour < 12 else ("Boa tarde" if hour < 19 else "Boa noite")
     from presence import active_now
     online = active_now(user, limit=20) if user and page == 1 and not expo else []
+    from feed_rank import people_for
+    area_people = people_for(user, 12, seed) if user and page == 1 and not expo and user["role"] != "admin" else []
     return render_template("feed.html", posts=posts, has_more=has_more, page=page, expo=expo, pinned=pinned,
-                           seed=seed, for_you=for_you,
+                           seed=seed, for_you=for_you, area_people=area_people,
                            pin_missing=bool(pin) and not pinned, online=online,
                            closing=closing, expo_counts=counts, greeting=greeting, staff=staff)
 
