@@ -1955,4 +1955,6 @@ html[data-theme="escuro"] .mn-tt .mn-list, html[data-theme="escuro"] .mn-tt .mn-
 html[data-theme="escuro"] .mn-tt .drawer-panel, html[data-theme="escuro"] .mn-tt .mn-view { background: var(--sheet); }
 html[data-theme="escuro"] .mn-tt .mn-list > * + * { border-top: 0; }
 html[data-theme="escuro"] .post-why { color: #f0a6d3; }
+html[data-theme="escuro"] .on-av .avatar-lg { box-shadow: none; }
+html[data-theme="escuro"] .pr-dot { box-shadow: 0 0 0 3px #161116; }
 

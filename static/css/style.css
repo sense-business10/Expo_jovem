@@ -5460,3 +5460,10 @@ body.page-notif { background: var(--sheet); }
 /* Início: publicação recomendada pela área de quem vê */
 .post-why { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 16px 0; color: var(--brand); font-size: .78rem; font-weight: 700; letter-spacing: .01em; }
 .post-why svg { flex: none; }
+
+/* «Online agora» e listas de pessoas: só a foto redonda e um único ponto verde, sem anel verde por trás */
+.on-av, .pr-av { position: relative; display: inline-block; padding: 0; background: none; border-radius: 50%; line-height: 0; }
+.on-av .avatar-lg { box-shadow: none; }
+.on-av .avatar[data-uid]::after, .pr-av .avatar[data-uid]::after { display: none; }
+.on-av .pr-dot { right: 1px; bottom: 1px; width: 15px; height: 15px; box-shadow: 0 0 0 3px var(--bg, #fff); }
+.on-name { display: block; }
