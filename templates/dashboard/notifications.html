@@ -4,32 +4,26 @@
 {% block app_back %}{{ url_for('main.home') }}{% endblock %}
 {% block body_class %}page-settings page-notif{% endblock %}
 {% block content %}
-{% set fresh = items|selectattr('new')|list %}
-{% set older = items|rejectattr('new')|list %}
+{% set PILL = {'message': ('Mensagem', 'p-brand'), 'contact': ('Novo pedido', 'p-wait'), 'answer': ('Aceite', 'p-ok'),
+                'declined': ('Recusado', 'p-no'), 'comment': ('Comentário', 'p-info'), 'reply': ('Resposta', 'p-info'),
+                'like': ('Gosto', 'p-like'), 'clike': ('Gosto', 'p-like'), 'follow': ('Seguidor', 'p-brand'),
+                'share': ('Partilha', 'p-info'), 'rejected': ('Por corrigir', 'p-no')} %}
 {% macro nrow(n) -%}
-<a class="nt{{ ' is-new' if n.new }}" href="{{ n.url }}">
-  {% if n.actor %}
-  <span class="nt-av">{{ avatar_html(n.actor, n.avatar) }}<span class="nt-kind k-{{ n.kind }}" aria-hidden="true">
-    {%- if n.kind in ('like', 'clike') %}<svg viewBox="0 0 24 24" width="11" height="11"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>
-    {%- elif n.kind == 'follow' %}<svg viewBox="0 0 24 24" width="11" height="11"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm-8 9a8 8 0 0 1 16 0z"/></svg>
-    {%- elif n.kind in ('comment', 'reply', 'message') %}<svg viewBox="0 0 24 24" width="11" height="11"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
-    {%- elif n.kind in ('contact', 'share') %}<svg viewBox="0 0 24 24" width="11" height="11"><path fill="currentColor" d="M21.4 2.6 3.3 9.3a1 1 0 0 0 .1 1.9l6.9 2.2 2.2 6.9a1 1 0 0 0 1.9.1z"/></svg>
-    {%- elif n.kind == 'answer' %}<svg viewBox="0 0 24 24" width="11" height="11"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-    {%- else %}<svg viewBox="0 0 24 24" width="11" height="11"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" d="M7 7l10 10M17 7L7 17"/></svg>{% endif -%}
-  </span></span>
-  {% else %}
-  <span class="nt-av nt-sys k-{{ n.kind }}"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="44" height="44"></span>
-  {% endif %}
-  <span class="nt-txt">
-    {% if n.actor %}<b>{{ n.actor }}</b> {{ n.text }}{% if n.title %} <b>«{{ n.title }}»</b>{% endif %}{% if n.note %}<em class="nt-note">“{{ n.note }}”</em>{% endif %}{% else %}<b>«{{ n.title }}»</b> {{ n.text }}{% endif %}
-    <small>{{ n.at|ago }}</small>
+{% set pill = PILL.get(n.kind, ('Novidade', 'p-brand')) %}
+<a class="ntc{{ ' is-new' if n.new }}" href="{{ n.url }}">
+  <span class="ntc-dot" aria-hidden="true"></span>
+  <span class="ntc-body">
+    <b class="ntc-t">{{ n.actor or 'Expo Empodera+' }}</b>
+    <span class="ntc-x">{{ n.text }}{% if n.title %} «{{ n.title }}»{% endif %}</span>
+    {% if n.note %}<span class="ntc-note">“{{ n.note }}”</span>{% endif %}
+    <span class="ntc-foot"><span class="ntc-pill {{ pill[1] }}">{{ pill[0] }}</span><small>{{ n.at|ago }}</small></span>
   </span>
-  {% if n.new %}<span class="nt-dot" aria-label="Nova"></span>{% endif %}
+  {% if n.new %}<span class="sr-only">Nova</span>{% endif %}
 </a>
 {%- endmacro %}
 <div class="st">
   <div class="container st-wrap">
-    <header class="st-head"><h1>Notificações</h1><p>Mensagens, gostos, comentários, seguidores e respostas.</p></header>
+    <header class="st-head"><h1>Notificações</h1><p>Acompanha as mensagens, os pedidos e as novidades das tuas publicações.</p></header>
     {% if not items %}
     <div class="empty-soft nt-empty">
       <span class="sent-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span>
@@ -38,14 +32,11 @@
       <a class="btn btn-primary" href="{{ url_for('main.home') }}">Ver publicações</a>
     </div>
     {% endif %}
-    {% if fresh %}
-    <h2 class="pf-label">Novas</h2>
-    <div class="nt-list">{% for n in fresh %}{{ nrow(n) }}{% endfor %}</div>
-    {% endif %}
-    {% if older %}
-    <h2 class="pf-label">{{ 'Anteriores' if fresh else 'Recentes' }}</h2>
-    <div class="nt-list">{% for n in older %}{{ nrow(n) }}{% endfor %}</div>
-    {% endif %}
+    {% for n in items %}{% set day = n.at|day_label %}
+    {% if loop.changed(day) %}{% if not loop.first %}</div>{% endif %}<h2 class="ntc-day">{{ day }}</h2><div class="ntc-list">{% endif %}
+    {{ nrow(n) }}
+    {% if loop.last %}</div>{% endif %}
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

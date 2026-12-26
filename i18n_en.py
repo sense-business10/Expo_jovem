@@ -797,6 +797,11 @@ CATALOG = {
     "A publicação partilhada já não está disponível.": "The shared post is no longer available.",
     "Partilhaste uma publicação": "You shared a post", "Partilhou uma publicação": "Shared a post",
     "Escolhe pelo menos uma conversa ou pessoa.": "Choose at least one chat or person.",
+    "Sou o Assistente virtual e quero ajudar": "I'm the virtual assistant and I'm here to help", "Fala comigo": "Talk to me",
+    "Publicação": "Post", "Seguidor": "Follower", "A seguir": "Following", "HOJE": "TODAY", "ONTEM": "YESTERDAY",
+    "Acompanha as mensagens, os pedidos e as novidades das tuas publicações.": "Follow your messages, requests and what's new on your posts.",
+    "Mensagem": "Message", "Novo pedido": "New request", "Aceite": "Accepted", "Recusado": "Declined", "Comentário": "Comment",
+    "Resposta": "Reply", "Gosto": "Like", "Partilha": "Share", "Por corrigir": "Needs changes", "Novidade": "Update",
 }
 
 # Moldes para textos com nomes ou partes variáveis (regex -> inglês; {0}, {1}... são as partes capturadas)

@@ -20,13 +20,13 @@
       {% if activity %}<p class="ps-active{{ ' is-now' if activity == 'Ativo agora' }}" data-active-label="{{ person.id }}"><i aria-hidden="true"></i><span>{{ activity }}</span></p>{% endif %}
       {% if person.area %}<p class="ps-area">{{ person.area }}</p>{% endif %}
       <p class="ps-loc">{% if person.official %}Conta oficial da Expo Empodera+{% elif not person.area %}{{ ROLE_LABELS[person.role] }} · {% endif %}{% if not person.official %}{% if person.municipality %}{{ person.municipality }}, {% endif %}{{ person.province or '' }}{% endif %}</p>
-      <dl class="ps-stats">
-        <div><dd>{{ posts|length }}</dd><dt>{{ 'publicação' if posts|length == 1 else 'publicações' }}</dt></div>
-        <a href="{{ url_for('social.people', user_id=person.id, kind='seguidores') }}"><dd data-followers="{{ person.id }}">{{ counts.followers }}</dd><dt>{{ 'seguidor' if counts.followers == 1 else 'seguidores' }}</dt></a>
-        <a href="{{ url_for('social.people', user_id=person.id, kind='a-seguir') }}"><dd>{{ counts.following }}</dd><dt>a seguir</dt></a>
-      </dl>
     </div>
   </section>
+  <dl class="pf-stats ps-stats2">
+    <div><dd>{{ posts|length }}</dd><dt>{{ 'Publicação' if posts|length == 1 else 'Publicações' }}</dt></div>
+    <a href="{{ url_for('social.people', user_id=person.id, kind='seguidores') }}"><dd data-followers="{{ person.id }}">{{ counts.followers }}</dd><dt>{{ 'Seguidor' if counts.followers == 1 else 'Seguidores' }}</dt></a>
+    <a href="{{ url_for('social.people', user_id=person.id, kind='a-seguir') }}"><dd>{{ counts.following }}</dd><dt>A seguir</dt></a>
+  </dl>
   {% if person.bio %}<p class="ps-bio" data-clamp="3">{{ person.bio }}</p>{% endif %}
   {% set sp = (person.service_photos or '').split(',')|select|list %}
   {% if person.service or sp %}

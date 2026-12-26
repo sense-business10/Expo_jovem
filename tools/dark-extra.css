@@ -304,3 +304,26 @@ html[data-theme="escuro"] .on-av .avatar-lg { box-shadow: 0 0 0 2px #161116; }
 html[data-theme="escuro"] .as-prof { background: #1f181e; border-color: #33293a; color: #f3ecf1; }
 html[data-theme="escuro"] .as-prof-role { color: #f0a6d3 !important; }
 html[data-theme="escuro"] .pr-work { color: #e7dce4 !important; } html[data-theme="escuro"] .pr-txt mark { color: #f0a6d3; }
+html[data-theme="escuro"] { --sheet: #120d11; }
+html[data-theme="escuro"] .mn-tt .tt-sec, html[data-theme="escuro"] .mn-tt .mn-sec, html[data-theme="escuro"] .mn-tt .tt-row, html[data-theme="escuro"] .mn-tt .mn-list a, html[data-theme="escuro"] .mn-tt .drawer-out button { color: #f3ecf1; }
+html[data-theme="escuro"] .mn-tt .tt-ico, html[data-theme="escuro"] .mn-tt .mn-ico { background: #221a21; color: #f3ecf1; box-shadow: none; }
+html[data-theme="escuro"] .mn-tt .tt-chev, html[data-theme="escuro"] .mn-tt .mn-chev { border-color: #cbbcc6; }
+html[data-theme="escuro"] .mn-asw { background: #1d161c; color: #f3ecf1; box-shadow: none; }
+html[data-theme="escuro"] .mn-asw > span:not(.mn-asw-btn) { color: #d9cdd5; }
+html[data-theme="escuro"] .mn-asw-btn { background: #f3ecf1; color: #1c1418; }
+html[data-theme="escuro"] .mn-asw-av { box-shadow: 0 0 0 4px #3a2532; }
+html[data-theme="escuro"] .pf-stats, html[data-theme="escuro"] .page-person .ps-svc { background: #1d161c; box-shadow: none; }
+html[data-theme="escuro"] .pf-av-cam { background: #2c232b; color: #f3ecf1; }
+html[data-theme="escuro"] .pf-edit { color: #f0a6d3; }
+html[data-theme="escuro"] .ntc { background: #1d161c; color: #f3ecf1; box-shadow: none; }
+html[data-theme="escuro"] .ntc-x { color: #d9cdd5; }
+html[data-theme="escuro"] .ntc.is-new .ntc-dot { background: #f3ecf1; }
+html[data-theme="escuro"] .ntc-dot { background: #4a3d47; }
+html[data-theme="escuro"] .ntc-pill.p-info { background: #1e2d4d; color: #c9dbff; }
+html[data-theme="escuro"] .ntc-pill.p-like { background: #4a1a2e; color: #ffc3da; }
+html[data-theme="escuro"] .ntc-pill.p-brand { background: #3a2532; color: #f0c6df; }
+html[data-theme="escuro"] .pf-edit { border: 0; background: none; box-shadow: none; }
+html[data-theme="escuro"] .pf-stats { border: 0; }
+html[data-theme="escuro"] .mn-tt .mn-list, html[data-theme="escuro"] .mn-tt .mn-list a, html[data-theme="escuro"] .mn-tt .mn-list button, html[data-theme="escuro"] .mn-tt .drawer-out, html[data-theme="escuro"] .mn-tt .drawer-out button { background: none; border: 0; box-shadow: none; }
+html[data-theme="escuro"] .mn-tt .drawer-panel, html[data-theme="escuro"] .mn-tt .mn-view { background: var(--sheet); }
+html[data-theme="escuro"] .mn-tt .mn-list > * + * { border-top: 0; }

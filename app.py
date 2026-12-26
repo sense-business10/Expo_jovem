@@ -160,6 +160,23 @@ def register_template_helpers(app):
     app.jinja_env.filters["media_url"] = lambda name: url_for("projects.media", name=name)
     from constants import ALLOWED_VIDEO_EXT
     app.jinja_env.filters["is_video"] = lambda name: (name or "").rsplit(".", 1)[-1].lower() in ALLOWED_VIDEO_EXT
+
+    def day_label(at):
+        """«24 DEZ 2026» (hoje e ontem por extenso), para agrupar as notificações por dia."""
+        from datetime import date, timedelta
+        meses = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
+        try:
+            y, m, d = (int(x) for x in str(at)[:10].split("-"))
+            day = date(y, m, d)
+        except (ValueError, TypeError):
+            return ""
+        today = date.today()
+        if day == today:
+            return "HOJE"
+        if day == today - timedelta(days=1):
+            return "ONTEM"
+        return f"{d:02d} {meses[m - 1]} {y}"
+    app.jinja_env.filters["day_label"] = day_label
     app.jinja_env.globals.update(unread_count=lambda: _unread_count(), user_likes=lambda: _user_likes(), user_saved=lambda: _user_saved(),
                                  user_following=lambda: _user_following(), chat_unread=lambda: _chat_unread())
 

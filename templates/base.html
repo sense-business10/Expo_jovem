@@ -190,10 +190,16 @@
         <button type="button" class="tt-row" data-mn-go="gestao"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><span class="tt-t">Painel de gestão</span>{% if ac.total %}<i class="mn-badge">{{ ac.total if ac.total < 100 else '99+' }}</i>{% endif %}<span class="tt-chev" aria-hidden="true"></span></button>
       </nav>
       {% elif u %}{% set nu = unread_count() %}
+      <a class="mn-asw" href="{{ url_for('assistant.index') }}">
+        <img class="mn-asw-av" src="{{ url_for('static', filename='img/assistente-160.webp') }}" alt="" width="64" height="64">
+        <b>Olá, {{ (u.full_name or '').split()[0] }}!</b>
+        <span>Sou o Assistente virtual e quero ajudar</span>
+        <span class="mn-asw-btn">Fala comigo</span>
+      </a>
       <p class="tt-sec">Ferramentas pessoais</p>
       <nav class="tt-group" aria-label="Ferramentas pessoais">
         <button type="button" class="tt-row" data-mn-go="atividade"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span class="tt-t">Centro de atividade</span><i class="mn-badge" data-bell="99"{% if not nu %} hidden{% endif %}>{{ nu if nu < 100 else '99+' }}</i><span class="tt-chev" aria-hidden="true"></span></button>
-        <a class="tt-row" href="{{ url_for('assistant.index') }}"><span class="tt-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span><span class="tt-t">Assistente virtual</span><span class="tt-chev" aria-hidden="true"></span></a>
+
       </nav>
       {% else %}
       <p class="tt-sec">Começar</p>
@@ -274,7 +280,7 @@
       {% if u %}
       <form method="post" action="{{ url_for('auth.logout') }}" class="drawer-out">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit"><span class="mn-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></span>Sair da conta</button>
+        <button type="submit">Terminar sessão</button>
       </form>
       {% endif %}
       <p class="drawer-foot">Expo Empodera+ · versão {{ app_version }}</p>

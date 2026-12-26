@@ -5356,3 +5356,94 @@ html.asw-lock, html.asw-lock body { overflow: hidden; }
 .ps-actions { flex-wrap: wrap; }
 .ps-official { flex-basis: 100%; }
 .pd-box.pd-official { flex-wrap: nowrap; justify-content: flex-start; align-items: flex-start; gap: 8px; }
+
+/* ==========================================================================
+   Perfil, menu e notificações em lista (fundo cinza-lilás, cartões brancos, ícones em quadrado branco)
+   ========================================================================== */
+:root { --sheet: #f1eef3; }
+
+/* --- Menu: secções com títulos fortes; cada entrada com o ícone num quadrado branco --- */
+.mn-tt .drawer-panel, .mn-tt .mn-view { background: var(--sheet); }
+.mn-tt .tt-sec, .mn-tt .mn-sec { margin: 22px 20px 6px; color: var(--ink); font-size: 1.16rem; font-weight: 800; letter-spacing: -.01em; text-transform: none; font-family: var(--font-display, inherit); }
+.mn-tt .tt-group + .tt-sec { border-top: 0; padding-top: 0; margin-top: 22px; }
+.mn-tt .tt-sep { border-top: 0; margin: 6px 20px; }
+.mn-tt .tt-row, .mn-tt .mn-list a, .mn-tt .mn-list button { min-height: 62px; padding: 7px 18px 7px 20px; gap: 14px; font-size: 1rem; font-weight: 600; color: var(--ink); background: none; border: 0; border-radius: 0; }
+.mn-tt .tt-row:active, .mn-tt .mn-list a:active { background: rgba(31, 20, 32, .04); }
+.mn-tt .tt-ico, .mn-tt .mn-ico { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(31, 20, 32, .05); }
+.mn-tt .tt-ico svg, .mn-tt .mn-ico svg { width: 22px; height: 22px; }
+.mn-tt .tt-chev, .mn-tt .mn-chev { width: 9px; height: 9px; border-right: 2px solid var(--ink); border-top: 2px solid var(--ink); transform: rotate(45deg); margin-right: 4px; opacity: .85; }
+.mn-tt .mn-list { background: none; border: 0; box-shadow: none; display: grid; gap: 0; }
+.mn-tt .mn-list a + a, .mn-tt .mn-list a + button { border-top: 0; }
+.mn-tt .mn-list .mn-t small { display: none; }      /* só o nome de cada entrada, sem descrições */
+.mn-tt .mn-view:not([data-mn-view="root"]) .mn-body { padding: 0 0 calc(22px + env(safe-area-inset-bottom, 0px)); }
+.mn-tt .mn-intro { margin: 0 20px 6px; color: var(--muted); }
+.mn-tt .mn-title { font-size: 1.12rem; line-height: 1.2; }
+/* terminar sessão e versão, como texto simples ao centro */
+.mn-tt .drawer-out { margin: 26px 20px 0; border: 0; background: none; box-shadow: none; }
+.mn-tt .drawer-out button { width: 100%; min-height: 48px; justify-content: center; border: 0; background: none; color: var(--ink); font-weight: 600; font-size: 1rem; border-radius: 14px; }
+.mn-tt .drawer-out button:active { background: rgba(31, 20, 32, .05); }
+.mn-tt .drawer-foot { margin: 6px 0 0; text-align: center; color: var(--muted); font-size: .82rem; }
+/* cartão do Assistente no topo do menu */
+.mn-asw { display: grid; justify-items: start; gap: 4px; margin: 6px 16px 4px; padding: 18px 18px 20px; border-radius: 26px; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 1px 2px rgba(31, 20, 32, .05); }
+.mn-asw-av { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; box-shadow: 0 0 0 4px #f6e7f0; }
+.mn-asw b { font-size: 1.28rem; font-weight: 800; letter-spacing: -.01em; }
+.mn-asw > span:not(.mn-asw-btn) { color: var(--ink-2); font-size: .95rem; line-height: 1.4; }
+.mn-asw-btn { margin-top: 12px; display: inline-grid; place-items: center; height: 46px; padding: 0 24px; border-radius: 999px; background: #1c1418; color: #fff; font-weight: 800; font-size: .86rem; letter-spacing: .04em; text-transform: uppercase; }
+.mn-asw:hover .mn-asw-btn { background: var(--brand); }
+
+/* --- Perfil (o meu e o dos outros): foto ao centro, nome, email, «Editar perfil» e números num cartão --- */
+body.page-profile, body.page-person { background: var(--sheet); }
+.page-profile .pf-band:not(.has-cover) { display: none; }
+.page-profile .pf-band.has-cover { max-width: 780px; margin: 10px auto 0; min-height: 150px; border-radius: 26px; padding: 0 0 70px; }
+.page-profile .pf-band .pf-band-row { display: none; }
+.page-profile .pf-wrap { margin-top: 0; padding-top: 26px; }
+.page-profile .pf-band.has-cover + .pf-wrap { padding-top: 0; margin-top: -64px; }
+@media (min-width: 821px) { .page-profile .pf-wrap { margin-top: 0; } .page-profile .pf-band.has-cover + .pf-wrap { margin-top: -64px; } }
+.pf-id .pf-avatar, .ps-id .ps-avatar { width: 128px; height: 128px; font-size: 2.4rem; box-shadow: 0 0 0 5px var(--sheet); }
+.pf-av-cam { width: 40px; height: 40px; right: 0; bottom: 4px; background: #fff; color: var(--ink); box-shadow: 0 4px 12px -4px rgba(31, 20, 32, .3); }
+.pf-name, .ps-name { margin-top: 12px; font-size: 1.8rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.pf-mail { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+.pf-edit { margin-top: 12px; height: auto; padding: 4px 6px; border: 0; background: none; box-shadow: none; color: var(--brand); font-weight: 600; font-size: 1.02rem; border-radius: 8px; }
+.pf-edit:hover { color: var(--brand-dark, #7c2a5a); transform: none; }
+.pf-stats { margin-top: 22px; padding: 16px 6px; border: 0; border-radius: 24px; background: #fff; box-shadow: 0 1px 2px rgba(31, 20, 32, .05); }
+.pf-stats dd { font-size: 1.35rem; font-weight: 800; }
+.pf-stats dt { font-size: .82rem; color: var(--muted); }
+/* perfil público */
+.page-person .ps-wrap { padding-top: 10px; }
+.page-person .ps-cover:not(.has-cover) { display: none; }
+.page-person .ps-cover.has-cover { height: 150px; margin-bottom: -64px; border-radius: 26px; }
+.page-person .ps-id { flex-direction: column; text-align: center; gap: 0; }
+.page-person .ps-main { display: grid; justify-items: center; gap: 2px; padding-top: 0; flex: none; }
+.page-person .ps-area { margin-top: 2px; color: var(--ink-2); font-weight: 600; }
+.page-person .ps-loc { color: var(--muted); }
+.page-person .ps-active { justify-content: center; }
+.page-person .ps-stats2 { margin: 20px 0 0; }
+.page-person .ps-bio { text-align: center; margin: 16px auto 0; max-width: 46ch; }
+.page-person .ps-actions { justify-content: center; margin-top: 16px; }
+.page-person .ps-actions .fl-btn.is-lg { width: 100%; max-width: 420px; height: 50px; border-radius: 16px; font-size: 1rem; }
+.page-person .ps-official { justify-content: center; text-align: left; max-width: 420px; margin-left: auto; margin-right: auto; }
+.page-person .ps-svc { background: #fff; border: 0; border-radius: 22px; }
+/* --- Notificações: por dia, cada uma num cartão branco com ponto e estado --- */
+body.page-notif { background: var(--sheet); }
+.page-notif .st { background: none; }
+.ntc-day { margin: 26px 2px 10px; color: var(--muted); font-size: .86rem; font-weight: 700; letter-spacing: .04em; }
+.ntc-list { display: grid; gap: 12px; }
+.ntc { display: flex; align-items: flex-start; gap: 16px; padding: 20px 20px 20px 22px; border-radius: 24px; background: #fff; color: var(--ink); text-decoration: none;
+  box-shadow: 0 1px 2px rgba(31, 20, 32, .05); transition: transform .12s; }
+.ntc:active { transform: scale(.99); }
+.ntc-dot { flex: none; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: #c9bfc6; }
+.ntc.is-new .ntc-dot { background: var(--ink); }
+.ntc-body { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ntc-t { font-size: 1.02rem; font-weight: 800; }
+.ntc-x { color: var(--ink-2); font-size: .95rem; line-height: 1.45; }
+.ntc-note { color: var(--muted); font-size: .88rem; font-style: italic; }
+.ntc-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.ntc-foot small { color: var(--muted); font-size: .8rem; }
+.ntc-pill { display: inline-grid; place-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: .74rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.ntc-pill.p-ok { background: #0fae7c; color: #062b1e; }
+.ntc-pill.p-no { background: #f25c5c; color: #3a0a0a; }
+.ntc-pill.p-wait { background: #ffd166; color: #3d2a00; }
+.ntc-pill.p-info { background: #dbe8ff; color: #1d3f8a; }
+.ntc-pill.p-like { background: #ffe0ec; color: #9b1446; }
+.ntc-pill.p-brand { background: #f3e2ec; color: #7c2a5a; }
+.mn-tt .mn-list > * + *, .mn-tt .mn-list a, .mn-tt .mn-list button { border-top: 0; border-bottom: 0; }
