@@ -50,7 +50,7 @@ def home():
     has_more = len(order) > page * per
     by_id = {p["id"]: p for p in project_cards(f"p.id IN ({','.join('?' * len(page_ids))})", tuple(page_ids))} if page_ids else {}
     posts = [by_id[i] for i in page_ids if i in by_id]
-    for_you = {i for i in page_ids if i in recommended}
+    for_you = {i: recommended[i] for i in page_ids if i in recommended}
     closing = project_cards(
         "p.status = 'aprovado' AND p.category = 'oportunidades' AND p.deadline >= date('now')", (),
         "p.deadline ASC", limit=3)
@@ -73,7 +73,7 @@ def home():
     from presence import active_now
     online = active_now(user, limit=20) if user and page == 1 and not expo else []
     return render_template("feed.html", posts=posts, has_more=has_more, page=page, expo=expo, pinned=pinned,
-                           seed=seed, for_you=for_you, for_you_area=(user["area"] if user and user["area"] else ""),
+                           seed=seed, for_you=for_you,
                            pin_missing=bool(pin) and not pinned, online=online,
                            closing=closing, expo_counts=counts, greeting=greeting, staff=staff)
 

@@ -331,6 +331,8 @@ def create():
                                    institutions=approved_institutions(), expos=allowed_expos(user)), 400
         for e in problems:
             flash(e, "warning")
+        from topics_ai import tag_later
+        tag_later(current_app._get_current_object(), pid)
         log_action(user["id"], "PROJECT_CREATE", f"Projeto {pid} (publicado)")
         flash("Publicado! Já está no Início para toda a gente ver.", "success")
         return redirect(url_for("main.home") + f"#p{pid}")
@@ -386,6 +388,10 @@ def edit(project_id):
         db.commit()
         for e in _handle_files(project_id, len(images)):
             flash(e, "warning")
+        db.execute("UPDATE projects SET topics_ai_at = NULL WHERE id = ?", (project_id,))  # o texto ou a foto mudou
+        db.commit()
+        from topics_ai import tag_later
+        tag_later(current_app._get_current_object(), project_id)
         log_action(user["id"], "PROJECT_EDIT", f"Projeto {project_id} ({status})")
         flash("Alterações guardadas.", "success")
         return redirect(url_for("projects.detail", project_id=project_id))

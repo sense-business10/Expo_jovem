@@ -140,7 +140,7 @@
           {% elif pin_missing %}
           <p class="hm-pin-gone">A publicação partilhada já não está disponível.</p>
           {% endif %}
-          <div class="post-feed">{% for p in posts %}{{ post(p, ('Para ti · ' ~ for_you_area if for_you_area else 'Recomendado para ti') if p.id in for_you else '') }}{% endfor %}</div>
+          <div class="post-feed">{% for p in posts %}{{ post(p, ('Para ti · ' ~ for_you[p.id]) if p.id in for_you else '') }}{% endfor %}</div>
           {% if has_more %}
           <a class="hm-more" data-more href="{{ url_for('main.home', expo=expo or None, pagina=page + 1, s=seed) }}">Ver mais publicações</a>
           {% endif %}

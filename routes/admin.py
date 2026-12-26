@@ -724,6 +724,8 @@ def official_post():
                 (official["id"], values["title"], summary, values["text"], values["category"])).lastrowid
             db.commit()
             problems = _handle_files(pid, 0)
+            from topics_ai import tag_later
+            tag_later(current_app._get_current_object(), pid)
             log_action(current_user()["id"], "OFFICIAL_POST", values["title"])
             flash("Publicado no Início pela conta oficial Expo Empodera+." + (" " + " ".join(problems) if problems else ""), "success")
             return redirect(url_for("admin.official_post"))

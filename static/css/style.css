@@ -5467,3 +5467,6 @@ body.page-notif { background: var(--sheet); }
 .on-av .avatar[data-uid]::after, .pr-av .avatar[data-uid]::after { display: none; }
 .on-av .pr-dot { right: 1px; bottom: 1px; width: 15px; height: 15px; box-shadow: 0 0 0 3px var(--bg, #fff); }
 .on-name { display: block; }
+.adm-topics { margin: 6px 0 0; color: var(--ink-2); font-size: .82rem; }
+.adm-topics b { color: var(--ink); font-weight: 700; }
+.adm-topics span { color: var(--muted); }

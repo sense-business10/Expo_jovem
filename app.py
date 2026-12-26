@@ -42,6 +42,11 @@ def create_app(config_class=Config):
                 send_scheduled(app.logger)
             except Exception as exc:  # noqa: BLE001 - nunca impede a app de arrancar
                 app.logger.error("Comunicados automáticos: %s", exc)
+        try:  # a IA vê as publicações que ainda não têm tema (em segundo plano; só com a chave da Groq)
+            from topics_ai import backfill_later
+            backfill_later(app)
+        except Exception as exc:  # noqa: BLE001
+            app.logger.error("Temas por IA: %s", exc)
         if app.config.get("DEMO_MODE"):
             db.seed_demo()  # versão de demonstração (Vercel): há sempre contas e publicações para ver
 
@@ -432,6 +437,12 @@ def register_template_helpers(app):
     from constants import APP_VERSION
     app.jinja_env.globals.update(ferr=ferr, finv=finv, vbadge=vbadge, app_version=APP_VERSION)
     app.jinja_env.globals["avatar_html"] = avatar_html
+
+    def topic_labels(p):
+        """Os temas de uma publicação, do mais forte para o mais fraco (painel de administração)."""
+        from topics import LABEL, post_topics
+        return [LABEL[k] for k, _ in sorted(post_topics(p).items(), key=lambda x: -x[1])]
+    app.jinja_env.globals["topic_labels"] = topic_labels
     app.jinja_env.globals["group_avatar"] = group_avatar
 
     def linked_accounts():

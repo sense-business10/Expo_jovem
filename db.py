@@ -76,7 +76,7 @@ def _migrate(db):
         db.execute("UPDATE guardians SET approved_at = CURRENT_TIMESTAMP WHERE approved_at IS NULL")
     from constants import LEGACY_CATEGORIES
     cols = {r[1] for r in db.execute("PRAGMA table_info(projects)").fetchall()}
-    for col in ("subtype", "deadline", "apply_url"):
+    for col in ("subtype", "deadline", "apply_url", "topics_ai", "topics_ai_note", "topics_ai_at"):
         if col not in cols:
             db.execute(f"ALTER TABLE projects ADD COLUMN {col} TEXT")
     ucols = {r[1] for r in db.execute("PRAGMA table_info(users)").fetchall()}

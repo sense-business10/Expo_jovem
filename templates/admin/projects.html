@@ -46,6 +46,8 @@
         {% if p.award %}<span class="adm-tag adm-tag-gold">{{ i('star', 12) }}{{ p.award }}</span>{% endif %}
       </p>
       <p class="adm-sum">{{ p.summary }}</p>
+      {% set tps = topic_labels(p) %}
+      <p class="adm-topics" title="{{ p.topics_ai_note or '' }}"><b>Temas{% if p.topics_ai_at %} (IA){% endif %}:</b> {{ tps|join(' · ') if tps else 'nenhum ainda' }}{% if p.topics_ai_note %} <span>— {{ p.topics_ai_note }}</span>{% endif %}</p>
       {% if p.status == 'rejeitado' and p.reject_reason %}<p class="adm-note"><b>Motivo enviado ao autor:</b> {{ p.reject_reason }}</p>{% endif %}
       {% if p.status == 'aprovado' %}<p class="adm-stats"><span>{{ p.like_count }} gosto{{ 's' if p.like_count != 1 }}</span><span>{{ p.comment_count }} comentário{{ 's' if p.comment_count != 1 }}</span><span>{{ p.views }} visualizaç{{ 'ão' if p.views == 1 else 'ões' }}</span></p>{% endif %}
     </div>

@@ -1625,6 +1625,9 @@ html[data-theme="escuro"] body.page-notif { background: var(--sheet); }
 html[data-theme="escuro"] .page-notif .st { background: none; }
 html[data-theme="escuro"] .ct-media { background: var(--t, transparent); }
 html[data-theme="escuro"] .ct-play { background: rgba(46, 34, 43, 0.62); color: #ffffff; }
+html[data-theme="escuro"] .adm-topics { color: var(--ink-2); }
+html[data-theme="escuro"] .adm-topics b { color: var(--ink); }
+html[data-theme="escuro"] .adm-topics span { color: var(--muted); }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }
