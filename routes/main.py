@@ -36,9 +36,21 @@ def home():
         pinned = found[0] if found else None
         if pinned:
             where, params = where + " AND p.id != ?", (*params, pin)
-    # Início: todas as publicações online, de toda a gente, das mais recentes para as mais antigas
-    posts = project_cards(where, params, "p.approved_at DESC, p.id DESC", limit=per + 1, offset=(page - 1) * per)
-    has_more = len(posts) > per
+    # Início: todas as publicações online, primeiro as que têm a ver com a área de quem vê, misturadas com
+    # descobertas; a ordem muda a cada visita («semente» nova) e «Ver mais» continua com a mesma semente
+    from feed_rank import new_seed, ranked_ids
+    seed = request.args.get("s", type=int) if page > 1 else None
+    if not seed:
+        seed = session.get("feed_seed") if page > 1 else None
+    if not seed:
+        seed = new_seed()
+        session["feed_seed"] = seed
+    order, recommended = ranked_ids(user, where, params, seed)
+    page_ids = order[(page - 1) * per: page * per]
+    has_more = len(order) > page * per
+    by_id = {p["id"]: p for p in project_cards(f"p.id IN ({','.join('?' * len(page_ids))})", tuple(page_ids))} if page_ids else {}
+    posts = [by_id[i] for i in page_ids if i in by_id]
+    for_you = {i for i in page_ids if i in recommended}
     closing = project_cards(
         "p.status = 'aprovado' AND p.category = 'oportunidades' AND p.deadline >= date('now')", (),
         "p.deadline ASC", limit=3)
@@ -60,7 +72,8 @@ def home():
     greeting = "Bom dia" if 5 <= hour < 12 else ("Boa tarde" if hour < 19 else "Boa noite")
     from presence import active_now
     online = active_now(user, limit=20) if user and page == 1 and not expo else []
-    return render_template("feed.html", posts=posts[:per], has_more=has_more, page=page, expo=expo, pinned=pinned,
+    return render_template("feed.html", posts=posts, has_more=has_more, page=page, expo=expo, pinned=pinned,
+                           seed=seed, for_you=for_you, for_you_area=(user["area"] if user and user["area"] else ""),
                            pin_missing=bool(pin) and not pinned, online=online,
                            closing=closing, expo_counts=counts, greeting=greeting, staff=staff)
 

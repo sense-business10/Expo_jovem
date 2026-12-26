@@ -297,13 +297,14 @@
   </header>
 {%- endmacro %}
 
-{% macro post(p) -%}
+{% macro post(p, why='') -%}
 {%- set liked = p.id in user_likes() -%}
 {%- set url = url_for('projects.detail', project_id=p.id) -%}
 {%- set me = current_user -%}
 {%- set mine = me and (me.id == p.author_id) -%}
 {%- set person = url_for('social.person', user_id=p.author_id) -%}
 <article class="post x-{{ p.category }}" id="p{{ p.id }}">
+  {% if why %}<p class="post-why"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>{{ why }}</p>{% endif %}
   {{ post_head(p) }}
   {% if p.cover %}
   {{ media_carousel((p.gallery or p.cover).split(','), p.title, p.cover_dims) }}

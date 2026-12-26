@@ -5456,3 +5456,7 @@ body.page-notif { background: var(--sheet); }
 .pcard-media .ct-play { right: 10px; bottom: 10px; width: 28px; height: 28px; }
 .pcard-media .ct-play svg { width: 15px; height: 15px; }
 .media-gone { display: none !important; }
+
+/* Início: publicação recomendada pela área de quem vê */
+.post-why { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 16px 0; color: var(--brand); font-size: .78rem; font-weight: 700; letter-spacing: .01em; }
+.post-why svg { flex: none; }
