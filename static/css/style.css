@@ -5447,3 +5447,12 @@ body.page-notif { background: var(--sheet); }
 .ntc-pill.p-like { background: #ffe0ec; color: #9b1446; }
 .ntc-pill.p-brand { background: #f3e2ec; color: #7c2a5a; }
 .mn-tt .mn-list > * + *, .mn-tt .mn-list a, .mn-tt .mn-list button { border-top: 0; border-bottom: 0; }
+
+/* Miniaturas de capa: o ícone da área por baixo, a foto (ou o 1.º fotograma do vídeo) por cima */
+.prow-tile, .adm-thumb, .ls-thumb { position: relative; }
+.ct-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--t, transparent); }
+.ct-play { position: absolute; right: 4px; bottom: 4px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(20, 10, 18, .62); color: #fff; }
+.pcard-media .ct-play { right: 10px; bottom: 10px; width: 28px; height: 28px; }
+.pcard-media .ct-play svg { width: 15px; height: 15px; }
+.media-gone { display: none !important; }

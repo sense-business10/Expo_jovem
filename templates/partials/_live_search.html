@@ -1,5 +1,5 @@
 {# Resultados da pesquisa ao vivo (Início) #}
-{% from "partials/macros.html" import expo_icon with context %}
+{% from "partials/macros.html" import expo_icon, cover_thumb with context %}
 {% set any = people or expos or posts %}
 <div class="ls" data-q="{{ raw }}">
   {% if people %}
@@ -29,7 +29,7 @@
     <ul class="ls-posts">
       {% for p in posts %}
       <li><a href="{{ url_for('projects.detail', project_id=p.id) }}" class="x-{{ p.category }}">
-        <span class="ls-thumb">{% if p.cover and not p.cover|is_video %}<img src="{{ p.cover|media_url }}" alt="" loading="lazy">{% else %}{{ expo_icon(p.category, 18, 2) }}{% endif %}</span>
+        <span class="ls-thumb">{{ cover_thumb(p, 18, 2) }}</span>
         <span class="ls-who"><b translate="no">{{ mark(p.title, q) }}</b><small translate="no">{{ p.author_name }} · {{ EXPO_NAMES.get(p.category, '') }}</small></span>
       </a></li>
       {% endfor %}

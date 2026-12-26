@@ -2371,4 +2371,16 @@
       else if (!sessionStorage.getItem("ej_asw_seen") && teaser) setTimeout(function () { if (panel.hidden) teaser.hidden = false; }, 4500);
     } catch (e) { /* ok */ }
   })();
+
+  // Uma foto ou vídeo de capa que não carrega não fica como imagem partida: sai, e fica o ícone ou a cor da área
+  document.addEventListener('error', function (e) {
+    var el = e.target;
+    if (!el || (el.tagName !== 'IMG' && el.tagName !== 'VIDEO')) return;
+    var src = el.getAttribute('src') || '';
+    if (src.indexOf('/media/') === -1 && src.indexOf('/avatar/') === -1) return;
+    if (!el.closest('.prow-tile, .adm-thumb, .ls-thumb, .pcard-media, .p-cover, .pf-tile, .mp-media, .wp-img, .ps-cover, .pf-band')) return;
+    el.classList.add('media-gone');
+    var play = el.nextElementSibling;
+    if (play && /ct-play|pf-tile-vid|mp-play/.test(play.className)) play.classList.add('media-gone');
+  }, true);
 })();

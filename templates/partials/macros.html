@@ -1,11 +1,9 @@
 {% macro project_card(p) -%}
 <a class="card p-card" href="{{ url_for('projects.detail', project_id=p.id) }}">
   <div class="p-cover cat-{{ p.category }} cat-bg">
-    {% if p.cover %}
-      <img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">
-    {% else %}
-      <div class="placeholder">{{ p.title|initials }}</div>
-    {% endif %}
+    <div class="placeholder">{{ p.title|initials }}</div>
+    {% if p.cover and p.cover|is_video %}<video class="ct-media" src="{{ url_for('projects.media', name=p.cover) }}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>
+    {% elif p.cover %}<img class="ct-media" src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% endif %}
     <div class="badges">
       <span class="badge badge-white">{{ CATEGORIES.get(p.category, p.category) }}</span>
       <span class="badge badge-glass">{{ PHASES.get(p.phase, p.phase) }}</span>
@@ -117,12 +115,10 @@
 {% set opp = p.category == 'oportunidades' %}
 <a class="pcard x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}">
   <div class="pcard-media">
-    {% if p.cover %}
-      <img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">
-    {% else %}
-      <span class="pcard-mark">{{ expo_icon(p.category, 30) }}</span>
-      <span class="pcard-water" aria-hidden="true">{{ expo_icon(p.category, 150, 1.1) }}</span>
-    {% endif %}
+    <span class="pcard-mark">{{ expo_icon(p.category, 30) }}</span>
+    <span class="pcard-water" aria-hidden="true">{{ expo_icon(p.category, 150, 1.1) }}</span>
+    {% if p.cover and p.cover|is_video %}<video class="ct-media" src="{{ url_for('projects.media', name=p.cover) }}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video><span class="ct-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>
+    {% elif p.cover %}<img class="ct-media" src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% endif %}
     <span class="pcard-expo">{{ expo_icon(p.category, 14, 2) }}{{ CATEGORIES.get(p.category, p.category) }}</span>
     {% if opp and p.deadline %}<span class="pcard-due {{ 'urgent' if (p.deadline|days_left) is not none and (p.deadline|days_left) <= 7 }}">{{ p.deadline|deadline_label }}</span>{% endif %}
     {% if p.award %}<span class="pcard-award">Premiado</span>{% endif %}
@@ -154,10 +150,18 @@
 </a>
 {%- endmacro %}
 
+{# Miniatura da capa: o ícone da área fica sempre por baixo; por cima vai a foto, ou o 1.º fotograma se a capa for um vídeo.
+   Se o ficheiro faltar, app.js tira-o e fica o ícone. #}
+{% macro cover_thumb(p, size=22, sw=1.9) -%}
+<span class="ct-ico">{{ expo_icon(p.category, size, sw) }}</span>
+{%- if p.cover and p.cover|is_video %}<video class="ct-media" src="{{ url_for('projects.media', name=p.cover) }}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video><span class="ct-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>
+{%- elif p.cover %}<img class="ct-media" src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% endif %}
+{%- endmacro %}
+
 {% macro prow(p, mine=False) -%}
 {% set opp = p.category == 'oportunidades' %}
 <a class="prow x-{{ p.category }}" href="{{ url_for('projects.detail', project_id=p.id) }}">
-  <span class="prow-tile">{% if p.cover %}<img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% else %}{{ expo_icon(p.category, 22, 1.9) }}{% endif %}</span>
+  <span class="prow-tile">{{ cover_thumb(p, 22, 1.9) }}</span>
   <span class="prow-main">
     <b>{{ p.title }}</b>
     <small class="prow-sub">{{ CATEGORIES.get(p.category, '') }}{% if p.subtype %} · {{ SUBTYPES.get(p.subtype, '') }}{% endif %}</small>

@@ -1623,6 +1623,8 @@ html[data-theme="escuro"] .page-person .ps-loc { color: var(--muted); }
 html[data-theme="escuro"] .page-person .ps-svc { background: #1f1f1f; }
 html[data-theme="escuro"] body.page-notif { background: var(--sheet); }
 html[data-theme="escuro"] .page-notif .st { background: none; }
+html[data-theme="escuro"] .ct-media { background: var(--t, transparent); }
+html[data-theme="escuro"] .ct-play { background: rgba(46, 34, 43, 0.62); color: #ffffff; }
 /* Ajustes feitos à mão para o tema escuro (acrescentados no fim do dark.css) */
 html[data-theme="escuro"] a { color: #e690bf; }
 html[data-theme="escuro"] a:hover { color: #f3b3d5; }

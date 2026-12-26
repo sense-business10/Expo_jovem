@@ -1,5 +1,5 @@
 {% extends "admin/_layout.html" %}
-{% from "partials/macros.html" import csrf, expo_icon %}
+{% from "partials/macros.html" import csrf, expo_icon, cover_thumb with context %}
 {% from "admin/_ui.html" import i, empty, seg %}
 {% block title %}Publicações — Administração Expo Empodera+{% endblock %}
 {% block heading %}Publicações{% endblock %}
@@ -33,7 +33,7 @@
   {% set err_key = 'reason-' ~ p.id %}
   <article class="adm-item x-{{ p.category }}" id="p{{ p.id }}">
     <a class="adm-thumb" href="{{ url_for('projects.detail', project_id=p.id) }}" tabindex="-1" aria-hidden="true">
-      {% if p.cover %}<img src="{{ url_for('projects.media', name=p.cover) }}" alt="" loading="lazy">{% else %}{{ expo_icon(p.category, 26) }}{% endif %}
+      {{ cover_thumb(p, 26, 1.75) }}
     </a>
     <div class="adm-item-body">
       <h2 class="adm-item-t"><a href="{{ url_for('projects.detail', project_id=p.id) }}">{{ p.title }}</a></h2>
